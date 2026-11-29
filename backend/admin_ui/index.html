@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Hymn Admin</title>
 <style>
-/* Layout: a sign-in card, then a top bar with tabs (Overview, People, Revenue, AI, Invites, Demand, System, Settings, Log).
+/* Layout: a sign-in card, then a top bar with tabs (Overview, People, Revenue, AI, Invites, Demand, Purpose, System, Settings, Log).
    Each tab is a stack of cards: big numbers, simple bar charts and plain tables. Phone first. */
 :root{--bg:#F7F3EC;--surface:#FFFDF9;--ink:#1F2340;--muted:#5D6770;--line:#E4DED3;--accent:#E8892B;--good:#4F7A5A;--warn:#C9822B;--bad:#B5483B;--bar:#1F2340;
 --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -128,7 +128,7 @@ function signin(msg) {
 }
 
 const TABS = [["overview", "Overview"], ["people", "People"], ["revenue", "Revenue"], ["ai", "AI"], ["invites", "Invites"],
-              ["demand", "Demand"], ["system", "System"], ["settings", "Settings"], ["log", "Log"]];
+              ["demand", "Demand"], ["purpose", "Purpose"], ["system", "System"], ["settings", "Settings"], ["log", "Log"]];
 
 async function render(msg) {
   const app = document.getElementById("app");
@@ -342,6 +342,31 @@ const SCREENS = {
           try { await call("PUT", "/admin/settings", {demand_sharing_on: on.checked, demand_min_count: +min.value}); out.textContent = "Saved."; out.className = "small ok"; }
           catch (e) { out.textContent = e.message; out.className = "small err"; } }}, "Save"), out),
     ].filter(Boolean);
+  },
+
+  async purpose() {
+    const st = SCREENS._pst || "";
+    const d = await call("GET", "/admin/purpose" + (st ? "?status=" + st : ""));
+    const out = el("p", {class: "small"});
+    const set = async (id, status) => { await call("PATCH", "/admin/purpose/" + id, {status}); render(); };
+    const pick = el("select", {"aria-label": "Show"}, [["", "Waiting + hidden"], ["pending", "Waiting"], ["hidden", "Hidden"], ["live", "Live"]]
+      .map(([v, l]) => el("option", {value: v, selected: st === v}, l)));
+    pick.addEventListener("change", () => { SCREENS._pst = pick.value; render(); });
+    return [
+      card("Purpose groups", el("div", {class: "grid"}, stat(num(d.counts.live), "live"),
+        stat(num(d.counts.pending), "waiting for you", d.counts.pending ? "warning" : ""), stat(num(d.counts.hidden), "hidden after reports")),
+        el("p", {class: "small muted"}, "Groups for children, elderly or vulnerable people wait here until you approve them. Three reports hide a group until you look.")),
+      card("Check", el("div", {class: "row", style: "margin-bottom:10px"}, pick),
+        table([{h: "Group", f: r => el("div", {}, el("div", {}, r.name), el("div", {class: "small muted"}, `${r.cause_tag} · ${r.area}, ${r.city} · ${r.commitment}`),
+              el("div", {class: "small"}, r.description || ""), el("div", {class: "small"}, el("code", {}, r.join_link)))},
+          {h: "From", f: r => r.source === "curated" ? "Hymn" : "a person"},
+          {h: "Status", f: r => el("span", {class: "pill"}, r.status)},
+          {h: "Reports", f: r => r.reasons.length ? r.reasons.join(", ") : "—"},
+          {h: "", f: r => el("div", {class: "row"}, r.status !== "live" ? el("button", {class: "primary", onclick: () => set(r.id, "live")}, "Approve") : null,
+            r.status !== "hidden" ? el("button", {onclick: () => set(r.id, "hidden")}, "Hide") : null)}], d.groups)),
+      card("Curated groups", el("p", {class: "small muted"}, "Adds or refreshes the Verified-by-Hymn groups from purpose_seed.py. Replace the placeholders there first."),
+        el("button", {onclick: async () => { const r = await call("POST", "/admin/purpose/seed"); out.textContent = `Added or refreshed ${r.seeded} groups.`; }}, "Add curated groups"), out),
+    ];
   },
 
   async log() {

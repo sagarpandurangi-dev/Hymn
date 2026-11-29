@@ -415,6 +415,23 @@ Add Premium to the app.
 Tell me what you changed.
 ```
 
+## T. Purpose
+
+```text
+Do not modify anything under backend/. Do not change the backend URL in frontend/src/lib/api.ts.
+Keep testing light: one quick check per screen with the existing QA account. Don't create new accounts, don't run long test suites, and don't add anything not listed here.
+Use the design pass: Text / Card / ListRow / SectionLabel from src/components/ui and formatMoney / formatDay / formatDuration from src/lib/format.ts; no new font sizes or colours. Don't add new libraries.
+
+Build Purpose (Life tab → Purpose): find local groups already doing work you care about, and turn interest into a task. Joining happens outside Hymn. Never show anything about donations or payments.
+1. First visit (GET /api/purpose/profile; set_up false): the question "What do you care about outside work and family?" with chips from choices (pick up to 3) → PUT /api/purpose/profile {causes, city}. City is a text box, default "Bengaluru". Editable later from a small "Your causes" link at the top.
+2. Near you (GET /api/purpose/groups; filter chips at the top = the causes, the person's own selected by default; tapping chips refetches with ?cause=A&cause=B): a card per group with name, cause_tag, area, commitment_label, description and the badge ("Verified by Hymn" or "Community listed"). Actions: "Join" → open join_link in the browser; "Add as Hymn task" → POST /api/purpose/groups/{id}/task → toast "Added to your tasks"; "…" menu → "Report" with reasons from GET /api/purpose/causes report_reasons → POST /api/purpose/groups/{id}/report {reason} → show the returned message. If empty is set, show its text with an "Add a group" button.
+3. Add a group (from the empty state and a "+ Add a group" link under the list): name, cause (chips), area, city, how often (commitments from GET /api/purpose/causes), short description (280 characters with a counter), link (WhatsApp, Instagram or website), and a checkbox "This group works with children or vulnerable people" (sensitive). POST /api/purpose/groups. Show a 400's detail under the form (e.g. "Groups on Hymn can only ask for time, not money."). After saving: if status is "pending" say "Thanks. Hymn checks groups that work with children or vulnerable people before others can see them."
+4. My groups (GET /api/purpose/groups/mine): each with its status_note when there is one; Edit (PATCH /api/purpose/groups/{id}) and Delete (DELETE, ask once).
+5. Life tab: a Purpose card ("Find people doing good near you", or the number of groups near you).
+
+Tell me what you changed.
+```
+
 ## Later: in-app purchases (with the native build)
 
 When the native build exists: install react-native-purchases (RevenueCat), configure it with the RevenueCat public SDK keys, call Purchases.logIn(<the Hymn user id from GET /api/auth/me>) after sign-in, show the "premium" offering's monthly and yearly packages on the Premium screen instead of the website buttons on Android/iPhone, buy with Purchases.purchasePackage, then reload GET /api/billing (the server learns about the purchase from RevenueCat). "Restore purchases" → Purchases.restorePurchases.
