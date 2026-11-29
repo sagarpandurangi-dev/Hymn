@@ -124,7 +124,10 @@ def test_quiet_hours_block_the_daily_review(db, user, pushes, client):
     assert _tick(db, _at(10, "23:00")) == []
 
 
-def test_daily_review_moves_to_learned_time(db, user, pushes, client):
+def test_daily_review_moves_to_learned_time(db, user, pushes, client, monkeypatch):
+    # The settings screen reads the real clock; pin it to the test's November week (reviews count for 21 days).
+    import nudges
+    monkeypatch.setattr(nudges, "_now", lambda: _at(10, "12:00"))
     _add_item(db, user["id"])
     for day in range(3, 8):
         _add_review(db, user["id"], _at(day, "21:40"))
