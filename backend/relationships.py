@@ -121,7 +121,7 @@ class PersonIn(BaseModel):
     birthday: Optional[str] = None                            # MM-DD or YYYY-MM-DD
     birthday_gift: Optional[float] = Field(default=None, gt=0, le=10_000_000)
     occasions: List[Occasion] = Field(default_factory=list, max_length=10)
-    keep_in_touch_days: Optional[int] = Field(default=None, ge=1, le=365)   # default from the circle
+    keep_in_touch_days: Optional[int] = Field(default=None, ge=0, le=365)   # empty = circle default, 0 = don't remind
     notes: str = Field(default="", max_length=2000)           # private, only you see them
     care_id: Optional[str] = None                             # a care profile you look after
 
@@ -210,6 +210,8 @@ async def add_person(body: PersonIn, current_user: dict = Depends(get_current_us
     await _check_care(db, uid, doc.get("care_id"))
     if doc["keep_in_touch_days"] is None:
         doc["keep_in_touch_days"] = DEFAULT_TOUCH_DAYS[doc["circle"]]
+    elif doc["keep_in_touch_days"] == 0:
+        doc["keep_in_touch_days"] = None                    # asked for no reminder
     doc.update(id=str(uuid.uuid4()), user_id=uid, name=doc["name"].strip(), created_at=_now(), updated_at=_now())
     await db.people.insert_one(dict(doc))
     await _gift_items(db, uid, doc, date_type.today())

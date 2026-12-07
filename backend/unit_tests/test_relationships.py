@@ -152,3 +152,16 @@ def test_the_planner_knows_who_matters(client, db, user):
     facts = {f["key"]: f for f in asyncio.run(plan_assistant.get_context(db, {"id": user["id"]}))["facts"]}
     assert facts["inner_circle"]["value"] == "Amma (mother)"
     assert "Amma's birthday" in facts["days_coming_up"]["value"]
+
+
+def test_zero_on_create_means_no_reminder_and_gifts_take_numbers_or_text(client, db, user):
+    h = user["headers"]
+    quiet = client.post("/api/people", headers=h, json={
+        "name": "Ravi", "relation": "friend", "keep_in_touch_days": 0, "birthday": "03-14",
+        "birthday_gift": 1500, "occasions": [{"label": "Housewarming", "date": "08-01", "gift_budget": "2000"}]})
+    assert quiet.status_code == 201, quiet.text
+    p = quiet.json()
+    assert p["keep_in_touch_days"] is None
+    assert p["birthday_gift"] == 1500 and p["occasions"][0]["gift_budget"] == 2000
+    # Leaving it out still gives the circle's default.
+    assert client.post("/api/people", headers=h, json={"name": "Meena", "relation": "friend"}).json()["keep_in_touch_days"] == 30
