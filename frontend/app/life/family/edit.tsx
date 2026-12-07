@@ -85,15 +85,19 @@ export default function EditPersonScreen() {
     const payload: Record<string, any> = {
       name: name.trim(), relation, circle,
       birthday: join(bd.y, bd.m, bd.d),
-      birthday_gift: gift ? Number(gift) : null,
-      occasions: occ.map((o) => ({ label: o.label.trim(), date: join("", o.month, o.day), gift_budget: o.gift ? Number(o.gift) : null })),
-      keep_in_touch_days: Number(keep || 0),
-      notes: notes.trim() || null,
+      birthday_gift: gift || null,
+      occasions: occ.map((o) => ({ label: o.label.trim(), date: join("", o.month, o.day), gift_budget: o.gift || null })),
+      keep_in_touch_days: Number(keep || 0) > 0 ? Number(keep) : null,
+      notes: notes.trim(),
       care_id: careId || null,
     };
     setBusy(true);
     try {
       const res = id ? await api.updatePerson(String(id), payload) : await api.createPerson(payload);
+      // New people get a default nudge on the server; 0 means "don't remind", so clear it.
+      if (!id && res?.id && payload.keep_in_touch_days == null && res.keep_in_touch_days != null) {
+        await api.updatePerson(res.id, { keep_in_touch_days: null });
+      }
       if (!id && res?.id) router.replace(`/life/family/${res.id}` as any);
       else if (router.canGoBack()) router.back();
       else router.replace("/life/family" as any);

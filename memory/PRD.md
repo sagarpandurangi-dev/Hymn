@@ -112,3 +112,8 @@ Hymn is an Android/mobile app foundation that helps a person remember what they 
 - src/lib/healthPerson.ts: in-memory chosen person; api.ts health calls wrapped in forPerson() → ?for=<id>. Life tab resets to Me on focus.
 - PersonSwitcher on Health home; HealthHeader shows "<Name>'s health" banner. Food/habits/people/watch hidden for others; profile form hides planner switch for others.
 - app/life/health/{people, watch}.tsx. Settings has "Use my health in plans" switch (inside HealthProfileForm, full profile PUT).
+
+## Family & Relationships (Life tab) — frontend
+- app/life/family/{index (summary + circles), edit (?id=), [id] (person + moments), moment (?ids=)}.tsx; src/lib/people.ts.
+- Server quirks: gift budgets sent as strings; keep_in_touch_days must be ≥1 or null (0 in UI → null; on create the server defaults to 30, so we PATCH null right after); notes must be a string.
+- Life tab Family line: first might_like_to_hear_from_you, else first coming_up.
