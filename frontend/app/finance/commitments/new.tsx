@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatMoney as fmtMoney } from "@/src/lib/format";
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -11,6 +12,7 @@ import { CURRENCY_LABEL } from "@/src/lib/portfolio/constants";
 import { FoldAmount, FoldCard, FoldPill, FoldRow, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { dateLabel, formatMoney, stateLabel } from "@/src/lib/finance/format";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 const PRIORITIES = ["low", "medium", "high", "critical"];
 
@@ -256,7 +258,7 @@ export default function NewCommitment() {
                   <>
                     <Text style={styles.subTitle}>AFFECTED COMMITMENTS</Text>
                     {assessment.affected_commitments.slice(0, 6).map((c: any) => (
-                      <Text key={c.id} style={styles.itemLine}>• {c.title} · {c.currency} {formatMoney(c.amount)} · due {dateLabel(c.due_date)} · {c.priority} · {stateLabel(c.state)}</Text>
+                      <Text key={c.id} style={styles.itemLine}>• {c.title} · {fmtMoney(c.amount, c.currency)} · due {dateLabel(c.due_date)} · {c.priority} · {stateLabel(c.state)}</Text>
                     ))}
                   </>
                 ) : null}
@@ -289,14 +291,14 @@ export default function NewCommitment() {
                 <FoldCard key={r.id} style={styles.rebCard}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.rebTitle}>{r.title}</Text>
-                    <Text style={styles.rebMeta}>{r.currency} {formatMoney(r.amount)} · due {dateLabel(r.due_date)} · {r.priority} · {r.fixed_or_flexible || "—"}</Text>
+                    <Text style={styles.rebMeta}>{fmtMoney(r.amount, r.currency)} · due {dateLabel(r.due_date)} · {r.priority} · {r.fixed_or_flexible || "—"}</Text>
                   </View>
                   <View style={{ flexDirection: "row", gap: 6 }}>
                     <Pressable style={[styles.chipSmall, rebalanceSel[r.id] === "postpone" && styles.chipSel]} onPress={() => setRebalanceSel((s) => ({ ...s, [r.id]: s[r.id] === "postpone" ? undefined : "postpone" }))}>
                       <Text style={[styles.chipText, rebalanceSel[r.id] === "postpone" && styles.chipTextSel]}>Postpone</Text>
                     </Pressable>
                     <Pressable style={[styles.chipSmall, rebalanceSel[r.id] === "cancel" && styles.chipDanger]} onPress={() => setRebalanceSel((s) => ({ ...s, [r.id]: s[r.id] === "cancel" ? undefined : "cancel" }))}>
-                      <Text style={[styles.chipText, rebalanceSel[r.id] === "cancel" && { color: "#FFFFFF" }]}>Cancel</Text>
+                      <Text style={[styles.chipText, rebalanceSel[r.id] === "cancel" && { color: colors.onBrandPrimary }]}>Cancel</Text>
                     </Pressable>
                   </View>
                 </FoldCard>
@@ -334,47 +336,47 @@ const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
   formCard: { padding: financeSpace.lg, gap: 4 },
   label: { ...financeType.sectionLabel, marginTop: financeSpace.md, marginBottom: financeSpace.xs } as any,
-  help: { fontSize: 11, color: financeColors.inkMuted },
+  help: { ...typography.small, color: financeColors.inkMuted },
   input: {
-    backgroundColor: "#FBFBF6",
+    ...typography.small,
+    backgroundColor: colors.onBrandPrimary,
     borderRadius: financeRadius.sm,
     paddingHorizontal: financeSpace.md,
     paddingVertical: financeSpace.md,
-    fontSize: 15,
     color: financeColors.ink,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: financeColors.cardBorder,
   },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: financeSpace.sm, marginTop: 4 },
-  chip: { paddingHorizontal: financeSpace.md, paddingVertical: financeSpace.sm, borderRadius: financeRadius.pill, backgroundColor: "#FBFBF6", borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
-  chipSmall: { paddingHorizontal: financeSpace.md, paddingVertical: 6, borderRadius: financeRadius.pill, backgroundColor: "#FBFBF6", borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
+  chip: { paddingHorizontal: financeSpace.md, paddingVertical: financeSpace.sm, borderRadius: financeRadius.pill, backgroundColor: colors.onBrandPrimary, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
+  chipSmall: { paddingHorizontal: financeSpace.md, paddingVertical: 6, borderRadius: financeRadius.pill, backgroundColor: colors.onBrandPrimary, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
   chipSel: { backgroundColor: financeColors.ink, borderColor: financeColors.ink },
   chipDanger: { backgroundColor: financeColors.danger, borderColor: financeColors.danger },
-  chipText: { fontSize: 12.5, color: financeColors.ink, fontWeight: "500" },
-  chipTextSel: { color: "#FBFBF6", fontWeight: "700" },
+  chipText: { ...typography.small, fontFamily: fonts.bodyMedium, color: financeColors.ink },
+  chipTextSel: { color: colors.onBrandPrimary, fontWeight: "700" },
   switchRow: { flexDirection: "row", alignItems: "center", gap: financeSpace.md, marginTop: financeSpace.md },
-  error: { color: financeColors.danger, fontSize: 13, marginTop: financeSpace.xs, paddingHorizontal: 2 },
+  error: { ...typography.small, color: financeColors.danger,  marginTop: financeSpace.xs, paddingHorizontal: 2 },
   cta: { backgroundColor: financeColors.ink, paddingVertical: financeSpace.md, borderRadius: financeRadius.pill, alignItems: "center", marginTop: financeSpace.md },
-  ctaText: { color: "#FBFBF6", fontSize: 14, fontWeight: "700", letterSpacing: 0.4 },
-  note: { textAlign: "center", fontSize: 11, color: financeColors.inkFaint, marginTop: financeSpace.sm, fontStyle: "italic", letterSpacing: 0.3 },
+  ctaText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.4 },
+  note: { ...typography.small, textAlign: "center",  color: financeColors.inkFaint, marginTop: financeSpace.sm, fontStyle: "italic", letterSpacing: 0.3 },
   sheetWrap: { flex: 1, backgroundColor: "rgba(20,20,18,0.4)", justifyContent: "flex-end" },
   sheetCard: { backgroundColor: financeColors.page, borderTopLeftRadius: financeRadius.lg, borderTopRightRadius: financeRadius.lg, padding: financeSpace.xl, paddingBottom: financeSpace.xxxl, gap: financeSpace.sm },
   sheetHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sheetTitle: { ...financeType.screenTitle, fontSize: 18 } as any,
+  sheetTitle: { ...financeType.screenTitle, ...typography.heading,  } as any,
   sheetBody: { ...financeType.body, color: financeColors.inkMuted } as any,
   primary: { backgroundColor: financeColors.ink, paddingVertical: financeSpace.md, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, alignItems: "center", flex: 1 },
-  primaryText: { color: "#FBFBF6", fontSize: 13, fontWeight: "700", letterSpacing: 0.4 },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.4 },
   secondary: { paddingVertical: financeSpace.md, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, alignItems: "center" },
-  secondaryText: { color: financeColors.ink, fontSize: 13, fontWeight: "600" },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   warnBtn: { backgroundColor: financeColors.danger, paddingVertical: financeSpace.md, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, alignItems: "center", flex: 1 },
-  warnBtnText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700", letterSpacing: 0.4 },
-  foot: { fontSize: 11, color: financeColors.inkFaint, marginTop: financeSpace.xs, fontStyle: "italic" },
-  warnLine: { fontSize: 12, color: financeColors.danger, fontWeight: "600" },
+  warnBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.4 },
+  foot: { ...typography.small, color: financeColors.inkFaint, marginTop: financeSpace.xs, fontStyle: "italic" },
+  warnLine: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.danger },
   subTitle: { ...financeType.sectionLabel, marginTop: financeSpace.sm } as any,
-  itemLine: { fontSize: 12, color: financeColors.ink, lineHeight: 18 },
+  itemLine: { ...typography.small, color: financeColors.ink },
   rebCard: { flexDirection: "row", alignItems: "center", gap: financeSpace.sm, padding: financeSpace.md },
-  rebTitle: { fontSize: 13, fontWeight: "600", color: financeColors.ink },
-  rebMeta: { fontSize: 11, color: financeColors.inkMuted, marginTop: 2 },
+  rebTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  rebMeta: { ...typography.small, color: financeColors.inkMuted, marginTop: 2 },
   calibChip: {
     flexDirection: "row",
     alignItems: "center",
@@ -382,8 +384,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: financeSpace.sm,
     paddingVertical: 4,
     borderRadius: financeRadius.pill,
-    backgroundColor: "#EFEFE9",
+    backgroundColor: colors.surfaceTertiary,
     alignSelf: "flex-start",
   },
-  calibText: { fontSize: 11, color: financeColors.ink, fontWeight: "600", flexShrink: 1 },
+  calibText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink,  flexShrink: 1 },
 });

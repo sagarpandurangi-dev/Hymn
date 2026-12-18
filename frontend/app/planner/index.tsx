@@ -8,7 +8,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { api, ApiError } from "@/src/lib/api";
 import SimpleMarkdown from "@/src/components/planner/SimpleMarkdown";
 import PlanPager from "@/src/components/planner/PlanPager";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 const CHAT_KEY = "hymn.planner.chatId";
 type Turn = { role: "user" | "assistant"; text: string };
@@ -139,19 +139,19 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
   iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  title: { flex: 1, fontFamily: fonts.displayBold, fontSize: 24, fontWeight: "700", color: colors.onSurface },
+  title: { ...typography.title, fontFamily: fonts.displayBold, flex: 1, color: colors.onSurface },
   headBtn: { minHeight: 36, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.surfaceSecondary, justifyContent: "center" },
-  headBtnText: { fontSize: 14, fontWeight: "600", color: colors.onSurface },
+  headBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
   scroll: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xl },
   empty: { alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xxxl, paddingHorizontal: spacing.lg },
-  emptyTitle: { fontSize: 18, fontWeight: "700", color: colors.onSurface, textAlign: "center" },
-  emptyBody: { fontSize: 14, lineHeight: 20, color: colors.onSurfaceSecondary, textAlign: "center" },
+  emptyTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface, textAlign: "center" },
+  emptyBody: { ...typography.small, color: colors.onSurfaceSecondary, textAlign: "center" },
   bubble: { borderRadius: radius.md, padding: spacing.md, maxWidth: "92%" },
   userBubble: { alignSelf: "flex-end", backgroundColor: colors.brandPrimary },
   botBubble: { alignSelf: "flex-start", backgroundColor: colors.surfaceSecondary },
-  userText: { fontSize: 15, lineHeight: 22, color: colors.onBrandPrimary },
-  error: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xs, fontSize: 13, color: colors.error },
+  userText: { ...typography.small, color: colors.onBrandPrimary },
+  error: { ...typography.small, paddingHorizontal: spacing.lg, paddingBottom: spacing.xs,  color: colors.error },
   composer: { flexDirection: "row", alignItems: "flex-end", gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.divider, backgroundColor: colors.surface },
-  input: { flex: 1, minHeight: 44, maxHeight: 140, borderRadius: radius.lg, backgroundColor: colors.surfaceSecondary, paddingHorizontal: spacing.lg, paddingTop: 12, paddingBottom: 12, fontSize: 15, color: colors.onSurface },
+  input: { ...typography.small, flex: 1, minHeight: 44, maxHeight: 140, borderRadius: radius.lg, backgroundColor: colors.surfaceSecondary, paddingHorizontal: spacing.lg, paddingTop: 12, paddingBottom: 12,  color: colors.onSurface },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brandPrimary, alignItems: "center", justifyContent: "center" },
 });

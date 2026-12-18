@@ -3,7 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
-import { colors, fonts, spacing } from "@/src/lib/theme";
+import { colors, fonts, spacing, typography } from "@/src/lib/theme";
 
 const TITLES: Record<string, string> = {
   health: "Health",
@@ -36,6 +36,6 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   back: { width: 44, height: 44, justifyContent: "center" },
   body: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, gap: spacing.sm },
-  title: { fontFamily: fonts.displayBold, fontSize: 32, fontWeight: "700", color: colors.onSurface },
-  soon: { fontSize: 15, color: colors.onSurfaceSecondary },
+  title: { ...typography.display, fontFamily: fonts.displayBold, color: colors.onSurface },
+  soon: { ...typography.small, color: colors.onSurfaceSecondary },
 });

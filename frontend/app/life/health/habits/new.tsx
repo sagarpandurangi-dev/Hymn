@@ -6,7 +6,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { api, ApiError } from "@/src/lib/api";
 import { HealthHeader, hs, PhoneText } from "@/src/components/health/ui";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography } from "@/src/lib/theme";
 
 type Kinds = Record<string, { label: string; goals: string[]; unit: string }>;
 
@@ -74,7 +74,7 @@ export default function NewHabitScreen() {
           {saved.support ? (
             <View style={hs.card} testID="habit-support">
               <Text style={hs.section}>SUPPORT</Text>
-              <PhoneText text={saved.support} style={[hs.body, { color: colors.onSurface, fontSize: 16, lineHeight: 24 }]} />
+              <PhoneText text={saved.support} style={[hs.body, { ...typography.body, color: colors.onSurface }]} />
             </View>
           ) : null}
           <Pressable style={hs.primary} onPress={() => router.replace(`/life/health/habits/${saved.id}` as any)} testID="habit-saved-open">

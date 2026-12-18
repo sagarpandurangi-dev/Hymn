@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/theme";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -82,15 +83,15 @@ export default function MonthPickerField({ value, onChange, placeholder = "Choos
 
 const styles = StyleSheet.create({
   field: { flexDirection: "row", alignItems: "center", gap: financeSpace.sm, borderWidth: 1, borderColor: financeColors.cardBorder, borderRadius: financeRadius.md, paddingHorizontal: financeSpace.md, minHeight: 48 },
-  fieldText: { flex: 1, fontSize: 15, color: financeColors.ink },
+  fieldText: { ...typography.small, flex: 1,  color: financeColors.ink },
   placeholder: { color: financeColors.inkFaint },
   panel: { marginTop: financeSpace.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, borderRadius: financeRadius.md, padding: financeSpace.sm, gap: financeSpace.sm },
   yearRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   yearBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  year: { fontSize: 15, fontWeight: "700", color: financeColors.ink },
+  year: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   cell: { width: "30%", flexGrow: 1, minHeight: 40, borderRadius: financeRadius.pill, alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
   cellSel: { backgroundColor: financeColors.ink, borderColor: financeColors.ink },
-  cellText: { fontSize: 13, color: financeColors.ink },
-  cellTextSel: { color: "#FBFBF6", fontWeight: "700" },
+  cellText: { ...typography.small, color: financeColors.ink },
+  cellTextSel: { color: colors.onBrandPrimary, fontWeight: "700" },
 });

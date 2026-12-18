@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, S
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api, ApiError, Nudge, NudgeSettingsResponse, NudgeSettingsUpdate } from "@/src/lib/api";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
 import DateTimeField from "@/src/components/DateTimeField";
 import { openNudgeScreen } from "@/src/lib/push";
@@ -286,16 +286,16 @@ export default function NudgesScreen() {
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
   toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 },
-  toggleLabel: { fontSize: 15, color: colors.onSurface },
-  fieldLabel: { fontSize: 12, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
-  small: { fontSize: 12, color: colors.onSurfaceSecondary, lineHeight: 17 },
-  notice: { fontSize: 13, color: colors.success, marginTop: spacing.md },
+  toggleLabel: { ...typography.small, color: colors.onSurface },
+  fieldLabel: { ...typography.small, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
+  small: { ...typography.small, color: colors.onSurfaceSecondary },
+  notice: { ...typography.small, color: colors.success, marginTop: spacing.md },
   weekdayRow: { flexDirection: "row", gap: spacing.xs },
   weekday: {
     flex: 1, height: 40, borderRadius: radius.pill, backgroundColor: colors.brandTertiary,
     alignItems: "center", justifyContent: "center",
   },
   nudgeHead: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: spacing.md },
-  nudgeTitle: { flex: 1, fontSize: 15, fontWeight: "600", color: colors.onSurface },
-  nudgeBody: { fontSize: 14, color: colors.onSurfaceSecondary },
+  nudgeTitle: { ...typography.small, fontFamily: fonts.bodyBold, flex: 1,   color: colors.onSurface },
+  nudgeBody: { ...typography.small, color: colors.onSurfaceSecondary },
 });

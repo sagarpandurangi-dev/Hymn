@@ -9,6 +9,7 @@ import { FoldAmount, FoldCard, FoldRow, foldPageStyle } from "@/src/components/f
 import { entryText, reportMoney } from "@/src/components/finance/ReportBits";
 import { dateLabel } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography } from "@/src/lib/theme";
 
 /** Entries behind one Income & Expenditure category for a date range. */
 export default function ReportEntries() {
@@ -60,6 +61,6 @@ export default function ReportEntries() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.lg, paddingBottom: financeSpace.xxxl * 2 },
-  empty: { fontSize: 13, color: financeColors.inkMuted, textAlign: "center", marginTop: financeSpace.xl },
-  error: { fontSize: 13, color: financeColors.negative, marginBottom: financeSpace.md },
+  empty: { ...typography.small, color: financeColors.inkMuted, textAlign: "center", marginTop: financeSpace.xl },
+  error: { ...typography.small, color: financeColors.negative, marginBottom: financeSpace.md },
 });

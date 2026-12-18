@@ -13,6 +13,7 @@ import { reportMoney } from "@/src/components/finance/ReportBits";
 import { lifeStyles as s } from "@/src/components/finance/lifeObjects";
 import { findMe, groupLabel, loadFamilyItems, loadMyMemberId, relationLabel, saveFamilyItems, saveMyMemberId, SavedFamilyItem } from "@/src/lib/family";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
 
 const SHARE_OPTIONS = [
   { code: "total" as const, label: "Share my total" },
@@ -192,7 +193,7 @@ export default function FamilyScreen() {
                         meta={`${it.side === "asset" ? "Asset" : "Liability"} · ${groupLabel(it.group)} · ${Object.entries(it.shares).map(([id, p]) => `${nameOf(id)} ${p}%`).join(", ")}`}
                         right={
                           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                            <Text style={{ fontSize: 14, fontWeight: "700", color: financeColors.ink }}>{reportMoney("INR", it.amount)}</Text>
+                            <Text style={{ ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink }}>{reportMoney("INR", it.amount)}</Text>
                             <Pressable onPress={() => removeItem(it)} hitSlop={10} disabled={!!busy} testID={`family-item-delete-${it.id}`}>
                               <Ionicons name="trash-outline" size={18} color={financeColors.negative} />
                             </Pressable>

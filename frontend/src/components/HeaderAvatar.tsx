@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "@/src/lib/AuthContext";
-import { colors } from "@/src/lib/theme";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 type Props = { testID?: string };
 
@@ -33,5 +33,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandPrimary,
     alignItems: "center", justifyContent: "center",
   },
-  text: { color: colors.onBrandPrimary, fontSize: 15, fontWeight: "700" },
+  text: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
 });

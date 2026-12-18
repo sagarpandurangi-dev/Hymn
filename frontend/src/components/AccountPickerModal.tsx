@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { api } from "@/src/lib/api";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography, fonts } from "@/src/lib/theme";
 
 type AccountRow = {
   id: string;
@@ -140,12 +140,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.divider,
   },
-  title: { fontSize: 17, fontWeight: "600", color: colors.onSurface },
-  close: { fontSize: 15, color: colors.brand, fontWeight: "600" },
+  title: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  close: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.brand },
   loading: { padding: spacing.xl },
   empty: { padding: spacing.xl },
-  emptyTitle: { fontSize: 15, fontWeight: "600", color: colors.onSurface, marginBottom: spacing.sm },
-  emptyBody: { fontSize: 13, color: colors.onSurfaceSecondary, lineHeight: 18 },
+  emptyTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface, marginBottom: spacing.sm },
+  emptyBody: { ...typography.small, color: colors.onSurfaceSecondary },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -154,14 +154,14 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   rowActive: { backgroundColor: colors.surfaceSecondary },
-  rowName: { fontSize: 15, color: colors.onSurface, fontWeight: "500" },
-  rowMeta: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
-  rowValue: { fontSize: 13, color: colors.onSurfaceSecondary },
+  rowName: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  rowMeta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
+  rowValue: { ...typography.small, color: colors.onSurfaceSecondary },
   sep: { height: StyleSheet.hairlineWidth, backgroundColor: colors.divider, marginLeft: spacing.lg },
   pendingRow: {
     padding: spacing.lg,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.divider,
   },
-  pendingText: { fontSize: 14, color: colors.onSurfaceSecondary, textAlign: "center" },
+  pendingText: { ...typography.small, color: colors.onSurfaceSecondary, textAlign: "center" },
 });

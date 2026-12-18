@@ -6,7 +6,7 @@ import { ActivityIndicator, NativeScrollEvent, NativeSyntheticEvent, Pressable, 
 
 import { api, ApiError } from "@/src/lib/api";
 import PlanCard from "@/src/components/planner/PlanCard";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 
 export default function PlanPager({ plans, width, onChanged }: { plans: any[]; width: number; onChanged: (p: any) => void }) {
   const [index, setIndex] = useState(0);
@@ -62,12 +62,12 @@ export default function PlanPager({ plans, width, onChanged }: { plans: any[]; w
 }
 
 const styles = StyleSheet.create({
-  count: { fontSize: 12, color: colors.onSurfaceSecondary, marginBottom: spacing.sm },
+  count: { ...typography.small, color: colors.onSurfaceSecondary, marginBottom: spacing.sm },
   dots: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: spacing.sm },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.borderStrong },
   dotOn: { backgroundColor: colors.onSurface, width: 16 },
   go: { marginTop: spacing.md, minHeight: 48, borderRadius: radius.pill, backgroundColor: colors.brandPrimary, alignItems: "center", justifyContent: "center" },
-  goText: { color: colors.onBrandPrimary, fontSize: 15, fontWeight: "700" },
-  chosen: { marginTop: spacing.md, fontSize: 14, fontWeight: "600", color: colors.success, textAlign: "center" },
-  error: { marginTop: spacing.sm, fontSize: 13, color: colors.error },
+  goText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
+  chosen: { ...typography.small, fontFamily: fonts.bodyBold, marginTop: spacing.md,   color: colors.success, textAlign: "center" },
+  error: { ...typography.small, marginTop: spacing.sm,  color: colors.error },
 });

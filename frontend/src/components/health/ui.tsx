@@ -6,7 +6,7 @@ import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import { useHealthPerson } from "@/src/lib/healthPerson";
 
 export function HealthHeader({ title, right, testID, hidePerson }: { title: string; right?: React.ReactNode; testID?: string; hidePerson?: boolean }) {
@@ -22,7 +22,7 @@ export function HealthHeader({ title, right, testID, hidePerson }: { title: stri
         {right}
       </View>
       {person && !hidePerson ? (
-        <Text style={{ marginTop: -spacing.sm, paddingLeft: 64, fontSize: 13, fontWeight: "600", color: colors.brandPrimary }} testID="health-person-banner">
+        <Text style={{ ...typography.small, fontFamily: fonts.bodyBold, marginTop: -spacing.sm, paddingLeft: 64,   color: colors.brandPrimary }} testID="health-person-banner">
           {person.name}&apos;s health
         </Text>
       ) : null}
@@ -97,32 +97,32 @@ export const hs = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
   iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  title: { flex: 1, fontFamily: fonts.displayBold, fontSize: 26, fontWeight: "700", color: colors.onSurface },
+  title: { ...typography.title, fontFamily: fonts.displayBold, flex: 1, color: colors.onSurface },
   scroll: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxxl * 2 },
   card: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
-  h: { fontSize: 17, fontWeight: "700", color: colors.onSurface },
-  section: { fontSize: 13, fontWeight: "700", color: colors.onSurfaceSecondary, letterSpacing: 0.4 },
-  body: { fontSize: 14, lineHeight: 21, color: colors.onSurfaceSecondary },
-  label: { fontSize: 14, fontWeight: "600", color: colors.onSurface, marginTop: spacing.md, marginBottom: spacing.xs },
-  input: { minHeight: 48, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, paddingHorizontal: spacing.md, fontSize: 15, color: colors.onSurface },
+  h: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  section: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurfaceSecondary, letterSpacing: 0.4 },
+  body: { ...typography.small, color: colors.onSurfaceSecondary },
+  label: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface, marginTop: spacing.md, marginBottom: spacing.xs },
+  input: { ...typography.small, minHeight: 48, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, paddingHorizontal: spacing.md,  color: colors.onSurface },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   chip: { minHeight: 40, paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.borderStrong, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
   chipOn: { backgroundColor: colors.brandPrimary, borderColor: colors.brandPrimary },
-  chipText: { fontSize: 14, fontWeight: "600", color: colors.onSurface },
+  chipText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
   chipTextOn: { color: colors.onBrandPrimary },
   primary: { minHeight: 52, borderRadius: radius.pill, backgroundColor: colors.brandPrimary, alignItems: "center", justifyContent: "center" },
-  primaryText: { color: colors.onBrandPrimary, fontSize: 16, fontWeight: "700" },
+  primaryText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
   secondary: { minHeight: 48, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.borderStrong, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: spacing.sm },
-  secondaryText: { fontSize: 15, fontWeight: "600", color: colors.onSurface },
-  error: { fontSize: 13, color: colors.error },
-  muted: { fontSize: 13, color: colors.onSurfaceTertiary },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  error: { ...typography.small, color: colors.error },
+  muted: { ...typography.small, color: colors.onSurfaceTertiary },
   dot: { width: 10, height: 10, borderRadius: 5 },
   flags: { gap: spacing.md },
   flag: { borderRadius: radius.md, borderWidth: 2, borderColor: colors.error, backgroundColor: colors.surface, padding: spacing.lg, gap: spacing.md },
   flagHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  flagWhat: { flex: 1, fontSize: 19, fontWeight: "700", color: colors.onSurface },
-  flagAction: { fontSize: 17, lineHeight: 25, color: colors.onSurface },
+  flagWhat: { ...typography.heading, fontFamily: fonts.displayBold, flex: 1,   color: colors.onSurface },
+  flagAction: { ...typography.body, color: colors.onSurface },
   phone: { fontWeight: "800", color: colors.error, textDecorationLine: "underline" },
   callBtn: { minHeight: 48, borderRadius: radius.pill, backgroundColor: colors.error, flexDirection: "row", gap: spacing.sm, alignItems: "center", justifyContent: "center" },
-  callText: { color: colors.onBrandPrimary, fontSize: 16, fontWeight: "700" },
+  callText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
 });

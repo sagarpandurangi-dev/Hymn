@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, fonts, spacing } from "@/src/lib/theme";
+import { colors, fonts, spacing, typography } from "@/src/lib/theme";
 
 type Props = {
   title: string;
@@ -35,8 +35,8 @@ export default function EmptyModuleScreen({ title, icon, message, testID }: Prop
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.md },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 18, fontWeight: "600", color: colors.onSurface },
+  headerTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   wrap: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.xl, gap: spacing.sm },
-  emptyTitle: { fontFamily: fonts.displayBold, fontSize: 24, color: colors.onSurface, fontWeight: "700", marginTop: spacing.md },
-  text: { fontSize: 14, color: colors.onSurfaceSecondary, textAlign: "center" },
+  emptyTitle: { ...typography.title, fontFamily: fonts.displayBold, color: colors.onSurface,  marginTop: spacing.md },
+  text: { ...typography.small, color: colors.onSurfaceSecondary, textAlign: "center" },
 });

@@ -8,7 +8,7 @@ import { api, ApiError } from "@/src/lib/api";
 import DraftNote from "@/src/components/DraftNote";
 import { HealthHeader, hs } from "@/src/components/health/ui";
 import { amt, MEALS, mealLabel, unitText } from "@/src/components/food/FoodBits";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography, fonts } from "@/src/lib/theme";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const shift = (s: string, days: number) => { const [y, m, d] = s.split("-").map(Number); return iso(new Date(y, m - 1, d + days)); };
@@ -30,7 +30,7 @@ const confirm = (body: string, ok: () => void) => {
 function Portion({ label, value, testID }: { label: string; value: any; testID: string }) {
   return (
     <View style={{ width: "50%", paddingVertical: spacing.xs }} testID={testID}>
-      <Text style={{ fontSize: 22, fontWeight: "700", color: colors.onSurface }}>{amt(Number(value) || 0)}</Text>
+      <Text style={{ ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface }}>{amt(Number(value) || 0)}</Text>
       <Text style={hs.muted}>{label}</Text>
     </View>
   );
@@ -84,7 +84,7 @@ export default function FoodDayScreen() {
       />
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.lg }}>
         <Pressable onPress={() => setDate(shift(date, -1))} style={hs.iconBtn} testID="food-prev-day"><Ionicons name="chevron-back" size={20} color={colors.onSurface} /></Pressable>
-        <Text style={[hs.h, { fontSize: 16 }]} testID="food-day-title">{dayTitle(date)}</Text>
+        <Text style={[hs.h, { ...typography.body }]} testID="food-day-title">{dayTitle(date)}</Text>
         <Pressable onPress={() => setDate(shift(date, 1))} disabled={isToday} style={[hs.iconBtn, isToday && { opacity: 0.3 }]} testID="food-next-day"><Ionicons name="chevron-forward" size={20} color={colors.onSurface} /></Pressable>
       </View>
       <ScrollView contentContainerStyle={hs.scroll} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(date); setRefreshing(false); }} />}>

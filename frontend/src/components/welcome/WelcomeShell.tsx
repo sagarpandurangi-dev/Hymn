@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 export type StepNav = {
   index: number;
@@ -82,15 +82,15 @@ const styles = StyleSheet.create({
   progressFill: { height: 3, backgroundColor: colors.brandPrimary, borderRadius: 2 },
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingTop: spacing.sm },
   topBtn: { minWidth: 56, minHeight: 44, justifyContent: "center" },
-  topText: { fontSize: 15, color: colors.onSurfaceSecondary },
-  stepCount: { fontSize: 12, color: colors.onSurfaceTertiary, letterSpacing: 0.5 },
+  topText: { ...typography.small, color: colors.onSurfaceSecondary },
+  stepCount: { ...typography.small, color: colors.onSurfaceTertiary, letterSpacing: 0.5 },
   scroll: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.xxl },
-  title: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 36, fontWeight: "700", color: colors.onSurface },
-  subtitle: { fontSize: 15, lineHeight: 22, color: colors.onSurfaceSecondary, marginTop: spacing.sm },
+  title: { ...typography.title, fontFamily: fonts.displayBold, color: colors.onSurface },
+  subtitle: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.sm },
   footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.md, gap: spacing.sm },
-  error: { color: colors.error, fontSize: 13 },
+  error: { ...typography.small, color: colors.error },
   cta: { backgroundColor: colors.onSurface, minHeight: 52, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
-  ctaText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  ctaText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
   secondary: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  secondaryText: { color: colors.onSurface, fontSize: 15, fontWeight: "600" },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
 });

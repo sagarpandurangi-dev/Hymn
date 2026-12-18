@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 type RequiredCheckin = {
   goal_id: string;
@@ -71,7 +71,7 @@ export default function CheckInsScreen() {
         <Pressable onPress={() => router.back()} hitSlop={12} testID="check-ins-back">
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
         </Pressable>
-        <Text style={styles.headerTitle}>Required Check-ins</Text>
+        <Text style={styles.headerTitle}>Check-ins due</Text>
         <View style={{ width: 22 }} />
       </View>
 
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
   },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "700" },
+  headerTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   scroll: {
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xxxl,
@@ -143,8 +143,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxxl,
     gap: spacing.sm,
   },
-  emptyTitle: { fontSize: 16, color: colors.onSurface, fontWeight: "600", marginTop: spacing.sm },
-  emptyBody: { fontSize: 13, color: colors.onSurfaceSecondary },
+  emptyTitle: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface,  marginTop: spacing.sm },
+  emptyBody: { ...typography.small, color: colors.onSurfaceSecondary },
   list: { gap: spacing.md },
   card: {
     backgroundColor: colors.surfaceSecondary,
@@ -156,9 +156,9 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   cardBody: { flex: 1, gap: spacing.xs },
-  goalTitle: { fontSize: 15, color: colors.onSurface, fontWeight: "600" },
+  goalTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
   metaRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  metaDomain: { fontSize: 12, color: colors.onSurfaceSecondary },
-  metaDot: { fontSize: 12, color: colors.onSurfaceTertiary },
-  metaCadence: { fontSize: 12, color: colors.onSurfaceSecondary, textTransform: "capitalize" },
+  metaDomain: { ...typography.small, color: colors.onSurfaceSecondary },
+  metaDot: { ...typography.small, color: colors.onSurfaceTertiary },
+  metaCadence: { ...typography.small, color: colors.onSurfaceSecondary, textTransform: "capitalize" },
 });

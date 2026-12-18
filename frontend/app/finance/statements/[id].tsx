@@ -9,6 +9,7 @@ import StatementStatusBadge, { periodLabel } from "@/src/components/finance/Stat
 import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/theme";
 import { formatMoney } from "@/src/lib/finance/format";
 import { confirmAction } from "@/src/lib/confirm";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 const lineNo = (l: StatementLine, i: number) => l.line ?? l.line_number ?? i + 1;
 const problemLine = (p: StatementProblem) => p.line ?? p.line_number ?? null;
@@ -173,7 +174,7 @@ export default function StatementDetailScreen() {
           {doc ? (
             <View style={styles.actions}>
               <Pressable style={[styles.primary, downloading && styles.disabled]} onPress={download} disabled={downloading} testID="statement-download-button">
-                {downloading ? <ActivityIndicator color="#FBFBF6" /> : <Text style={styles.primaryText}>Download PDF</Text>}
+                {downloading ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.primaryText}>Download PDF</Text>}
               </Pressable>
               <Pressable style={[styles.danger, deleting && styles.disabled]} onPress={remove} disabled={deleting} testID="statement-delete-button">
                 {deleting ? <ActivityIndicator color={financeColors.negative} /> : <Text style={styles.dangerText}>Delete</Text>}
@@ -189,22 +190,22 @@ export default function StatementDetailScreen() {
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
   statusRow: { flexDirection: "row" },
-  error: { fontSize: 13, color: financeColors.negative },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
+  error: { ...typography.small, color: financeColors.negative },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
   reasons: { padding: financeSpace.lg, gap: financeSpace.xs, backgroundColor: financeColors.pillWarnBg },
-  reasonText: { fontSize: 13.5, lineHeight: 19, color: financeColors.pillWarnInk, fontWeight: "600" },
+  reasonText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.pillWarnInk },
   problems: { padding: financeSpace.lg, gap: financeSpace.sm, backgroundColor: financeColors.pillWarnBg },
-  problemsTitle: { fontSize: 14, fontWeight: "700", color: financeColors.pillWarnInk },
+  problemsTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.pillWarnInk },
   problemRow: { flexDirection: "row", gap: financeSpace.md },
-  problemLine: { width: 64, fontSize: 12.5, fontWeight: "700", color: financeColors.pillWarnInk },
-  problemText: { flex: 1, fontSize: 13, color: financeColors.ink },
+  problemLine: { ...typography.small, fontFamily: fonts.bodyBold, width: 64,   color: financeColors.pillWarnInk },
+  problemText: { ...typography.small, flex: 1,  color: financeColors.ink },
   tableCard: { paddingVertical: financeSpace.sm },
-  search: { borderWidth: 1, borderColor: financeColors.cardBorder, borderRadius: financeRadius.pill, paddingHorizontal: financeSpace.lg, minHeight: 44, fontSize: 14, color: financeColors.ink, backgroundColor: financeColors.card },
+  search: { ...typography.small, borderWidth: 1, borderColor: financeColors.cardBorder, borderRadius: financeRadius.pill, paddingHorizontal: financeSpace.lg, minHeight: 44,  color: financeColors.ink, backgroundColor: financeColors.card },
   tr: { flexDirection: "row", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: financeColors.divider, paddingVertical: financeSpace.sm },
   trBad: { backgroundColor: financeColors.pillWarnBg },
   th: { borderBottomColor: financeColors.cardBorder },
-  thText: { fontWeight: "700", color: financeColors.inkMuted, fontSize: 11.5 },
-  cell: { fontSize: 12.5, color: financeColors.ink, paddingHorizontal: financeSpace.sm },
+  thText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.inkMuted },
+  cell: { ...typography.small, color: financeColors.ink, paddingHorizontal: financeSpace.sm },
   cNo: { width: 36, color: financeColors.inkMuted },
   cDate: { width: 92 },
   cDesc: { width: 200 },
@@ -212,8 +213,8 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", gap: financeSpace.md, marginTop: financeSpace.md },
   reviewBtn: { backgroundColor: financeColors.ink, minHeight: 48, borderRadius: financeRadius.pill, alignItems: "center", justifyContent: "center", marginTop: financeSpace.md },
   primary: { flex: 1, backgroundColor: financeColors.ink, minHeight: 48, borderRadius: financeRadius.pill, alignItems: "center", justifyContent: "center" },
-  primaryText: { color: "#FBFBF6", fontSize: 14, fontWeight: "700" },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
   danger: { flex: 1, minHeight: 48, borderRadius: financeRadius.pill, borderWidth: 1, borderColor: financeColors.negative, alignItems: "center", justifyContent: "center" },
-  dangerText: { color: financeColors.negative, fontSize: 14, fontWeight: "700" },
+  dangerText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.negative },
   disabled: { opacity: 0.5 },
 });

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { formatMoney as fmtMoney } from "@/src/lib/format";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -12,6 +13,7 @@ import { FoldAmount, FoldCard, FoldPill, FoldRow, foldPageStyle } from "@/src/co
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { dateLabel, formatMoney } from "@/src/lib/finance/format";
 import { toLocalTimezoneIso } from "@/src/lib/finance/occurredAt";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 export default function ExpectedIncome() {
   const [rows, setRows] = useState<any[]>([]);
@@ -190,7 +192,7 @@ export default function ExpectedIncome() {
                   }
                   meta={
                     parseFloat(r.received_amount || "0") > 0 && !r.received
-                      ? `${dateLabel(r.expected_date)} · ${r.currency} ${formatMoney(r.received_amount)} of ${formatMoney(r.amount)} received`
+                      ? `${dateLabel(r.expected_date)} · ${fmtMoney(r.received_amount, r.currency)} of ${fmtMoney(r.amount, r.currency)} received`
                       : `${dateLabel(r.expected_date)}`
                   }
                   right={
@@ -335,7 +337,7 @@ export default function ExpectedIncome() {
             <Text style={styles.sheetBody}>Pick an existing inflow event to classify against this expected income. Allocations only classify money — they never move an account balance.</Text>
             <Text style={styles.label}>EVENT</Text>
             {allocateEvents.length === 0 ? (
-              <Text style={{ fontSize: 12, color: financeColors.inkFaint, marginTop: 4 }}>No confirmed {allocateSheet?.currency} inflow events with unallocated amount right now.</Text>
+              <Text style={{ ...typography.small, color: financeColors.inkFaint, marginTop: 4 }}>No confirmed {allocateSheet?.currency} inflow events with unallocated amount right now.</Text>
             ) : (
               <ScrollView style={{ maxHeight: 220 }}>
                 {allocateEvents.map((e) => (
@@ -365,30 +367,30 @@ export default function ExpectedIncome() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  note: { fontSize: 12, color: financeColors.inkMuted, fontStyle: "italic", lineHeight: 17, paddingHorizontal: 2 },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
+  note: { ...typography.small, color: financeColors.inkMuted, fontStyle: "italic",  paddingHorizontal: 2 },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
   iconBtn: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
   smallBtn: { paddingHorizontal: financeSpace.md, paddingVertical: 5, borderRadius: financeRadius.pill, backgroundColor: financeColors.accent },
-  smallBtnText: { color: "#FFFFFF", fontSize: 10.5, fontWeight: "700", letterSpacing: 0.4 },
+  smallBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.4 },
   iconTrash: { padding: 4 },
   sheetWrap: { flex: 1, backgroundColor: "rgba(20,20,18,0.4)", justifyContent: "flex-end" },
   sheetCard: { backgroundColor: financeColors.page, borderTopLeftRadius: financeRadius.lg, borderTopRightRadius: financeRadius.lg, padding: financeSpace.xl, paddingBottom: financeSpace.xxxl, gap: financeSpace.sm },
   sheetHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sheetTitle: { ...financeType.screenTitle, fontSize: 18 } as any,
+  sheetTitle: { ...financeType.screenTitle, ...typography.heading,  } as any,
   sheetBody: { ...financeType.body, color: financeColors.inkMuted, marginTop: 4 } as any,
   label: { ...financeType.sectionLabel, marginTop: financeSpace.sm } as any,
-  input: { backgroundColor: "#FFFFFF", borderRadius: financeRadius.sm, paddingHorizontal: financeSpace.lg, paddingVertical: financeSpace.md, fontSize: 15, color: financeColors.ink, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
-  chip: { paddingHorizontal: financeSpace.md, paddingVertical: financeSpace.sm, borderRadius: financeRadius.pill, backgroundColor: "#FFFFFF", borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
+  input: { ...typography.small, backgroundColor: colors.onBrandPrimary, borderRadius: financeRadius.sm, paddingHorizontal: financeSpace.lg, paddingVertical: financeSpace.md,  color: financeColors.ink, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
+  chip: { paddingHorizontal: financeSpace.md, paddingVertical: financeSpace.sm, borderRadius: financeRadius.pill, backgroundColor: colors.onBrandPrimary, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
   chipSel: { backgroundColor: financeColors.ink, borderColor: financeColors.ink },
-  chipText: { fontSize: 12.5, color: financeColors.ink, fontWeight: "600" },
-  chipTextSel: { color: "#FBFBF6" },
-  error: { color: financeColors.danger, fontSize: 12.5, marginTop: financeSpace.sm },
+  chipText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  chipTextSel: { color: colors.onBrandPrimary },
+  error: { ...typography.small, color: financeColors.danger,  marginTop: financeSpace.sm },
   primary: { backgroundColor: financeColors.ink, paddingVertical: financeSpace.md, borderRadius: financeRadius.pill, alignItems: "center", flex: 1, marginTop: financeSpace.md },
-  primaryText: { color: "#FBFBF6", fontSize: 13, fontWeight: "700", letterSpacing: 0.4 },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.4 },
   secondary: { paddingVertical: financeSpace.md, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, alignItems: "center", flex: 1, marginTop: financeSpace.md },
-  secondaryText: { color: financeColors.ink, fontSize: 13, fontWeight: "600" },
-  eventRow: { paddingHorizontal: financeSpace.md, paddingVertical: financeSpace.sm, borderRadius: financeRadius.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, backgroundColor: "#FFFFFF", marginBottom: financeSpace.xs },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  eventRow: { paddingHorizontal: financeSpace.md, paddingVertical: financeSpace.sm, borderRadius: financeRadius.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, backgroundColor: colors.onBrandPrimary, marginBottom: financeSpace.xs },
   eventRowSel: { borderColor: financeColors.ink, backgroundColor: financeColors.pillBg },
-  eventPrimary: { fontSize: 13, color: financeColors.ink, fontWeight: "600" },
-  eventMeta: { fontSize: 11, color: financeColors.inkMuted, marginTop: 2 },
+  eventPrimary: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  eventMeta: { ...typography.small, color: financeColors.inkMuted, marginTop: 2 },
 });

@@ -2,7 +2,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useState } from "react";
 import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 
 const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 
@@ -55,11 +55,11 @@ export default function DateTimeField({ mode, value, onChange, placeholder, clea
           value={value}
           onChange={(e: any) => onChange(e.target.value)}
           style={{
+            ...typography.small,
             flex: 1,
             border: "none",
             outline: "none",
             background: "transparent",
-            fontSize: 15,
             color: colors.onSurface,
             padding: 0,
             fontFamily: "inherit",
@@ -135,9 +135,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.sm,
     paddingHorizontal: spacing.lg, paddingVertical: spacing.md, minHeight: 46,
   },
-  text: { flex: 1, fontSize: 15, color: colors.onSurface },
+  text: { ...typography.small, flex: 1,  color: colors.onSurface },
   placeholder: { color: colors.onSurfaceTertiary },
   iosDoneRow: { alignItems: "flex-end", paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.surfaceSecondary },
   iosDoneBtn: { paddingHorizontal: spacing.lg, paddingVertical: 6 },
-  iosDoneText: { color: colors.brandPrimary, fontSize: 15, fontWeight: "600" },
+  iosDoneText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.brandPrimary },
 });

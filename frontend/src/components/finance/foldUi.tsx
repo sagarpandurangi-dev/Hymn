@@ -7,9 +7,11 @@
  */
 
 import React from "react";
+import { formatMoney } from "@/src/lib/format";
 import { Pressable, StyleSheet, Text, TextStyle, View, ViewStyle } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 // ---------------------------------------------------------------------------
 // Card — white surface floated on the greyed page. Rows inside share hairlines.
@@ -19,12 +21,9 @@ export function FoldCard({ children, style, testID }: { children: React.ReactNod
 }
 
 const cardStyles = StyleSheet.create({
+  // Sections sit on the paper background as plain rows; no box per section.
   card: {
-    backgroundColor: financeColors.card,
-    borderRadius: financeRadius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: financeColors.cardBorder,
-    overflow: "hidden",
+    backgroundColor: "transparent",
   },
 });
 
@@ -58,9 +57,9 @@ export function FoldSectionHeader({
 }
 
 const sectionStyles = StyleSheet.create({
-  wrap: { flexDirection: "row", alignItems: "flex-end", gap: financeSpace.sm, marginBottom: financeSpace.sm, marginTop: financeSpace.xs, paddingHorizontal: 2 },
-  hint: { fontSize: 11.5, color: financeColors.inkFaint, marginTop: 3 },
-  action: { fontSize: 12.5, color: financeColors.accent, fontWeight: "600", letterSpacing: 0.2 },
+  wrap: { flexDirection: "row", alignItems: "flex-end", gap: financeSpace.sm, marginBottom: financeSpace.xs, marginTop: financeSpace.xl },
+  hint: { ...typography.small, color: financeColors.inkFaint, marginTop: 3 },
+  action: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.accent,  letterSpacing: 0.2 },
 });
 
 // ---------------------------------------------------------------------------
@@ -87,6 +86,11 @@ export function FoldRow({
   strong?: boolean;
   danger?: boolean;
 }) {
+  // Rows whose amount is zero are hidden.
+  if (React.isValidElement(right) && right.type === FoldAmount) {
+    const v = Number(String((right.props as any).value ?? "").replace(/,/g, ""));
+    if (v === 0) return null;
+  }
   const Wrap: any = onPress ? Pressable : View;
   return (
     <Wrap
@@ -124,19 +128,23 @@ const rowStyles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: financeSpace.lg,
-    paddingVertical: 13,
+    paddingVertical: financeSpace.md,
+    minHeight: 56,
     gap: financeSpace.md,
-    backgroundColor: financeColors.card,
   },
   rowDivider: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: financeColors.divider,
   },
-  strongLabel: { fontWeight: "700" },
+  strongLabel: { fontFamily: fonts.bodyBold },
 });
 
 // ---------------------------------------------------------------------------
+const heroAmount = (amount: string, currency: string) => {
+  const n = Number(String(amount ?? "").replace(/,/g, ""));
+  return Number.isFinite(n) ? formatMoney(n, currency) : amount;
+};
+
 // Hero — very large display number for the top of a screen (e.g. Net Worth).
 // ---------------------------------------------------------------------------
 export function FoldHero({
@@ -153,13 +161,9 @@ export function FoldHero({
   testID?: string;
 }) {
   const num = size === "xl" ? financeType.displayXL : size === "l" ? financeType.displayL : financeType.displayM;
-  const curSize = size === "xl" ? 16 : size === "l" ? 14 : 12;
   return (
     <View style={heroStyles.wrap} testID={testID}>
-      <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
-        <Text style={[heroStyles.currency, { fontSize: curSize }]}>{currency}</Text>
-        <Text style={num as TextStyle}>{amount}</Text>
-      </View>
+      <Text style={num as TextStyle}>{heroAmount(amount, currency)}</Text>
       {caption ? <Text style={heroStyles.caption}>{caption}</Text> : null}
     </View>
   );
@@ -167,14 +171,8 @@ export function FoldHero({
 
 const heroStyles = StyleSheet.create({
   wrap: { paddingVertical: financeSpace.sm },
-  currency: {
-    fontFamily: "Georgia",
-    color: financeColors.inkMuted,
-    fontWeight: "600",
-    letterSpacing: 0.5,
-  },
   caption: {
-    fontSize: 12,
+    ...typography.small,
     color: financeColors.inkMuted,
     marginTop: 6,
     letterSpacing: 0.3,
@@ -210,8 +208,8 @@ export function FoldPill({
         alignSelf: "flex-start",
       }}
     >
-      <Text style={{ color: palette.fg, fontSize: size === "xs" ? 9.5 : 10.5, fontWeight: "700", letterSpacing: 0.8 }}>
-        {label.toUpperCase()}
+      <Text style={{ ...typography.label, color: palette.fg }}>
+        {label}
       </Text>
     </View>
   );
@@ -243,16 +241,13 @@ export function FoldAmount({
     tone === "negative" ? financeColors.negative :
     tone === "muted" ? financeColors.inkMuted :
     financeColors.ink;
+  const n = Number(String(value ?? "").replace(/,/g, ""));
+  const shown = Number.isFinite(n)
+    ? formatMoney(sign === "-" ? -Math.abs(n) : n, currency || "INR", { incoming: sign === "+" })
+    : value;
   return (
-    <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4, justifyContent: "flex-end" }}>
-      {currency ? (
-        <Text style={{ fontSize: (face as any).fontSize * 0.55, color: financeColors.inkMuted, fontWeight: "600", letterSpacing: 0.4 }}>
-          {currency}
-        </Text>
-      ) : null}
-      <Text style={[face as TextStyle, { color, textAlign: "right" }]}>
-        {sign || ""}{value}
-      </Text>
+    <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "flex-end" }}>
+      <Text style={[face as TextStyle, { color, textAlign: "right" }]}>{shown}</Text>
     </View>
   );
 }
@@ -281,7 +276,7 @@ export function FoldBanner({
   const bg =
     tone === "warn" ? financeColors.pillWarnBg :
     tone === "info" ? financeColors.pillInfoBg :
-    "#F6F6F1";
+    colors.surfaceTertiary;
   const ink =
     tone === "warn" ? financeColors.pillWarnInk :
     tone === "info" ? financeColors.pillInfoInk :
@@ -302,10 +297,10 @@ export function FoldBanner({
       }}
     >
       {icon ? <Ionicons name={icon} size={16} color={ink} /> : null}
-      <Text style={{ flex: 1, fontSize: 13, color: ink, fontWeight: "500", lineHeight: 18 }}>{text}</Text>
+      <Text style={{ ...typography.small, fontFamily: fonts.bodyMedium, flex: 1,  color: ink }}>{text}</Text>
       {action ? (
         <Pressable onPress={action.onPress} hitSlop={10} testID={action.testID}>
-          <Text style={{ fontSize: 12.5, color: financeColors.accent, fontWeight: "700", letterSpacing: 0.3 }}>
+          <Text style={{ ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.accent,  letterSpacing: 0.3 }}>
             {action.label}
           </Text>
         </Pressable>

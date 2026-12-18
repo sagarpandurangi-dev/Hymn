@@ -7,6 +7,7 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldAmount, FoldCard, FoldRow, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
 import { formatMoney, monthLabel } from "@/src/lib/finance/format";
+import { typography } from "@/src/lib/theme";
 
 const BUCKET_LABELS: Record<string, string> = {
   income: "Recurring income",
@@ -55,5 +56,5 @@ export default function MonthlyDrill() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.lg, fontStyle: "italic", textAlign: "center" },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.lg, fontStyle: "italic", textAlign: "center" },
 });

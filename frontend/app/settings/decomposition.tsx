@@ -10,7 +10,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { Stack, useRouter } from "expo-router";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import { useAuth } from "@/src/lib/AuthContext";
 import type { PostCreationDecompositionPreference } from "@/src/lib/AuthContext";
 
@@ -107,11 +107,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
   },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.onSurface },
+  headerTitle: { ...typography.body, color: colors.onSurface },
   scroll: { padding: spacing.lg, gap: spacing.md },
-  title: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.onSurface },
+  title: { ...typography.heading, color: colors.onSurface },
   description: {
-    fontFamily: fonts.body, fontSize: 14, color: colors.onSurfaceSecondary,
+    ...typography.small,
+    color: colors.onSurfaceSecondary,
     marginBottom: spacing.sm,
   },
   optionRow: {
@@ -122,10 +123,11 @@ const styles = StyleSheet.create({
   },
   optionRowSelected: { borderColor: colors.brandPrimary },
   optionText: { flex: 1 },
-  optionLabel: { fontFamily: fonts.displayBold, fontSize: 15, color: colors.onSurface },
-  optionDescription: { fontFamily: fonts.body, fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
+  optionLabel: { ...typography.small, color: colors.onSurface },
+  optionDescription: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
   errorText: {
-    fontFamily: fonts.body, fontSize: 13, color: colors.error,
+    ...typography.small,
+    color: colors.error,
     marginTop: spacing.md,
   },
 });

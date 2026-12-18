@@ -8,7 +8,7 @@ import DraftNote from "@/src/components/DraftNote";
 import DateTimeField from "@/src/components/DateTimeField";
 import { HealthHeader, hs } from "@/src/components/health/ui";
 import { todayIso } from "@/src/lib/habits";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 
 const ORDER = ["overdue", "never", "due_soon", "ok"];
 const STATUS: Record<string, { label: string; color: string }> = {
@@ -77,12 +77,12 @@ export default function CheckupsScreen() {
               return (
                 <View key={c.key} style={hs.card} testID={`checkup-${c.key}`}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" }}>
-                    <Text style={[hs.h, { flex: 1, fontSize: 16 }]}>{c.label}</Text>
-                    <Text style={{ fontSize: 12, fontWeight: "700", color: st.color }} testID={`checkup-status-${c.key}`}>{st.label}</Text>
+                    <Text style={[hs.h, { ...typography.body, flex: 1 }]}>{c.label}</Text>
+                    <Text style={{ ...typography.small, fontFamily: fonts.bodyBold, color: st.color }} testID={`checkup-status-${c.key}`}>{st.label}</Text>
                   </View>
                   {c.ask_doctor ? (
                     <View style={{ alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill, backgroundColor: colors.surfaceTertiary }}>
-                      <Text style={{ fontSize: 12, fontWeight: "700", color: colors.onSurface }}>Ask your doctor</Text>
+                      <Text style={{ ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface }}>Ask your doctor</Text>
                     </View>
                   ) : null}
                   {c.why ? <Text style={hs.body}>{c.why}</Text> : null}

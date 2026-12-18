@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
+import { statusWords } from "@/src/lib/format";
 import {
   ActivityIndicator,
   Modal,
@@ -10,7 +11,7 @@ import {
   View,
 } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import { api } from "@/src/lib/api";
 
 export type TaskLike = {
@@ -187,7 +188,7 @@ export function TaskListWithGrouping({
             {item.title}
           </Text>
           <Text style={styles.rowMeta}>
-            {item.priority} · {item.status}
+            {statusWords(item.priority)} · {statusWords(item.status)}
             {item.due_date ? ` · ${formatDateShort(item.due_date)}` : ""}
           </Text>
         </View>
@@ -328,25 +329,25 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     paddingTop: spacing.md, paddingBottom: 6,
   },
-  sectionTitle: { fontFamily: fonts.displayBold, fontSize: 13, color: colors.onSurface, fontWeight: "600", letterSpacing: 0.3, textTransform: "uppercase" },
-  sectionCount: { fontSize: 11, color: colors.onSurfaceTertiary },
+  sectionTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface,  letterSpacing: 0.3, textTransform: "uppercase" },
+  sectionCount: { ...typography.small, color: colors.onSurfaceTertiary },
   row: {
     flexDirection: "row", alignItems: "center", gap: spacing.sm,
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.md,
     paddingVertical: spacing.md, paddingHorizontal: spacing.lg, marginBottom: spacing.xs,
   },
   rowSelected: { backgroundColor: colors.brandPrimary + "22", borderWidth: 1, borderColor: colors.brandPrimary },
-  rowTitle: { fontSize: 14, color: colors.onSurface, fontWeight: "500" },
-  rowMeta: { fontSize: 11, color: colors.onSurfaceTertiary, marginTop: 2 },
-  emptyLine: { color: colors.onSurfaceTertiary, fontSize: 13, marginTop: spacing.xs },
-  errorText: { color: colors.error, fontSize: 12, marginVertical: spacing.xs },
+  rowTitle: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  rowMeta: { ...typography.small, color: colors.onSurfaceTertiary, marginTop: 2 },
+  emptyLine: { ...typography.small, color: colors.onSurfaceTertiary,  marginTop: spacing.xs },
+  errorText: { ...typography.small, color: colors.error,  marginVertical: spacing.xs },
   actionBar: {
     backgroundColor: colors.surface, paddingVertical: spacing.sm, gap: spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong,
     marginBottom: spacing.sm,
   },
   actionCancel: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.md },
-  actionCancelText: { fontSize: 13, color: colors.onSurface, fontWeight: "500" },
+  actionCancelText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
   actionButtons: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, paddingHorizontal: spacing.md },
   actionBtn: {
     flexDirection: "row", alignItems: "center", gap: 4,
@@ -354,21 +355,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
     borderRadius: radius.pill,
   },
-  actionLabel: { fontSize: 12, color: colors.onSurface, fontWeight: "500" },
+  actionLabel: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
   modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", padding: spacing.xl },
   modalCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.xl, gap: spacing.md },
-  modalTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "600" },
+  modalTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   presetBtn: {
     flexDirection: "row", justifyContent: "space-between", alignItems: "center",
     backgroundColor: colors.surfaceSecondary,
     padding: spacing.md, borderRadius: radius.md,
   },
-  presetLabel: { fontSize: 14, color: colors.onSurface, fontWeight: "500" },
-  presetDate: { fontSize: 12, color: colors.onSurfaceSecondary },
-  orLabel: { fontSize: 11, color: colors.onSurfaceTertiary, letterSpacing: 1, textTransform: "uppercase", marginTop: spacing.sm },
+  presetLabel: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  presetDate: { ...typography.small, color: colors.onSurfaceSecondary },
+  orLabel: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1,  marginTop: spacing.sm },
   dateInput: {
+    ...typography.small,
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.md,
-    padding: spacing.md, color: colors.onSurface, fontSize: 15,
+    padding: spacing.md, color: colors.onSurface,
   },
   modalRow: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.sm },
   modalBtn: { flex: 1, backgroundColor: colors.surfaceSecondary, padding: spacing.md, borderRadius: radius.pill, alignItems: "center" },

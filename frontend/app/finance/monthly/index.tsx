@@ -8,6 +8,7 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldAmount, FoldCard, FoldRow, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { currentMonthIso, formatMoney, monthLabel } from "@/src/lib/finance/format";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 function addMonth(m: string, delta: number): string {
   const [y, mo] = m.split("-");
@@ -88,12 +89,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: financeSpace.xl,
     paddingBottom: financeSpace.md,
   },
-  navBtn: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 999, backgroundColor: "#FFFFFF", borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
-  monthLabel: { fontFamily: "Georgia", fontSize: 18, fontWeight: "700", color: financeColors.ink, letterSpacing: -0.2 },
+  navBtn: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 999, backgroundColor: colors.onBrandPrimary, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
+  monthLabel: { ...typography.heading, fontFamily: fonts.displayBold, color: financeColors.ink, letterSpacing: -0.2 },
   scroll: { padding: financeSpace.xl, paddingTop: 0, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
   freeCash: {
     marginTop: financeSpace.md,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.onBrandPrimary,
     borderRadius: 10,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: financeColors.cardBorder,
@@ -102,5 +103,5 @@ const styles = StyleSheet.create({
     gap: financeSpace.xs,
   },
   freeCashLabel: { ...financeType.sectionLabel } as any,
-  formula: { fontSize: 11.5, color: financeColors.inkMuted, textAlign: "center", fontStyle: "italic", letterSpacing: 0.3 },
+  formula: { ...typography.small, color: financeColors.inkMuted, textAlign: "center", fontStyle: "italic", letterSpacing: 0.3 },
 });

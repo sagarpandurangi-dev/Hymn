@@ -6,7 +6,7 @@ import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { api, ApiError } from "@/src/lib/api";
 import DraftNote from "@/src/components/DraftNote";
 import { HealthHeader, hs, statusColour, statusText } from "@/src/components/health/ui";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography } from "@/src/lib/theme";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const day = (iso?: string) => {
@@ -40,7 +40,7 @@ export default function HealthDomainScreen() {
           <Text style={hs.body}>This area isn&apos;t available.</Text>
         ) : (
           <>
-            <Text style={{ fontSize: 14, fontStyle: "italic", color: colors.onSurfaceTertiary, marginTop: -spacing.sm }}>{d.lens}</Text>
+            <Text style={{ ...typography.small, fontStyle: "italic", color: colors.onSurfaceTertiary, marginTop: -spacing.sm }}>{d.lens}</Text>
             {dash.rules_reviewed === false ? <DraftNote /> : null}
             {inds.map((i) => {
               const has = i.value != null && i.status !== "missing" && i.status !== "not_measured";
@@ -48,8 +48,8 @@ export default function HealthDomainScreen() {
                 <View key={i.metric} style={hs.card} testID={`health-indicator-${i.metric}`}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
                     <View style={[hs.dot, { backgroundColor: statusColour(i.status) }]} />
-                    <Text style={[hs.h, { flex: 1, fontSize: 15 }]}>{i.label}</Text>
-                    {has ? <Text style={[hs.h, { fontSize: 15 }]}>{val(i.value)}{i.unit ? <Text style={hs.muted}> {i.unit}</Text> : null}</Text> : null}
+                    <Text style={[hs.h, { ...typography.small, flex: 1 }]}>{i.label}</Text>
+                    {has ? <Text style={[hs.h, { ...typography.small }]}>{val(i.value)}{i.unit ? <Text style={hs.muted}> {i.unit}</Text> : null}</Text> : null}
                   </View>
                   <Text style={[hs.muted, i.status === "green" && { color: colors.success }]} testID={`health-indicator-status-${i.metric}`}>{statusText(i.status)}{i.why && has ? ` · ${i.why}` : ""}</Text>
                   {has ? (

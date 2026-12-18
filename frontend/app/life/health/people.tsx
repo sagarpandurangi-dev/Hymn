@@ -7,7 +7,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import { api, ApiError } from "@/src/lib/api";
 import { HealthHeader, hs, niceDay } from "@/src/components/health/ui";
 import { CARE_RELATIONS, careRelationLabel, getHealthPerson, setHealthPerson } from "@/src/lib/healthPerson";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography } from "@/src/lib/theme";
 
 const confirmRemove = (name: string, ok: () => void) => {
   const body = `Remove ${name}? This deletes all their health data.`;
@@ -98,7 +98,7 @@ export default function PeopleScreen() {
               <Pressable style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 44 }} onPress={() => open(p)} testID={`care-open-${p.id}`}>
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-                    <Text style={[hs.h, { fontSize: 16 }]}>{p.name}</Text>
+                    <Text style={[hs.h, { ...typography.body }]}>{p.name}</Text>
                     {Number(p.checkups_due) > 0 ? <View style={[hs.dot, { backgroundColor: colors.warning }]} testID={`care-due-dot-${p.id}`} /> : null}
                   </View>
                   <Text style={hs.muted}>

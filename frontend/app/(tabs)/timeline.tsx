@@ -15,7 +15,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
 import { durationSuffix } from "@/src/components/DurationPicker";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import HeaderAvatar from "@/src/components/HeaderAvatar";
 
 type EventItem = {
@@ -249,7 +249,7 @@ export default function TimelineScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.sm },
-  title: { fontFamily: fonts.displayBold, fontSize: 32, color: colors.onSurface, fontWeight: "700" },
+  title: { ...typography.display, fontFamily: fonts.displayBold, color: colors.onSurface },
   searchWrap: {
     flexDirection: "row",
     alignItems: "center",
@@ -261,9 +261,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.pill,
   },
-  searchInput: { flex: 1, fontSize: 15, color: colors.onSurface, paddingVertical: 0 },
+  searchInput: { ...typography.small, flex: 1,  color: colors.onSurface, paddingVertical: 0 },
   resultCount: {
-    fontSize: 12,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.sm,
@@ -275,26 +275,28 @@ const styles = StyleSheet.create({
   retry: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.surfaceSecondary, borderRadius: radius.pill },
   retryText: { color: colors.onSurface },
   emptyWrap: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.xl, gap: spacing.sm },
-  emptyTitle: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.onSurface, marginTop: spacing.lg, fontWeight: "600", textAlign: "center" },
-  emptyText: { fontSize: 14, color: colors.onSurfaceSecondary, textAlign: "center" },
+  emptyTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface, marginTop: spacing.lg,  textAlign: "center" },
+  emptyText: { ...typography.small, color: colors.onSurfaceSecondary, textAlign: "center" },
   emptyCta: { marginTop: spacing.lg, backgroundColor: colors.onSurface, paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: radius.pill },
   emptyCtaText: { color: colors.onSurfaceInverse, fontWeight: "600" },
   group: { marginTop: spacing.lg },
   groupHeader: {
-    fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "600",
+    ...typography.heading,
+    fontFamily: fonts.displayBold,
+    color: colors.onSurface,
     paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, backgroundColor: colors.surface,
   },
   groupList: { paddingHorizontal: spacing.xl },
   row: { flexDirection: "row", paddingVertical: spacing.md, gap: spacing.md },
   rowTime: { width: 52, paddingTop: 2 },
-  time: { fontSize: 12, color: colors.onSurfaceTertiary },
+  time: { ...typography.small, color: colors.onSurfaceTertiary },
   dotColumn: { width: 12, alignItems: "center", paddingTop: 6 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brandPrimary },
   dotLine: { flex: 1, width: 1, backgroundColor: colors.border, marginTop: 4 },
   rowBody: { flex: 1 },
-  rowType: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1, marginBottom: 2 },
-  rowTitle: { fontSize: 16, color: colors.onSurface, fontWeight: "500" },
-  rowNotes: { fontSize: 13, color: colors.onSurfaceSecondary, marginTop: 2 },
+  rowType: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1, marginBottom: 2 },
+  rowTitle: { ...typography.body, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  rowNotes: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
   // Highlighted matched substring — kept intentionally subtle so it reads
   // as emphasis, not as a colour explosion.
   hit: { backgroundColor: colors.brandTertiary, color: colors.onSurface, fontWeight: "700" },

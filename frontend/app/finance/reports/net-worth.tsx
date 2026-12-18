@@ -9,6 +9,7 @@ import { FoldCard, foldPageStyle } from "@/src/components/finance/foldUi";
 import { StatementHeading, StatementLine, amountOf, firstBlock, labelOf, linesOf, reportMoney } from "@/src/components/finance/ReportBits";
 import { dateLabel } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
 
 /** Statement of Net Worth — old side-by-side format; stacks (left first) on narrow screens. */
 export default function NetWorthStatement() {
@@ -93,9 +94,9 @@ export default function NetWorthStatement() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.lg, paddingBottom: financeSpace.xxxl * 2 },
-  title: { fontSize: 15, fontWeight: "700", color: financeColors.ink, marginBottom: financeSpace.md, textAlign: "center" },
+  title: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink, marginBottom: financeSpace.md, textAlign: "center" },
   row: { flexDirection: "row", gap: financeSpace.lg, alignItems: "stretch" },
   col: { flex: 1, justifyContent: "space-between" },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.lg },
-  error: { fontSize: 13, color: financeColors.negative, marginBottom: financeSpace.md },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.lg },
+  error: { ...typography.small, color: financeColors.negative, marginBottom: financeSpace.md },
 });

@@ -8,7 +8,7 @@ import { api, ApiError } from "@/src/lib/api";
 import DraftNote from "@/src/components/DraftNote";
 import { HealthHeader, hs, humanize, niceDay } from "@/src/components/health/ui";
 import { showToast } from "@/src/lib/toast";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography } from "@/src/lib/theme";
 
 const MAX_Q = 10;
 const fmt = (v: any) => {
@@ -111,7 +111,7 @@ export default function DoctorSummaryScreen() {
               </View>
 
               <View style={[hs.card, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.divider }]} testID="doctor-page">
-                <Text style={[hs.h, { fontSize: 18 }]}>Health summary</Text>
+                <Text style={[hs.h, { ...typography.heading }]}>Health summary</Text>
                 <Text style={hs.muted}>Prepared {niceDay(d.prepared_on)} with the Hymn app</Text>
 
                 <Section title="About" testID="doctor-about">

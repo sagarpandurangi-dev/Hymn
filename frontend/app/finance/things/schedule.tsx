@@ -10,6 +10,7 @@ import { reportMoney } from "@/src/components/finance/ReportBits";
 import { lifeStyles as s, PremiumCard } from "@/src/components/finance/lifeObjects";
 import { dateLabel } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
 
 export default function LoanScheduleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -69,8 +70,8 @@ const st = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", paddingHorizontal: financeSpace.md, paddingVertical: 10, gap: 6 },
   head: { backgroundColor: financeColors.page },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: financeColors.divider },
-  h: { fontWeight: "700", color: financeColors.inkMuted, fontSize: 11 },
-  c0: { width: 24, fontSize: 12, color: financeColors.inkMuted },
-  c1: { width: 72, fontSize: 12, color: financeColors.ink },
-  c: { flex: 1, fontSize: 12, color: financeColors.ink, textAlign: "right", fontVariant: ["tabular-nums"] },
+  h: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.inkMuted },
+  c0: { ...typography.small, width: 24,  color: financeColors.inkMuted },
+  c1: { ...typography.small, width: 72,  color: financeColors.ink },
+  c: { ...typography.small, flex: 1,  color: financeColors.ink, textAlign: "right", fontVariant: ["tabular-nums"] },
 });

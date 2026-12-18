@@ -6,7 +6,7 @@ import { useRouter } from "expo-router";
 import { useAuth } from "@/src/lib/AuthContext";
 import AccountDataSection from "@/src/components/AccountDataSection";
 import PamphletIdCard from "@/src/components/PamphletIdCard";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 export default function MeScreen() {
   const router = useRouter();
@@ -195,29 +195,30 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.md,
   },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 20, fontWeight: "600", color: colors.onSurface },
+  headerTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   scroll: { paddingBottom: spacing.xxxl },
   profile: { alignItems: "center", paddingHorizontal: spacing.xl, paddingVertical: spacing.xl, gap: spacing.md },
   avatar: {
     width: 72, height: 72, borderRadius: 36, backgroundColor: colors.brandPrimary,
     alignItems: "center", justifyContent: "center",
   },
-  email: { fontSize: 14, color: colors.onSurfaceSecondary },
-  nameLabel: { fontSize: 20, color: colors.onSurface, fontWeight: "600" },
-  nameLabelMuted: { fontSize: 18, color: colors.onSurfaceTertiary, fontWeight: "500" },
-  editorLabel: { fontSize: 12, color: colors.onSurfaceSecondary, letterSpacing: 0.5, marginBottom: spacing.xs },
+  email: { ...typography.small, color: colors.onSurfaceSecondary },
+  nameLabel: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
+  nameLabelMuted: { ...typography.heading, color: colors.onSurfaceTertiary },
+  editorLabel: { ...typography.small, color: colors.onSurfaceSecondary, letterSpacing: 0.5, marginBottom: spacing.xs },
   input: {
+    ...typography.body,
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.sm,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, fontSize: 16, color: colors.onSurface,
+    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,  color: colors.onSurface,
   },
-  success: { color: colors.brandPrimary, fontSize: 13, marginTop: spacing.sm },
-  errorText: { color: colors.error, fontSize: 13, marginTop: spacing.sm },
+  success: { ...typography.small, color: colors.brandPrimary,  marginTop: spacing.sm },
+  errorText: { ...typography.small, color: colors.error,  marginTop: spacing.sm },
   saveButton: {
     backgroundColor: colors.onSurface, paddingVertical: spacing.md, borderRadius: radius.pill,
     alignItems: "center", marginTop: spacing.md,
   },
   saveButtonDisabled: { opacity: 0.5 },
-  saveButtonText: { color: colors.onSurfaceInverse, fontSize: 15, fontWeight: "600" },
+  saveButtonText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
   section: { paddingHorizontal: spacing.xl, marginTop: spacing.lg, gap: spacing.sm },
   row: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
@@ -225,10 +226,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg, paddingHorizontal: spacing.lg,
   },
   rowLeft: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  rowText: { fontSize: 15, color: colors.onSurface, fontWeight: "500" },
+  rowText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
   logoutButton: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm,
     backgroundColor: colors.surfaceSecondary, paddingVertical: spacing.lg, borderRadius: radius.md,
   },
-  logoutText: { color: colors.error, fontSize: 16, fontWeight: "600" },
+  logoutText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.error },
 });

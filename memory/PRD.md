@@ -117,3 +117,9 @@ Hymn is an Android/mobile app foundation that helps a person remember what they 
 - app/life/family/{index (summary + circles), edit (?id=), [id] (person + moments), moment (?ids=)}.tsx; src/lib/people.ts.
 - Server quirks: gift budgets sent as strings; keep_in_touch_days must be ≥1 or null (0 in UI → null; on create the server defaults to 30, so we PATCH null right after); notes must be a string.
 - Life tab Family line: first might_like_to_hear_from_you, else first coming_up.
+
+## Warmer look (Dec 2026)
+- Theme: paper #FAF7F1, ink #1F2340, saffron accent #E0812A; Outfit + Figtree fonts (TTFs in assets/fonts, loaded in app/_layout.tsx); six-style type scale `typography` in src/lib/theme.ts.
+- src/components/ui: Text, Card, ListRow, SectionLabel. src/lib/format.ts: formatMoney, formatDay, formatDuration, statusWords. src/lib/screens.ts: server screen key → route.
+- Today from GET /api/screens/today, Life from GET /api/screens/life, Money top from /api/screens/finance headline; My week summary + bars.
+- Not verified against live data: production backend returned Railway "Application not found" at build time.

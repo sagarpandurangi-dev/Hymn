@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import CurrencyPickerModal from "./CurrencyPickerModal";
 import DateTimeField from "@/src/components/DateTimeField";
 import {
@@ -184,7 +184,7 @@ export default function MoneyCommitmentEditor({ visible, initial, defaultCurrenc
                   style={styles.input}
                   testID="money-editor-currency"
                 >
-                  <Text style={{ fontSize: 15, color: colors.onSurface }}>{currency}</Text>
+                  <Text style={{ ...typography.small, color: colors.onSurface }}>{currency}</Text>
                 </Pressable>
               </View>
             </View>
@@ -231,13 +231,14 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingHorizontal: spacing.xl, paddingTop: spacing.xxxl, paddingBottom: spacing.md,
   },
-  title: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.onSurface, fontWeight: "700" },
+  title: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
   scroll: { padding: spacing.xl, gap: spacing.sm, paddingBottom: spacing.xxxl },
-  section: { marginTop: spacing.md, fontSize: 12, color: colors.onSurfaceSecondary, letterSpacing: 1, fontWeight: "600", marginBottom: spacing.xs },
-  label: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
+  section: { ...typography.label, marginTop: spacing.md,  color: colors.onSurfaceSecondary, letterSpacing: 1,  marginBottom: spacing.xs },
+  label: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
   input: {
+    ...typography.small,
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.sm,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, fontSize: 15, color: colors.onSurface,
+    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,  color: colors.onSurface,
     justifyContent: "center",
   },
   wrapRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
@@ -246,13 +247,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandTertiary,
   },
   chipSel: { backgroundColor: colors.brandPrimary },
-  chipText: { fontSize: 13, color: colors.onBrandTertiary },
+  chipText: { ...typography.small, color: colors.onBrandTertiary },
   chipTextSel: { color: colors.onBrandPrimary, fontWeight: "600" },
-  error: { color: colors.error, fontSize: 13, marginTop: spacing.md },
+  error: { ...typography.small, color: colors.error,  marginTop: spacing.md },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xl, paddingTop: spacing.sm },
   cta: {
     backgroundColor: colors.onSurface, paddingVertical: spacing.lg,
     borderRadius: radius.pill, alignItems: "center",
   },
-  ctaText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  ctaText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
 });

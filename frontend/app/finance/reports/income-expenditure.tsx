@@ -10,6 +10,7 @@ import { FoldCard, foldPageStyle } from "@/src/components/finance/foldUi";
 import { StatementHeading, StatementLine, amountOf, firstBlock, labelOf, linesOf, reportMoney } from "@/src/components/finance/ReportBits";
 import { currentMonthIso } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography } from "@/src/lib/theme";
 
 const PERIODS = ["this_month", "last_month", "year_to_date"] as const;
 const COLS = ["This month", "Last month", "Year to date"];
@@ -147,7 +148,7 @@ export default function IncomeExpenditure() {
 const styles = StyleSheet.create({
   picker: { paddingHorizontal: financeSpace.lg, paddingBottom: financeSpace.sm },
   scroll: { padding: financeSpace.lg, paddingTop: 0, paddingBottom: financeSpace.xxxl * 2 },
-  empty: { fontSize: 13, color: financeColors.inkMuted, paddingHorizontal: financeSpace.lg, paddingBottom: financeSpace.sm },
-  error: { fontSize: 13, color: financeColors.negative, marginBottom: financeSpace.md },
-  hint: { fontSize: 12, color: financeColors.inkMuted, marginTop: financeSpace.md },
+  empty: { ...typography.small, color: financeColors.inkMuted, paddingHorizontal: financeSpace.lg, paddingBottom: financeSpace.sm },
+  error: { ...typography.small, color: financeColors.negative, marginBottom: financeSpace.md },
+  hint: { ...typography.small, color: financeColors.inkMuted, marginTop: financeSpace.md },
 });

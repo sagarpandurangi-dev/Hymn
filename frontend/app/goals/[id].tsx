@@ -1,11 +1,12 @@
 import { useCallback, useState } from "react";
+import { statusWords } from "@/src/lib/format";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
 import { durationSuffix } from "@/src/components/DurationPicker";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import ConfirmModal from "@/src/components/ConfirmModal";
 import { TaskListWithGrouping } from "@/src/components/TaskListWithGrouping";
 
@@ -147,7 +148,7 @@ export default function GoalDetailScreen() {
             </Text>
             <View style={styles.statusPill}>
               <View style={[styles.statusDot, { backgroundColor: STATUS_COLORS[goal.status] || colors.brandPrimary }]} />
-              <Text style={styles.statusText}>{goal.status}</Text>
+              <Text style={styles.statusText}>{statusWords(goal.status)}</Text>
             </View>
           </View>
 
@@ -233,7 +234,7 @@ export default function GoalDetailScreen() {
                   <View style={{ flex: 1 }}>
                     <Text style={styles.eoTitle}>{eo.title}</Text>
                     <Text style={styles.eoMeta}>
-                      {(eo.current_value || "0")}/{eo.target_value || "—"} {eo.unit ? eo.unit : ""} · {eo.status}
+                      {(eo.current_value || "0")}/{eo.target_value || "—"} {eo.unit ? eo.unit : ""} · {statusWords(eo.status)}
                     </Text>
                   </View>
                   <Pressable onPress={() => router.push(`/expected-outcomes/edit/${eo.id}`)} hitSlop={8} testID={`eo-edit-${eo.id}`} style={styles.iconBtn}>
@@ -327,41 +328,41 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.md },
   headerActions: { flexDirection: "row", alignItems: "center", gap: spacing.lg },
-  edit: { color: colors.brandPrimary, fontSize: 15, fontWeight: "600" },
+  edit: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.brandPrimary },
   scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   errorText: { color: colors.error },
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: spacing.md },
-  domain: { fontSize: 11, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
+  domain: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
   statusPill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.surfaceSecondary, paddingHorizontal: spacing.md, paddingVertical: 4, borderRadius: radius.pill },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
-  statusText: { fontSize: 12, color: colors.onSurfaceSecondary, textTransform: "capitalize" },
-  title: { fontFamily: fonts.displayBold, fontSize: 28, color: colors.onSurface, fontWeight: "700", marginTop: spacing.sm, lineHeight: 36 },
+  statusText: { ...typography.small, color: colors.onSurfaceSecondary, textTransform: "capitalize" },
+  title: { ...typography.title, fontFamily: fonts.displayBold, color: colors.onSurface,  marginTop: spacing.sm },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.md },
   chip: {
     flexDirection: "row", alignItems: "center", gap: 6,
     backgroundColor: colors.surfaceSecondary, paddingHorizontal: spacing.md, paddingVertical: 6,
     borderRadius: radius.pill,
   },
-  chipText: { fontSize: 12, color: colors.onSurfaceSecondary, textTransform: "capitalize" },
+  chipText: { ...typography.small, color: colors.onSurfaceSecondary, textTransform: "capitalize" },
   checkinDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brandPrimary },
   progressBlock: { marginTop: spacing.xl, backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg },
   progressText: { marginTop: 6 },
-  progressBig: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.onSurface, fontWeight: "700" },
-  progressSmall: { fontSize: 13, color: colors.onSurfaceSecondary },
+  progressBig: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
+  progressSmall: { ...typography.small, color: colors.onSurfaceSecondary },
   progressBarTrack: { height: 6, backgroundColor: colors.surfaceTertiary, borderRadius: 3, marginTop: spacing.md, overflow: "hidden" },
   progressBarFill: { height: 6, backgroundColor: colors.brandPrimary },
   section: { marginTop: spacing.xl },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: spacing.sm },
   block: { marginTop: spacing.xl },
-  blockLabel: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
-  blockBody: { fontSize: 16, color: colors.onSurface, lineHeight: 24, marginTop: spacing.xs },
-  notes: { fontSize: 15, color: colors.onSurface, lineHeight: 24, marginTop: spacing.xs },
-  emptyLine: { color: colors.onSurfaceTertiary, fontSize: 13, marginTop: spacing.xs },
-  limitText: { color: colors.warning, fontSize: 12, marginBottom: spacing.xs },
+  blockLabel: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
+  blockBody: { ...typography.body, color: colors.onSurface,  marginTop: spacing.xs },
+  notes: { ...typography.small, color: colors.onSurface,  marginTop: spacing.xs },
+  emptyLine: { ...typography.small, color: colors.onSurfaceTertiary,  marginTop: spacing.xs },
+  limitText: { ...typography.small, color: colors.warning,  marginBottom: spacing.xs },
   eoRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg, marginTop: spacing.sm },
-  eoTitle: { fontSize: 14, color: colors.onSurface, fontWeight: "500" },
-  eoMeta: { fontSize: 11, color: colors.onSurfaceTertiary, marginTop: 2 },
+  eoTitle: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  eoMeta: { ...typography.small, color: colors.onSurfaceTertiary, marginTop: 2 },
   iconBtn: { padding: 4 },
   planBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center",
@@ -369,5 +370,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md, paddingHorizontal: spacing.lg,
     borderRadius: radius.md, marginTop: spacing.lg,
   },
-  planBtnText: { color: colors.onBrandPrimary, fontFamily: fonts.displayBold, fontSize: 14 },
+  planBtnText: { ...typography.small, color: colors.onBrandPrimary },
 });

@@ -7,6 +7,7 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldAmount, FoldCard, FoldHero, FoldRow, FoldSectionHeader, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
 import { formatMoney } from "@/src/lib/finance/format";
+import { typography } from "@/src/lib/theme";
 
 const LABELS: Record<string, string> = { liquid: "Liquid assets", semi_liquid: "Semi-liquid assets", illiquid: "Illiquid assets" };
 
@@ -53,5 +54,5 @@ export default function LiquidityDrill() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.lg, fontStyle: "italic" },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.lg, fontStyle: "italic" },
 });

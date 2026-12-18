@@ -8,6 +8,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import { FoldCard } from "@/src/components/finance/foldUi";
 import { reportMoney } from "@/src/components/finance/ReportBits";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
 
 export const LIFE_TYPES = [
   { code: "asset", label: "Asset" },
@@ -64,21 +65,21 @@ export function PremiumCard({ text }: { text: string }) {
 export const lifeStyles = StyleSheet.create({
   scroll: { padding: financeSpace.lg, paddingBottom: financeSpace.xxxl * 2, gap: financeSpace.lg },
   pad: { padding: financeSpace.lg, gap: financeSpace.sm },
-  h: { fontSize: 16, fontWeight: "700", color: financeColors.ink },
-  body: { fontSize: 14, lineHeight: 20, color: financeColors.inkMuted },
-  label: { fontSize: 13, fontWeight: "600", color: financeColors.inkMuted, marginTop: financeSpace.sm },
-  input: { minHeight: 48, borderWidth: 1, borderColor: financeColors.divider, borderRadius: 10, paddingHorizontal: financeSpace.md, fontSize: 15, color: financeColors.ink, backgroundColor: financeColors.card, justifyContent: "center" },
+  h: { ...typography.body, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  body: { ...typography.small, color: financeColors.inkMuted },
+  label: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.inkMuted, marginTop: financeSpace.sm },
+  input: { ...typography.small, minHeight: 48, borderWidth: 1, borderColor: financeColors.divider, borderRadius: 10, paddingHorizontal: financeSpace.md,  color: financeColors.ink, backgroundColor: financeColors.card, justifyContent: "center" },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: financeSpace.sm },
   chip: { minHeight: 40, paddingHorizontal: financeSpace.md, borderRadius: 999, borderWidth: 1, borderColor: financeColors.divider, alignItems: "center", justifyContent: "center", backgroundColor: financeColors.card },
   chipOn: { backgroundColor: financeColors.ink, borderColor: financeColors.ink },
-  chipText: { fontSize: 14, color: financeColors.ink, fontWeight: "600" },
+  chipText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   chipTextOn: { color: financeColors.card },
   primary: { minHeight: 50, borderRadius: 999, backgroundColor: financeColors.ink, alignItems: "center", justifyContent: "center" },
-  primaryText: { color: financeColors.card, fontSize: 15, fontWeight: "700" },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.card },
   secondary: { minHeight: 48, borderRadius: 999, borderWidth: 1, borderColor: financeColors.divider, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, backgroundColor: financeColors.card },
-  secondaryText: { fontSize: 15, fontWeight: "600", color: financeColors.ink },
-  error: { fontSize: 13, color: financeColors.negative },
-  empty: { padding: financeSpace.lg, fontSize: 14, color: financeColors.inkMuted },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  error: { ...typography.small, color: financeColors.negative },
+  empty: { ...typography.small, padding: financeSpace.lg,  color: financeColors.inkMuted },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
 });
 

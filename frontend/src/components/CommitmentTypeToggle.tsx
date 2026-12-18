@@ -1,7 +1,7 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 
 type Props = {
   value: "postponable" | "exclusive";
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill, backgroundColor: colors.brandTertiary,
   },
   chipSelected: { backgroundColor: colors.brandPrimary },
-  chipText: { fontSize: 13, color: colors.onBrandTertiary, fontWeight: "500" },
+  chipText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onBrandTertiary },
   chipTextSelected: { color: colors.onBrandPrimary },
-  help: { fontSize: 11, color: colors.onSurfaceTertiary, marginTop: 6, lineHeight: 15 },
+  help: { ...typography.small, color: colors.onSurfaceTertiary, marginTop: 6 },
 });

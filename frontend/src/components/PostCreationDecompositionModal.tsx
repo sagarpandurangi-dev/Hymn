@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, spacing, radius, fonts } from "@/src/lib/theme";
+import { colors, spacing, radius, fonts, typography } from "@/src/lib/theme";
 
 export type DecompositionChoice = "decompose" | "skip";
 
@@ -118,10 +118,10 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.md,
   },
-  title: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface },
-  body: { fontFamily: fonts.body, fontSize: 14, color: colors.onSurfaceSecondary, lineHeight: 20 },
+  title: { ...typography.heading, color: colors.onSurface },
+  body: { ...typography.small, color: colors.onSurfaceSecondary },
   rememberRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xs },
-  rememberText: { fontFamily: fonts.body, fontSize: 13, color: colors.onSurface },
+  rememberText: { ...typography.small, color: colors.onSurface },
   actionsRow: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.sm },
   primaryBtn: {
     flex: 1,
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: "center",
   },
-  primaryBtnText: { color: colors.onBrandPrimary, fontFamily: fonts.displayBold, fontSize: 14 },
+  primaryBtnText: { ...typography.small, color: colors.onBrandPrimary },
   secondaryBtn: {
     flex: 1,
     paddingVertical: spacing.md,
@@ -139,11 +139,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderStrong,
   },
-  secondaryBtnText: { color: colors.onSurface, fontFamily: fonts.body, fontSize: 14 },
+  secondaryBtnText: { ...typography.small, color: colors.onSurface },
   btnDisabled: { opacity: 0.5 },
   errorText: {
-    fontFamily: fonts.body,
-    fontSize: 12,
+    ...typography.small,
     color: colors.error,
     marginTop: spacing.xs,
     textAlign: "center",

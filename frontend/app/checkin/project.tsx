@@ -6,7 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
 import { useAuth } from "@/src/lib/AuthContext";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
 import DateTimeField from "@/src/components/DateTimeField";
 import DurationPicker, { DURATION_REQUIRED } from "@/src/components/DurationPicker";
@@ -169,7 +169,7 @@ export default function ProjectCheckinScreen() {
               </ScrollView>
               {!!taskId && (
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: spacing.sm }}>
-                  <Text style={{ fontSize: 14, color: colors.onSurface }}>Mark this task complete</Text>
+                  <Text style={{ ...typography.small, color: colors.onSurface }}>Mark this task complete</Text>
                   <Switch value={completeTask} onValueChange={setCompleteTask} testID="project-checkin-complete-task-switch" />
                 </View>
               )}
@@ -218,7 +218,7 @@ export default function ProjectCheckinScreen() {
                 style={s.input}
                 testID="project-checkin-currency-select"
               >
-                <Text style={{ fontSize: 15, color: colors.onSurface }}>{moneyCurrency}</Text>
+                <Text style={{ ...typography.small, color: colors.onSurface }}>{moneyCurrency}</Text>
               </Pressable>
             </View>
           </View>
@@ -230,12 +230,12 @@ export default function ProjectCheckinScreen() {
                 style={s.input}
                 testID="project-checkin-account-select"
               >
-                <Text style={{ fontSize: 15, color: accountId ? colors.onSurface : colors.onSurfaceTertiary }}>
+                <Text style={{ ...typography.small, color: accountId ? colors.onSurface : colors.onSurfaceTertiary }}>
                   {accountLabel}
                 </Text>
               </Pressable>
               {!accountId && (
-                <Text style={{ fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.xs }}>
+                <Text style={{ ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.xs }}>
                   We&apos;ll flag this as pending until you assign an account.
                 </Text>
               )}
@@ -257,14 +257,14 @@ export default function ProjectCheckinScreen() {
                 </View>
               </View>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: spacing.md }}>
-                <Text style={{ fontSize: 14, color: colors.onSurface }}>Full tank</Text>
+                <Text style={{ ...typography.small, color: colors.onSurface }}>Full tank</Text>
                 <Switch value={fullTank} onValueChange={setFullTank} testID="project-checkin-full-tank-switch" />
               </View>
             </View>
           )}
 
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: spacing.lg }}>
-            <Text style={{ fontSize: 14, color: colors.onSurface }}>Create follow-up task</Text>
+            <Text style={{ ...typography.small, color: colors.onSurface }}>Create follow-up task</Text>
             <Switch value={addFollowUp} onValueChange={setAddFollowUp} testID="project-checkin-followup-switch" />
           </View>
           {addFollowUp && (

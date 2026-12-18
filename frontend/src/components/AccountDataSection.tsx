@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { api, ApiError } from "@/src/lib/api";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography } from "@/src/lib/theme";
 
 /** Me screen: "Download my data" and the link to "Delete my account". */
 export default function AccountDataSection() {
@@ -53,12 +53,12 @@ export default function AccountDataSection() {
 
 const styles = StyleSheet.create({
   section: { marginTop: spacing.xl, paddingHorizontal: spacing.xl },
-  heading: { fontSize: 12, fontWeight: "700", letterSpacing: 0.6, color: colors.onSurfaceSecondary, marginBottom: spacing.sm, textTransform: "uppercase" },
+  heading: { ...typography.label, letterSpacing: 0.6, color: colors.onSurfaceSecondary, marginBottom: spacing.sm },
   card: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, paddingHorizontal: spacing.lg },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 56, paddingVertical: spacing.sm, gap: spacing.md },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   rowLeft: { flexDirection: "row", alignItems: "center", gap: spacing.md, flex: 1 },
-  rowText: { fontSize: 15, color: colors.onSurface },
-  note: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
-  error: { fontSize: 13, color: colors.error, paddingBottom: spacing.sm },
+  rowText: { ...typography.small, color: colors.onSurface },
+  note: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
+  error: { ...typography.small, color: colors.error, paddingBottom: spacing.sm },
 });

@@ -7,6 +7,7 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldAmount, FoldCard, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { dateLabel, formatMoney } from "@/src/lib/finance/format";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 export default function ReviewsScreen() {
   const router = useRouter();
@@ -60,15 +61,15 @@ export default function ReviewsScreen() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
   card: { padding: financeSpace.lg, gap: financeSpace.xs },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: financeSpace.md },
-  title: { ...financeType.rowLabel, fontSize: 15, fontWeight: "700", flex: 1 } as any,
-  meta: { fontSize: 12, color: financeColors.inkMuted, marginTop: 2 },
+  title: { ...financeType.rowLabel, fontFamily: fonts.bodyBold, flex: 1 } as any,
+  meta: { ...typography.small, color: financeColors.inkMuted, marginTop: 2 },
   body: { ...financeType.body, marginTop: financeSpace.sm } as any,
   actions: { flexDirection: "row", flexWrap: "wrap", gap: financeSpace.sm, marginTop: financeSpace.md },
   primary: { backgroundColor: financeColors.ink, paddingVertical: financeSpace.md, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill },
-  primaryText: { color: "#FBFBF6", fontSize: 12.5, fontWeight: "700", letterSpacing: 0.4 },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.4 },
   secondary: { paddingVertical: financeSpace.md, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
-  secondaryText: { color: financeColors.ink, fontSize: 12.5, fontWeight: "600", letterSpacing: 0.3 },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink,   letterSpacing: 0.3 },
 });

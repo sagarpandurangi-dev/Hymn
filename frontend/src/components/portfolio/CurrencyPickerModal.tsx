@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import { ISO_4217_CURRENCIES } from "@/src/lib/portfolio/constants";
 
 type Props = {
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xxxl,
     paddingBottom: spacing.md,
   },
-  title: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "700" },
+  title: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   searchWrap: {
     flexDirection: "row",
     alignItems: "center",
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.sm,
   },
-  search: { flex: 1, fontSize: 15, color: colors.onSurface },
+  search: { ...typography.small, flex: 1,  color: colors.onSurface },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -123,6 +123,6 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   rowSelected: { backgroundColor: colors.surfaceSecondary },
-  code: { fontSize: 15, color: colors.onSurface, fontWeight: "600" },
-  name: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
+  code: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  name: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
 });

@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 type Entry = {
   id: string;
@@ -148,17 +148,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
   },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "700" },
+  headerTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl, gap: spacing.md },
-  dateHead: { fontSize: 12, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
+  dateHead: { ...typography.small, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
   center: { paddingVertical: spacing.xxxl, alignItems: "center" },
   emptyWrap: { alignItems: "center", justifyContent: "center", gap: spacing.sm, paddingVertical: spacing.xxxl },
-  emptyTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "700", marginTop: spacing.sm },
-  emptyBody: { fontSize: 13, color: colors.onSurfaceSecondary, textAlign: "center", paddingHorizontal: spacing.xl },
+  emptyTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface,  marginTop: spacing.sm },
+  emptyBody: { ...typography.small, color: colors.onSurfaceSecondary, textAlign: "center", paddingHorizontal: spacing.xl },
   card: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
   cardHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  currency: { fontSize: 14, color: colors.onSurfaceSecondary, letterSpacing: 1, fontWeight: "700" },
-  total: { fontSize: 20, color: colors.onSurface, fontWeight: "700" },
+  currency: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurfaceSecondary, letterSpacing: 1 },
+  total: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   entries: { gap: spacing.xs },
   entry: {
     flexDirection: "row",
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.sm,
   },
-  entryTitle: { fontSize: 14, color: colors.onSurface },
-  entryMeta: { fontSize: 11, color: colors.onSurfaceSecondary, marginTop: 2 },
-  entryAmount: { fontSize: 14, color: colors.onSurface, fontWeight: "600" },
+  entryTitle: { ...typography.small, color: colors.onSurface },
+  entryMeta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
+  entryAmount: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
 });

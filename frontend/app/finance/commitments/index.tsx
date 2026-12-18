@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { formatMoney as fmtMoney } from "@/src/lib/format";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -8,6 +9,7 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldAmount, FoldCard, FoldPill, FoldRow, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { dateLabel, formatMoney } from "@/src/lib/finance/format";
+import { typography } from "@/src/lib/theme";
 
 const STATE_TONE: Record<string, "neutral" | "info" | "ok" | "err" | "warn"> = {
   draft: "neutral", reserved: "info", partial: "warn", completed: "ok", cancelled: "neutral", expired: "err",
@@ -61,7 +63,7 @@ export default function CommitmentsList() {
                       {c.is_overdue ? <FoldPill label="Overdue" tone="err" size="xs" /> : null}
                     </View>
                   }
-                  meta={`Due ${dateLabel(c.due_date)} · Paid ${c.currency} ${formatMoney(c.paid_amount || "0")} · Remaining ${c.currency} ${formatMoney(c.remaining_amount || "0")}`}
+                  meta={`Due ${dateLabel(c.due_date)} · Paid ${fmtMoney(c.paid_amount || "0", c.currency)} · Remaining ${fmtMoney(c.remaining_amount || "0", c.currency)}`}
                   right={<FoldAmount currency={c.currency} value={formatMoney(c.amount)} />}
                 />
               ))}
@@ -75,6 +77,6 @@ export default function CommitmentsList() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.lg, textAlign: "center", fontStyle: "italic" },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.lg, textAlign: "center", fontStyle: "italic" },
   iconBtn: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
 });

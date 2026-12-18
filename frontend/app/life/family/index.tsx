@@ -7,7 +7,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import { api, ApiError } from "@/src/lib/api";
 import { HealthHeader, hs } from "@/src/components/health/ui";
 import { agoText, CIRCLES, dayLine, relLabel } from "@/src/lib/people";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography, fonts } from "@/src/lib/theme";
 
 export default function FamilyHome() {
   const router = useRouter();
@@ -64,11 +64,11 @@ export default function FamilyHome() {
                   <Text style={hs.section}>THIS MONTH</Text>
                   <View style={{ flexDirection: "row" }}>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ fontSize: 24, fontWeight: "700", color: colors.onSurface }} testID="family-inner-hours">{hours.toLocaleString("en-IN", { maximumFractionDigits: 1 })} h</Text>
+                      <Text style={{ ...typography.title, fontFamily: fonts.displayBold, color: colors.onSurface }} testID="family-inner-hours">{hours.toLocaleString("en-IN", { maximumFractionDigits: 1 })} h</Text>
                       <Text style={hs.muted}>with your inner circle</Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={{ fontSize: 24, fontWeight: "700", color: colors.onSurface }} testID="family-reached">{summary?.people_reached ?? 0}</Text>
+                      <Text style={{ ...typography.title, fontFamily: fonts.displayBold, color: colors.onSurface }} testID="family-reached">{summary?.people_reached ?? 0}</Text>
                       <Text style={hs.muted}>people reached</Text>
                     </View>
                   </View>

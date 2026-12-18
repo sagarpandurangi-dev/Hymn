@@ -11,6 +11,7 @@ import { confirmAction } from "@/src/lib/confirm";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/theme";
 import { currentMonthIso, monthLabel } from "@/src/lib/finance/format";
+import { typography, fonts } from "@/src/lib/theme";
 
 const num = (v: unknown) => {
   const n = Number(v ?? 0);
@@ -195,16 +196,16 @@ export default function PlannedMoneyScreen() {
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
   block: { gap: financeSpace.sm },
-  error: { fontSize: 13, color: financeColors.negative },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
+  error: { ...typography.small, color: financeColors.negative },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
   addBtn: { minHeight: 36, paddingHorizontal: financeSpace.md, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, justifyContent: "center" },
-  addText: { fontSize: 13, fontWeight: "700", color: financeColors.ink },
+  addText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   monthRow: { paddingHorizontal: financeSpace.lg, paddingVertical: financeSpace.md, gap: 4 },
   monthDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: financeColors.divider },
-  monthName: { fontSize: 14, fontWeight: "700", color: financeColors.ink },
+  monthName: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   monthGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: financeSpace.md, rowGap: 2 },
-  cell: { fontSize: 12, color: financeColors.inkMuted },
-  cellIn: { fontSize: 12, fontWeight: "700", color: financeColors.positive },
-  cellVal: { fontSize: 12, fontWeight: "700", color: financeColors.ink },
-  maybe: { fontSize: 12, color: financeColors.inkMuted, fontStyle: "italic" },
+  cell: { ...typography.small, color: financeColors.inkMuted },
+  cellIn: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.positive },
+  cellVal: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  maybe: { ...typography.small, color: financeColors.inkMuted, fontStyle: "italic" },
 });

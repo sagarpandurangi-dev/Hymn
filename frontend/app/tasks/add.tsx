@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api, type RecurrenceSpec } from "@/src/lib/api";
-import { colors, spacing, TASK_PRIORITIES, TASK_STATUSES, TASK_ASSIGNMENT_TYPES } from "@/src/lib/theme";
+import { colors, spacing, TASK_PRIORITIES, TASK_STATUSES, TASK_ASSIGNMENT_TYPES, typography } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
 import DateTimeField from "@/src/components/DateTimeField";
 import CommitmentTypeToggle from "@/src/components/CommitmentTypeToggle";
@@ -238,7 +238,7 @@ export function TaskForm({ initial, mode, headerTitle, submitLabel, testIDPrefix
             testID={`${testIDPrefix}-recurrence-toggle`}
           >
             <Ionicons name="repeat" size={16} color={colors.onSurfaceSecondary} />
-            <Text style={{ flex: 1, color: recurrence ? colors.onSurface : colors.onSurfaceTertiary, fontSize: 14 }}>
+            <Text style={{ ...typography.small, flex: 1, color: recurrence ? colors.onSurface : colors.onSurfaceTertiary }}>
               {recurrence ? `${recurrenceLabel(recurrence.cadence)} · from ${recurrence.anchor_date}` : "Not recurring — tap to configure"}
             </Text>
             {recurrence ? (

@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import { useAuth } from "@/src/lib/AuthContext";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 export default function SignUpScreen() {
   const { signUp } = useAuth();
@@ -141,23 +141,23 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.xl },
   hero: { alignItems: "center", marginTop: spacing.lg, marginBottom: spacing.xl },
-  brand: { fontFamily: fonts.displayBold, fontSize: 44, color: colors.onSurface, fontWeight: "700" },
-  tagline: { fontFamily: fonts.body, fontSize: 14, color: colors.onSurfaceSecondary, marginTop: spacing.sm },
-  label: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.lg, marginBottom: spacing.xs, letterSpacing: 0.5 },
+  brand: { ...typography.display, fontFamily: fonts.displayBold, color: colors.onSurface },
+  tagline: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.sm },
+  label: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.lg, marginBottom: spacing.xs, letterSpacing: 0.5 },
   input: {
+    ...typography.body,
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
-    fontSize: 16,
     color: colors.onSurface,
   },
-  errorText: { color: colors.error, marginTop: spacing.md, fontSize: 13 },
-  link: { color: colors.brandPrimary, fontSize: 14, fontWeight: "500" },
+  errorText: { ...typography.small, color: colors.error, marginTop: spacing.md },
+  link: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.brandPrimary },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, gap: spacing.md },
   cta: { backgroundColor: colors.onSurface, paddingVertical: spacing.lg, borderRadius: radius.pill, alignItems: "center" },
   ctaDisabled: { opacity: 0.5 },
-  ctaText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  ctaText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
   footerRow: { flexDirection: "row", justifyContent: "center", alignItems: "center" },
-  footerText: { color: colors.onSurfaceSecondary, fontSize: 14 },
+  footerText: { ...typography.small, color: colors.onSurfaceSecondary },
 });

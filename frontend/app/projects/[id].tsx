@@ -1,11 +1,12 @@
 import { useCallback, useState } from "react";
+import { statusWords } from "@/src/lib/format";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
 import { durationSuffix } from "@/src/components/DurationPicker";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import ConfirmModal from "@/src/components/ConfirmModal";
 import { TaskListWithGrouping } from "@/src/components/TaskListWithGrouping";
 
@@ -85,7 +86,7 @@ export default function ProjectDetailScreen() {
         <View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View>
       ) : p ? (
         <ScrollView contentContainerStyle={styles.scroll}>
-          <Text style={styles.status}>{(p.status || "").toUpperCase()}</Text>
+          <Text style={styles.status}>{statusWords(p.status)}</Text>
           <Text style={styles.title} testID="project-detail-title">{p.title}</Text>
           {p.description ? <Text style={styles.desc}>{p.description}</Text> : null}
           {(p.start_date || p.target_end_date) ? (
@@ -176,31 +177,31 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.md },
   headerActions: { flexDirection: "row", alignItems: "center", gap: spacing.lg },
-  edit: { color: colors.brandPrimary, fontSize: 15, fontWeight: "600" },
+  edit: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.brandPrimary },
   scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  status: { fontSize: 11, color: colors.onSurfaceTertiary, letterSpacing: 1.5, marginTop: spacing.md },
-  title: { fontFamily: fonts.displayBold, fontSize: 28, color: colors.onSurface, fontWeight: "700", marginTop: spacing.sm, lineHeight: 36 },
-  desc: { fontSize: 15, color: colors.onSurfaceSecondary, marginTop: spacing.md },
-  dates: { color: colors.onSurfaceSecondary, fontSize: 13, marginTop: spacing.md },
-  notes: { fontSize: 15, color: colors.onSurface, marginTop: spacing.lg, lineHeight: 24 },
+  status: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.5, marginTop: spacing.md },
+  title: { ...typography.title, fontFamily: fonts.displayBold, color: colors.onSurface,  marginTop: spacing.sm },
+  desc: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.md },
+  dates: { ...typography.small, color: colors.onSurfaceSecondary,  marginTop: spacing.md },
+  notes: { ...typography.small, color: colors.onSurface, marginTop: spacing.lg },
   planBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center",
     gap: spacing.sm, backgroundColor: colors.brandPrimary,
     paddingVertical: spacing.md, paddingHorizontal: spacing.lg,
     borderRadius: radius.md, marginTop: spacing.lg,
   },
-  planBtnText: { color: colors.onBrandPrimary, fontFamily: fonts.displayBold, fontSize: 14 },
+  planBtnText: { ...typography.small, color: colors.onBrandPrimary },
   section: { marginTop: spacing.xl },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: spacing.sm },
-  blockLabel: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
-  emptyLine: { color: colors.onSurfaceTertiary, fontSize: 13, marginTop: spacing.xs },
+  blockLabel: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
+  emptyLine: { ...typography.small, color: colors.onSurfaceTertiary,  marginTop: spacing.xs },
   checkinRow: {
     flexDirection: "row", alignItems: "center", gap: spacing.sm,
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.md,
     paddingVertical: spacing.md, paddingHorizontal: spacing.lg, marginTop: spacing.sm,
   },
   checkinDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brandPrimary },
-  rowTitle: { fontSize: 14, color: colors.onSurface, fontWeight: "500" },
-  rowMeta: { fontSize: 11, color: colors.onSurfaceTertiary, marginTop: 2 },
+  rowTitle: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  rowMeta: { ...typography.small, color: colors.onSurfaceTertiary, marginTop: 2 },
 });

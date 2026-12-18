@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { formatDay, statusWords } from "@/src/lib/format";
 import {
   ActivityIndicator,
   Pressable,
@@ -17,7 +18,7 @@ import {
   PlanningSpaceResponse,
   PlanningSpaceTarget,
 } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 let planningSpaceCache: PlanningSpaceResponse | null = null;
 
@@ -158,7 +159,7 @@ export default function PlanningSpaceScreen() {
       >
         {/* Header */}
         <Text style={styles.header}>Planning</Text>
-        <Text style={styles.subheader}>Week of {data.week_start_date}</Text>
+        <Text style={styles.subheader}>Week of {formatDay(data.week_start_date)}</Text>
 
         {/* Non-blocking refresh error */}
         {error !== null && (
@@ -329,7 +330,7 @@ export default function PlanningSpaceScreen() {
                     {target.title}
                   </Text>
                   <View style={styles.targetMetaRow}>
-                    <Text style={styles.targetMeta}>{target.status}</Text>
+                    <Text style={styles.targetMeta}>{statusWords(target.status)}</Text>
                     {target.deadline ? (
                       <Text style={styles.targetMeta}>{target.deadline}</Text>
                     ) : null}
@@ -380,7 +381,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   loadingText: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
   },
 
@@ -391,7 +392,7 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   errorText: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
   },
   retryButton: {
@@ -402,19 +403,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   retryButtonText: {
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.surface,
-    fontSize: 14,
-    fontWeight: "600",
   },
 
   header: {
+    ...typography.display,
     fontFamily: fonts.displayBold,
-    fontSize: 36,
     color: colors.onSurface,
-    fontWeight: "700",
   },
   subheader: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
     marginTop: spacing.xs,
     marginBottom: spacing.xl,
@@ -434,8 +434,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   inlineErrorText: {
+    ...typography.small,
     flex: 1,
-    fontSize: 13,
     color: colors.error,
   },
   inlineRetryButton: {
@@ -446,9 +446,9 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
   },
   inlineRetryButtonText: {
-    fontSize: 13,
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
-    fontWeight: "600",
   },
 
   card: {
@@ -459,26 +459,26 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   cardTitle: {
-    fontSize: 15,
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
-    fontWeight: "600",
     marginBottom: spacing.xs,
   },
   cardPrimary: {
-    fontSize: 16,
+    ...typography.body,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
-    fontWeight: "600",
   },
   cardSecondary: {
-    fontSize: 13,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
   },
   cardEmpty: {
-    fontSize: 13,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
   },
   cardNote: {
-    fontSize: 12,
+    ...typography.small,
     color: colors.onSurfaceTertiary,
     marginTop: spacing.xs,
   },
@@ -495,14 +495,14 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   breakdownLabel: {
+    ...typography.small,
     flex: 1,
-    fontSize: 13,
     color: colors.onSurfaceSecondary,
   },
   breakdownValue: {
-    fontSize: 13,
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
-    fontWeight: "600",
   },
 
   currencyList: {
@@ -514,9 +514,9 @@ const styles = StyleSheet.create({
   },
 
   sectionHeading: {
-    fontSize: 15,
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
-    fontWeight: "600",
     marginBottom: spacing.sm,
   },
 
@@ -535,16 +535,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   targetKind: {
-    fontSize: 11,
+    ...typography.label,
     color: colors.brandPrimary,
-    fontWeight: "700",
     letterSpacing: 0.5,
-    textTransform: "uppercase",
   },
   targetTitle: {
-    fontSize: 15,
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
-    fontWeight: "600",
   },
   targetMetaRow: {
     flexDirection: "row",
@@ -552,7 +550,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   targetMeta: {
-    fontSize: 12,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
   },
 });

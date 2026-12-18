@@ -7,7 +7,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import { api, ApiError } from "@/src/lib/api";
 import { HealthHeader, hs } from "@/src/components/health/ui";
 import { CIRCLES, PEOPLE_RELATIONS } from "@/src/lib/people";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography } from "@/src/lib/theme";
 
 type Occ = { label: string; day: string; month: string; gift: string };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -40,7 +40,7 @@ function DayMonth({ day, month, onDay, onMonth, testID }: { day: string; month: 
       <View style={hs.chipRow}>
         {MONTHS.map((m, i) => (
           <Pressable key={m} style={[hs.chip, { minHeight: 34, paddingHorizontal: 10 }, month === String(i + 1) && hs.chipOn]} onPress={() => onMonth(String(i + 1))} testID={`${testID}-month-${i + 1}`}>
-            <Text style={[hs.chipText, { fontSize: 13 }, month === String(i + 1) && hs.chipTextOn]}>{m}</Text>
+            <Text style={[hs.chipText, { ...typography.small }, month === String(i + 1) && hs.chipTextOn]}>{m}</Text>
           </Pressable>
         ))}
       </View>

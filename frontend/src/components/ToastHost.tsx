@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { subscribeToast } from "@/src/lib/toast";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography } from "@/src/lib/theme";
 
 /** Shows one message at a time at the top of the screen for ~4s. Tap to dismiss. */
 export default function ToastHost() {
@@ -48,5 +48,5 @@ const styles = StyleSheet.create({
     zIndex: 1000,
     elevation: 8,
   },
-  text: { color: colors.surface, fontSize: 14, lineHeight: 20 },
+  text: { ...typography.small, color: colors.surface },
 });

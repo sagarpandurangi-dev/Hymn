@@ -6,6 +6,7 @@ import { api } from "@/src/lib/api";
 import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldCard, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
 
 export default function AuditTrail() {
   const { recordType, recordId } = useLocalSearchParams<{ recordType: string; recordId: string }>();
@@ -58,13 +59,13 @@ export default function AuditTrail() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.sm, paddingBottom: financeSpace.xxxl },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
   card: { padding: financeSpace.md, gap: 4 },
   head: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  action: { fontSize: 13, color: financeColors.ink, fontWeight: "700" },
-  source: { fontSize: 10.5, color: financeColors.inkMuted, letterSpacing: 0.6, textTransform: "uppercase" },
-  time: { fontSize: 11, color: financeColors.inkMuted, letterSpacing: 0.3 },
-  prev: { fontSize: 11, color: financeColors.inkMuted, marginTop: 4, fontFamily: "monospace" },
-  next: { fontSize: 11, color: financeColors.ink, fontFamily: "monospace" },
-  related: { fontSize: 10.5, color: financeColors.accent, marginTop: 4, letterSpacing: 0.3 },
+  action: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  source: { ...typography.label, color: financeColors.inkMuted, letterSpacing: 0.6 },
+  time: { ...typography.small, color: financeColors.inkMuted, letterSpacing: 0.3 },
+  prev: { ...typography.small, color: financeColors.inkMuted, marginTop: 4, fontFamily: "monospace" },
+  next: { ...typography.small, color: financeColors.ink, fontFamily: "monospace" },
+  related: { ...typography.small, color: financeColors.accent, marginTop: 4, letterSpacing: 0.3 },
 });

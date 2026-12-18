@@ -13,6 +13,7 @@ import { FoldCard, FoldRow, FoldSectionHeader, foldPageStyle } from "@/src/compo
 import { reportMoney } from "@/src/components/finance/ReportBits";
 import { dateLabel } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
 
 const HOW_TO = [
   "Mutual funds: request a Consolidated Account Statement on the CAMS or KFintech website (detailed, with transactions); the password is the one you set.",
@@ -217,18 +218,18 @@ export default function CasImportScreen() {
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.lg, paddingBottom: financeSpace.xxxl * 2 },
   pad: { padding: financeSpace.lg, gap: financeSpace.sm },
-  h: { fontSize: 16, fontWeight: "700", color: financeColors.ink },
-  body: { fontSize: 14, lineHeight: 20, color: financeColors.inkMuted },
-  bullet: { fontSize: 14, color: financeColors.ink },
-  input: { minHeight: 48, borderWidth: 1, borderColor: financeColors.divider, borderRadius: 10, paddingHorizontal: financeSpace.md, fontSize: 15, color: financeColors.ink },
+  h: { ...typography.body, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  body: { ...typography.small, color: financeColors.inkMuted },
+  bullet: { ...typography.small, color: financeColors.ink },
+  input: { ...typography.small, minHeight: 48, borderWidth: 1, borderColor: financeColors.divider, borderRadius: 10, paddingHorizontal: financeSpace.md,  color: financeColors.ink },
   primary: { minHeight: 50, borderRadius: 999, backgroundColor: financeColors.ink, alignItems: "center", justifyContent: "center" },
-  primaryText: { color: financeColors.card, fontSize: 15, fontWeight: "700" },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.card },
   secondary: { minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: financeColors.divider, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  secondaryText: { fontSize: 15, fontWeight: "600", color: financeColors.ink },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   notice: { flexDirection: "row", gap: 8, alignItems: "center", padding: financeSpace.md, borderRadius: 10, backgroundColor: financeColors.card, borderWidth: 1, borderColor: financeColors.divider },
-  noticeText: { flex: 1, fontSize: 14, color: financeColors.ink },
+  noticeText: { ...typography.small, flex: 1,  color: financeColors.ink },
   link: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  linkText: { fontSize: 14, fontWeight: "600", color: financeColors.inkMuted },
-  error: { fontSize: 13, color: financeColors.negative, marginTop: financeSpace.md },
-  pastTotal: { fontSize: 14, fontWeight: "700", color: financeColors.ink },
+  linkText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.inkMuted },
+  error: { ...typography.small, color: financeColors.negative, marginTop: financeSpace.md },
+  pastTotal: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
 });

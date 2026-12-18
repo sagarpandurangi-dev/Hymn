@@ -8,7 +8,7 @@ import { api, ApiError } from "@/src/lib/api";
 import DraftNote from "@/src/components/DraftNote";
 import { HealthHeader, hs, RedFlags } from "@/src/components/health/ui";
 import { showToast } from "@/src/lib/toast";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography } from "@/src/lib/theme";
 
 const todayIso = () => {
   const d = new Date();
@@ -26,7 +26,7 @@ function Faces({ label, hint, value, onChange, testID }: { label: string; hint?:
           const on = value === n;
           return (
             <Pressable key={n} onPress={() => onChange(on ? undefined : n)} style={[{ width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: on ? colors.brandPrimary : "transparent", backgroundColor: on ? colors.brandTertiary : colors.surfaceSecondary }]} accessibilityLabel={`${label} ${n} of 5`} testID={`${testID}-${n}`}>
-              <Text style={{ fontSize: 26 }}>{f}</Text>
+              <Text style={{ ...typography.title }}>{f}</Text>
             </Pressable>
           );
         })}

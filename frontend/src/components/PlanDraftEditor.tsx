@@ -9,6 +9,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from "react";
+import { formatDay } from "@/src/lib/format";
 import {
   ActivityIndicator,
   Modal,
@@ -32,7 +33,7 @@ import {
   type PlanningRequiredCheckinDraft,
   type PlanningTaskDraft,
 } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import ConfirmModal from "@/src/components/ConfirmModal";
 import DateTimeField from "@/src/components/DateTimeField";
 
@@ -1180,7 +1181,7 @@ function TaskCard(props: TaskCardProps) {
               <Text style={styles.priorityChip}>{titleCase(task.priority)}</Text>
             ) : null}
             {task.due_date ? (
-              <Text style={styles.metaText}>Due {task.due_date}</Text>
+              <Text style={styles.metaText}>Due {formatDay(task.due_date)}</Text>
             ) : null}
           </View>
           {task.description ? (
@@ -1795,25 +1796,29 @@ const styles = StyleSheet.create({
   },
   headerRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   headerLabel: {
-    fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1.5,
-    textTransform: "uppercase",
+    ...typography.label,
+    color: colors.onSurfaceTertiary, letterSpacing: 1.5,
   },
   headerTitle: {
-    fontFamily: fonts.displayBold, fontSize: 15, color: colors.onSurface, fontWeight: "600",
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
+    color: colors.onSurface,
   },
   rowGap: { flexDirection: "row", alignItems: "center", gap: 8 },
-  mutedText: { color: colors.onSurfaceSecondary, fontSize: 13 },
+  mutedText: { ...typography.small, color: colors.onSurfaceSecondary },
   inlineNotice: {
-    color: colors.onSurfaceSecondary, fontSize: 13, fontStyle: "italic",
+    ...typography.small,
+    color: colors.onSurfaceSecondary,  fontStyle: "italic",
     backgroundColor: colors.brandTertiary,
     padding: spacing.sm, borderRadius: radius.sm,
   },
   inlineWarning: {
-    color: colors.warning, fontSize: 13, backgroundColor: colors.warning + "18",
+    ...typography.small,
+    color: colors.warning,  backgroundColor: colors.warning + "18",
     padding: spacing.sm, borderRadius: radius.sm,
   },
-  errorText: { color: colors.error, fontSize: 12, flex: 1 },
-  appliedText: { color: colors.success, fontSize: 13, fontWeight: "500" },
+  errorText: { ...typography.small, color: colors.error,  flex: 1 },
+  appliedText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.success },
 
   phaseCard: {
     marginTop: spacing.sm,
@@ -1824,9 +1829,9 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   phaseHeader: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
-  phaseLabel: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1.5, textTransform: "uppercase" },
-  phaseTitle: { fontFamily: fonts.displayBold, fontSize: 14, color: colors.onSurface, fontWeight: "600", flex: 1 },
-  phaseDescription: { fontSize: 12, color: colors.onSurfaceSecondary, marginLeft: 22 },
+  phaseLabel: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
+  phaseTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface,  flex: 1 },
+  phaseDescription: { ...typography.small, color: colors.onSurfaceSecondary, marginLeft: 22 },
   phaseBody: { marginTop: spacing.sm, gap: spacing.xs, marginLeft: spacing.sm },
 
   milestoneCard: {
@@ -1837,9 +1842,9 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   milestoneHeader: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
-  milestoneLabel: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1.2, textTransform: "uppercase" },
-  milestoneTitle: { fontSize: 13, color: colors.onSurface, fontWeight: "600" },
-  milestoneDescription: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
+  milestoneLabel: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.2 },
+  milestoneTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  milestoneDescription: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
   taskBody: { marginTop: spacing.xs, gap: 4, marginLeft: spacing.sm },
 
   taskCard: {
@@ -1850,15 +1855,16 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   taskHeader: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
-  taskLabel: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1.2, textTransform: "uppercase" },
-  taskTitle: { fontSize: 13, color: colors.onSurface, fontWeight: "600" },
-  taskDescription: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
+  taskLabel: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.2 },
+  taskTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  taskDescription: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
   taskMetaRow: { flexDirection: "row", gap: 6, marginTop: 2, alignItems: "center", flexWrap: "wrap" },
   priorityChip: {
-    fontSize: 10, color: colors.onBrandTertiary, backgroundColor: colors.brandTertiary,
+    ...typography.small,
+    color: colors.onBrandTertiary, backgroundColor: colors.brandTertiary,
     paddingHorizontal: 6, paddingVertical: 1, borderRadius: radius.pill, overflow: "hidden",
   },
-  metaText: { fontSize: 11, color: colors.onSurfaceSecondary },
+  metaText: { ...typography.small, color: colors.onSurfaceSecondary },
   checkinBody: { marginTop: spacing.xs, gap: 4, marginLeft: spacing.sm },
 
   checkinRow: {
@@ -1866,15 +1872,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.sm,
     padding: spacing.sm, borderLeftWidth: 2, borderLeftColor: colors.borderStrong,
   },
-  checkinLabel: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1.2, textTransform: "uppercase" },
-  checkinTitle: { fontSize: 13, color: colors.onSurface, fontWeight: "500" },
-  checkinPrompt: { fontSize: 12, color: colors.onSurfaceSecondary, fontStyle: "italic", marginTop: 2 },
+  checkinLabel: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.2 },
+  checkinTitle: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  checkinPrompt: { ...typography.small, color: colors.onSurfaceSecondary, fontStyle: "italic", marginTop: 2 },
 
   addRow: {
     flexDirection: "row", alignItems: "center", gap: 6,
     marginTop: spacing.xs,
   },
-  addRowText: { color: colors.brandPrimary, fontSize: 13, fontWeight: "500" },
+  addRowText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.brandPrimary },
   disabled: { opacity: 0.5 },
 
   actionsRow: { flexDirection: "row", gap: 2, alignItems: "center" },
@@ -1891,7 +1897,9 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: colors.borderStrong,
   },
   actionsTriggerText: {
-    fontSize: 12, color: colors.onSurfaceSecondary, fontWeight: "600",
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
+    color: colors.onSurfaceSecondary,
   },
   editPlanBtn: {
     flexDirection: "row", alignItems: "center", gap: 4,
@@ -1900,7 +1908,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandTertiary,
   },
   editPlanBtnText: {
-    fontSize: 12, color: colors.brandPrimary, fontWeight: "600",
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
+    color: colors.brandPrimary,
   },
   menuCard: {
     width: "100%", maxWidth: 360, backgroundColor: colors.surface,
@@ -1911,19 +1921,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md, paddingVertical: 12,
     borderRadius: radius.sm,
   },
-  menuOptionText: { fontSize: 15, color: colors.onSurface, fontWeight: "500" },
+  menuOptionText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
   menuCancelRow: {
     marginTop: spacing.xs, paddingVertical: 12,
     alignItems: "center", borderTopWidth: 1, borderTopColor: colors.border,
   },
-  menuCancelText: { fontSize: 14, color: colors.onSurfaceSecondary, fontWeight: "500" },
+  menuCancelText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurfaceSecondary },
 
   applyBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
     backgroundColor: colors.brandPrimary, paddingVertical: 12, borderRadius: radius.pill,
     marginTop: spacing.sm,
   },
-  applyBtnText: { color: colors.onBrandPrimary, fontWeight: "600", fontSize: 14 },
+  applyBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
 
   pendingBanner: {
     flexDirection: "row", alignItems: "center", gap: 8,
@@ -1933,7 +1943,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.error, paddingHorizontal: 12, paddingVertical: 6,
     borderRadius: radius.pill,
   },
-  retryBtnText: { color: colors.onError, fontSize: 12, fontWeight: "600" },
+  retryBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onError },
 
   backdrop: {
     flex: 1, backgroundColor: "rgba(30,30,28,0.55)",
@@ -1944,17 +1954,20 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm, maxHeight: "90%",
   },
   modalTitle: {
-    fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface,
-    fontWeight: "700", marginBottom: spacing.xs,
+    ...typography.heading,
+    fontFamily: fonts.displayBold,
+    color: colors.onSurface,
+    marginBottom: spacing.xs,
   },
   modalRow: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.md },
   field: { marginTop: spacing.sm, gap: 4 },
-  fieldLabel: { fontSize: 12, color: colors.onSurfaceSecondary, fontWeight: "500" },
+  fieldLabel: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurfaceSecondary },
   input: {
+    ...typography.small,
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.md, paddingVertical: 10,
-    fontSize: 14, color: colors.onSurface,
+    color: colors.onSurface,
   },
   chipsRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 2 },
   chip: {
@@ -1962,18 +1975,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSecondary,
   },
   chipActive: { backgroundColor: colors.brandPrimary },
-  chipText: { fontSize: 12, color: colors.onSurface },
+  chipText: { ...typography.small, color: colors.onSurface },
   chipTextActive: { color: colors.onBrandPrimary, fontWeight: "600" },
   destRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10 },
-  destText: { fontSize: 14, color: colors.onSurface, flex: 1 },
+  destText: { ...typography.small, color: colors.onSurface, flex: 1 },
   btn: { flex: 1, paddingVertical: 10, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   btnSecondary: { backgroundColor: colors.surfaceSecondary },
-  btnSecondaryText: { color: colors.onSurface, fontSize: 14, fontWeight: "500" },
+  btnSecondaryText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
   btnPrimary: { backgroundColor: colors.brandPrimary },
-  btnPrimaryText: { color: colors.onBrandPrimary, fontSize: 14, fontWeight: "600" },
+  btnPrimaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
   secondaryBtn: {
     marginTop: spacing.sm, paddingVertical: 10, borderRadius: radius.pill,
     backgroundColor: colors.surfaceSecondary, alignItems: "center",
   },
-  secondaryBtnText: { color: colors.onSurface, fontSize: 14 },
+  secondaryBtnText: { ...typography.small, color: colors.onSurface },
 });

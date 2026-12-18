@@ -1,10 +1,12 @@
 import { useCallback, useState } from "react";
+import { formatMoney as fmtMoney } from "@/src/lib/format";
+import { formatDay } from "@/src/lib/format";
 import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
-import { colors, fonts, spacing } from "@/src/lib/theme";
+import { colors, fonts, spacing, typography } from "@/src/lib/theme";
 import ConfirmModal from "@/src/components/ConfirmModal";
 import { formatMoney, stateLabel } from "@/src/lib/finance/format";
 import RecurrenceSheet, { recurrenceLabel } from "@/src/components/RecurrenceSheet";
@@ -94,7 +96,7 @@ export default function TaskDetailScreen() {
         <ScrollView contentContainerStyle={styles.scroll}>
           <Text style={styles.meta}>{(t.status || "").toUpperCase()} · {(t.priority || "").toUpperCase()} · from {t.origin}</Text>
           <Text style={styles.title} testID="task-detail-title">{t.title}</Text>
-          {t.due_date ? <Text style={styles.due}>due {t.due_date}</Text> : null}
+          {t.due_date ? <Text style={styles.due}>due {formatDay(t.due_date)}</Text> : null}
           {t.assigned_to_type === "external" ? (
             <Text style={styles.due} testID="task-detail-assignee">
               Assigned to {t.assigned_to_name || t.assigned_to_phone}
@@ -116,7 +118,7 @@ export default function TaskDetailScreen() {
                     <Text style={recStyles.title}>{recurrenceLabel(t.recurrence.cadence)}</Text>
                     <Text style={recStyles.meta}>
                       From {t.recurrence.anchor_date}
-                      {t.recurrence.end_type === "until" && t.recurrence.end_date ? ` · ends ${t.recurrence.end_date}` : ""}
+                      {t.recurrence.end_type === "until" && t.recurrence.end_date ? ` · ends ${formatDay(t.recurrence.end_date)}` : ""}
                       {t.recurrence.end_type === "count" && t.recurrence.occurrences_remaining != null ? ` · ${t.recurrence.occurrences_remaining} left` : ""}
                       {t.occurrence_index && t.occurrence_index > 1 ? ` · occurrence #${t.occurrence_index}` : ""}
                     </Text>
@@ -198,7 +200,7 @@ export default function TaskDetailScreen() {
             {linkedCommitment && (
               <View style={sheetStyles.fcCard}>
                 <Text style={sheetStyles.fcTitle}>{linkedCommitment.title} · {stateLabel(linkedCommitment.state)}</Text>
-                <Text style={sheetStyles.fcMeta}>{linkedCommitment.currency} {formatMoney(linkedCommitment.amount)} · due {linkedCommitment.due_date}</Text>
+                <Text style={sheetStyles.fcMeta}>{fmtMoney(linkedCommitment.amount, linkedCommitment.currency)} · due {formatDay(linkedCommitment.due_date)}</Text>
               </View>
             )}
             <Text style={sheetStyles.warning}>
@@ -256,42 +258,42 @@ const recStyles = StyleSheet.create({
     gap: spacing.sm,
   },
   headRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.md },
-  eyebrow: { fontSize: 10.5, letterSpacing: 1.6, color: colors.onSurfaceSecondary, fontWeight: "700" },
-  title: { fontSize: 16, fontWeight: "700", color: colors.onSurface, marginTop: 4 },
-  meta: { fontSize: 12.5, color: colors.onSurfaceSecondary, marginTop: 4, lineHeight: 17 },
+  eyebrow: { ...typography.label, letterSpacing: 1.6, color: colors.onSurfaceSecondary },
+  title: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface, marginTop: 4 },
+  meta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 4 },
   editBtn: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: spacing.sm, paddingVertical: 6 },
-  editText: { color: colors.brandPrimary, fontSize: 13, fontWeight: "600" },
+  editText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.brandPrimary },
   genBtn: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, marginTop: spacing.xs },
-  genBtnText: { fontSize: 12, color: colors.onSurface, fontWeight: "600" },
+  genBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
 });
 
 const sheetStyles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
   card: { backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: spacing.xl, paddingBottom: spacing.xxxl, gap: spacing.md },
-  title: { fontSize: 18, fontWeight: "700", color: colors.onSurface },
-  body: { fontSize: 14, color: colors.onSurfaceSecondary },
+  title: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
+  body: { ...typography.small, color: colors.onSurfaceSecondary },
   fcCard: { padding: spacing.md, backgroundColor: colors.surfaceSecondary, borderRadius: 12 },
-  fcTitle: { fontSize: 14, color: colors.onSurface, fontWeight: "700" },
-  fcMeta: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
-  warning: { fontSize: 12, color: colors.onSurfaceSecondary, lineHeight: 18, fontStyle: "italic" },
+  fcTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  fcMeta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
+  warning: { ...typography.small, color: colors.onSurfaceSecondary,  fontStyle: "italic" },
   primary: { backgroundColor: colors.onSurface, paddingVertical: spacing.md, borderRadius: 999, alignItems: "center" },
-  primaryText: { color: colors.onSurfaceInverse, fontSize: 15, fontWeight: "700" },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
   secondary: { paddingVertical: spacing.md, borderRadius: 999, borderWidth: 1, borderColor: colors.border, alignItems: "center" },
-  secondaryText: { color: colors.onSurface, fontSize: 14, fontWeight: "600" },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
 });
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.md },
   headerActions: { flexDirection: "row", alignItems: "center", gap: spacing.lg },
-  edit: { color: colors.brandPrimary, fontSize: 15, fontWeight: "600" },
+  edit: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.brandPrimary },
   scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  meta: { fontSize: 11, color: colors.onSurfaceTertiary, letterSpacing: 1.5, marginTop: spacing.md },
-  title: { fontFamily: fonts.displayBold, fontSize: 26, color: colors.onSurface, fontWeight: "700", marginTop: spacing.sm, lineHeight: 34 },
-  due: { color: colors.onSurfaceSecondary, fontSize: 13, marginTop: spacing.sm },
-  notes: { fontSize: 15, color: colors.onSurface, marginTop: spacing.lg, lineHeight: 24 },
+  meta: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.5, marginTop: spacing.md },
+  title: { ...typography.title, fontFamily: fonts.displayBold, color: colors.onSurface,  marginTop: spacing.sm },
+  due: { ...typography.small, color: colors.onSurfaceSecondary,  marginTop: spacing.sm },
+  notes: { ...typography.small, color: colors.onSurface, marginTop: spacing.lg },
   actionsRow: { flexDirection: "row", gap: spacing.md, marginTop: spacing.xl, flexWrap: "wrap" },
   actionBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: 999 },
-  actionText: { color: "#fff", fontWeight: "600", fontSize: 14 },
+  actionText: { ...typography.small, fontFamily: fonts.bodyBold, color: "#fff" },
 });

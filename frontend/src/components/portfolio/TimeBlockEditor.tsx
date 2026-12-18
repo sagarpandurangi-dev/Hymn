@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import DateTimeField from "@/src/components/DateTimeField";
 import {
   DAYS_OF_WEEK,
@@ -284,12 +284,13 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingHorizontal: spacing.xl, paddingTop: spacing.xxxl, paddingBottom: spacing.md,
   },
-  title: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.onSurface, fontWeight: "700" },
+  title: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
   scroll: { padding: spacing.xl, gap: spacing.md, paddingBottom: spacing.xxxl },
-  label: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
+  label: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
   input: {
+    ...typography.small,
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.sm,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, fontSize: 15, color: colors.onSurface,
+    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,  color: colors.onSurface,
   },
   wrapRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   chip: {
@@ -297,14 +298,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandTertiary,
   },
   chipSel: { backgroundColor: colors.brandPrimary },
-  chipText: { fontSize: 13, color: colors.onBrandTertiary },
+  chipText: { ...typography.small, color: colors.onBrandTertiary },
   chipTextSel: { color: colors.onBrandPrimary, fontWeight: "600" },
-  info: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.xs, fontStyle: "italic" },
-  error: { color: colors.error, fontSize: 13, marginTop: spacing.md },
+  info: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.xs, fontStyle: "italic" },
+  error: { ...typography.small, color: colors.error,  marginTop: spacing.md },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xl, paddingTop: spacing.sm },
   cta: {
     backgroundColor: colors.onSurface, paddingVertical: spacing.lg,
     borderRadius: radius.pill, alignItems: "center",
   },
-  ctaText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  ctaText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
 });

@@ -10,6 +10,7 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldCard, FoldRow, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/theme";
 import { formatMoney } from "@/src/lib/finance/format";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 type Account = { id: string; name: string; currency: string };
 type Choice = StatementSuggestion & { always?: boolean; changed?: boolean };
@@ -420,7 +421,7 @@ export default function StatementReviewScreen() {
               </FoldCard>
               {openLines.length > 0 && !selectMode ? (
                 <Pressable style={[styles.primary, (confirming || accepting) && styles.disabled]} onPress={confirmAll} disabled={confirming || accepting} testID="statement-confirm-all-button">
-                  {confirming ? <ActivityIndicator color="#FBFBF6" /> : <Text style={styles.primaryText}>Confirm all</Text>}
+                  {confirming ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.primaryText}>Confirm all</Text>}
                 </Pressable>
               ) : null}
             </>
@@ -464,7 +465,7 @@ export default function StatementReviewScreen() {
                 <Text style={styles.secondaryText}>Cancel</Text>
               </Pressable>
               <Pressable style={[styles.primary, styles.flex1, savingAccount && styles.disabled]} onPress={saveNewAccount} disabled={savingAccount} testID="statement-new-account-save">
-                {savingAccount ? <ActivityIndicator color="#FBFBF6" /> : <Text style={styles.primaryText}>Save</Text>}
+                {savingAccount ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.primaryText}>Save</Text>}
               </Pressable>
             </View>
           </View>
@@ -553,54 +554,54 @@ export default function StatementReviewScreen() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  error: { fontSize: 13, color: financeColors.negative },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
-  question: { fontSize: 16, fontWeight: "700", color: financeColors.ink },
-  suggested: { fontSize: 11, fontWeight: "700", color: financeColors.positive },
+  error: { ...typography.small, color: financeColors.negative },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
+  question: { ...typography.body, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  suggested: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.positive },
   line: { paddingVertical: financeSpace.md, paddingHorizontal: financeSpace.lg, gap: 3 },
   lineBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: financeColors.divider },
   lineHead: { flexDirection: "row", alignItems: "flex-start", gap: financeSpace.md },
-  lineDate: { width: 78, fontSize: 12, color: financeColors.inkMuted },
-  lineDesc: { flex: 1, fontSize: 13.5, color: financeColors.ink },
-  lineAmt: { fontSize: 13.5, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  lineDate: { ...typography.small, width: 78,  color: financeColors.inkMuted },
+  lineDesc: { ...typography.small, flex: 1,  color: financeColors.ink },
+  lineAmt: { ...typography.small, fontFamily: fonts.bodyBold, fontVariant: ["tabular-nums"] },
   out: { color: financeColors.ink },
   in: { color: financeColors.positive },
-  sugLabel: { fontSize: 13, fontWeight: "700" },
+  sugLabel: { ...typography.small, fontFamily: fonts.bodyBold },
   sugRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: financeSpace.sm, marginLeft: 78 + financeSpace.md },
   toolbar: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: financeSpace.md },
   toolBtn: { minHeight: 40, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, alignItems: "center", justifyContent: "center" },
-  toolBtnText: { fontSize: 13, fontWeight: "700", color: financeColors.ink },
+  toolBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   lineDone: { opacity: 0.55 },
   checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: financeColors.inkMuted, alignItems: "center", justifyContent: "center", marginTop: 1 },
   checkboxOn: { backgroundColor: financeColors.ink, borderColor: financeColors.ink },
-  checkMark: { color: "#FBFBF6", fontSize: 13, fontWeight: "800" },
+  checkMark: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
   guessTag: { backgroundColor: financeColors.pillInfoBg, borderRadius: financeRadius.pill, paddingHorizontal: 8, paddingVertical: 2 },
-  guessTagText: { fontSize: 10.5, fontWeight: "700", color: financeColors.pillInfoInk },
+  guessTagText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.pillInfoInk },
   accountRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: financeSpace.md, minHeight: 44 },
-  accountName: { flex: 1, fontSize: 15, fontWeight: "700", color: financeColors.ink },
-  linkText: { fontSize: 13.5, fontWeight: "700", color: financeColors.pillInfoInk, textDecorationLine: "underline", textAlign: "center" },
+  accountName: { ...typography.small, fontFamily: fonts.bodyBold, flex: 1,   color: financeColors.ink },
+  linkText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.pillInfoInk, textDecorationLine: "underline", textAlign: "center" },
   centered: { justifyContent: "center", padding: financeSpace.xl },
   formCard: { backgroundColor: financeColors.card, borderRadius: financeRadius.lg, padding: financeSpace.xl, gap: financeSpace.md },
-  input: { borderWidth: 1, borderColor: financeColors.cardBorder, borderRadius: financeRadius.md, paddingHorizontal: financeSpace.md, minHeight: 48, fontSize: 15, color: financeColors.ink },
-  why: { fontSize: 11.5, color: financeColors.inkMuted, marginLeft: 78 + financeSpace.md },
+  input: { ...typography.small, borderWidth: 1, borderColor: financeColors.cardBorder, borderRadius: financeRadius.md, paddingHorizontal: financeSpace.md, minHeight: 48,  color: financeColors.ink },
+  why: { ...typography.small, color: financeColors.inkMuted, marginLeft: 78 + financeSpace.md },
   resultCard: { padding: financeSpace.lg, gap: financeSpace.xs },
-  resultText: { fontSize: 14, color: financeColors.ink, fontWeight: "600" },
+  resultText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   primary: { backgroundColor: financeColors.ink, minHeight: 48, borderRadius: financeRadius.pill, alignItems: "center", justifyContent: "center", paddingHorizontal: financeSpace.lg },
-  primaryText: { color: "#FBFBF6", fontSize: 14, fontWeight: "700" },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
   secondary: { minHeight: 48, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, alignItems: "center", justifyContent: "center" },
-  secondaryText: { color: financeColors.ink, fontSize: 14, fontWeight: "600" },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   disabled: { opacity: 0.5 },
   flex1: { flex: 1 },
   backdrop: { flex: 1, backgroundColor: "rgba(20,20,18,0.4)", justifyContent: "flex-end" },
   sheet: { backgroundColor: financeColors.card, borderTopLeftRadius: financeRadius.lg, borderTopRightRadius: financeRadius.lg, padding: financeSpace.xl, maxHeight: "85%" },
-  sheetTitle: { fontSize: 16, fontWeight: "700", color: financeColors.ink },
-  fieldLabel: { fontSize: 12, fontWeight: "600", color: financeColors.inkMuted, letterSpacing: 0.4 },
+  sheetTitle: { ...typography.body, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  fieldLabel: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.inkMuted, letterSpacing: 0.4 },
   chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: financeSpace.sm },
   chip: { minHeight: 36, paddingHorizontal: financeSpace.md, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, alignItems: "center", justifyContent: "center" },
   chipSel: { backgroundColor: financeColors.ink, borderColor: financeColors.ink },
-  chipText: { fontSize: 13, color: financeColors.ink },
-  chipTextSel: { color: "#FBFBF6", fontWeight: "700" },
+  chipText: { ...typography.small, color: financeColors.ink },
+  chipTextSel: { color: colors.onBrandPrimary, fontWeight: "700" },
   switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 },
-  switchLabel: { fontSize: 15, color: financeColors.ink },
+  switchLabel: { ...typography.small, color: financeColors.ink },
   sheetActions: { flexDirection: "row", gap: financeSpace.md, marginTop: financeSpace.sm },
 });

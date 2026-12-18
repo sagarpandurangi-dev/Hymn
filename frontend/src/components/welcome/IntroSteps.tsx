@@ -8,7 +8,7 @@ import Chips from "./Chips";
 import { api, ApiError } from "@/src/lib/api";
 import { FOCUS_AREAS_KEY } from "@/src/lib/welcome";
 import { formStyles as fs } from "@/src/lib/formStyles";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 
 const AREAS: { value: string; label: string; line: string; icon: React.ComponentProps<typeof Ionicons>["name"] }[] = [
   { value: "money", label: "Money", line: "Know what you can really spend.", icon: "wallet-outline" },
@@ -144,13 +144,13 @@ export function TimezoneStep({ nav }: { nav: StepNav }) {
 
 const styles = StyleSheet.create({
   areaRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  areaName: { fontSize: 16, fontWeight: "600", color: colors.onSurface },
-  areaLine: { fontSize: 14, color: colors.onSurfaceSecondary, marginTop: 2 },
-  hint: { fontSize: 13, color: colors.onSurfaceSecondary, marginTop: spacing.md },
+  areaName: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  areaLine: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
+  hint: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.md },
   zoneRow: { flexDirection: "row", alignItems: "center", backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, paddingLeft: spacing.lg, paddingRight: spacing.sm, minHeight: 56 },
-  zoneText: { flex: 1, fontSize: 17, fontWeight: "600", color: colors.onSurface },
+  zoneText: { ...typography.body, fontFamily: fonts.bodyBold, flex: 1,   color: colors.onSurface },
   changeBtn: { minHeight: 44, minWidth: 64, alignItems: "center", justifyContent: "center" },
-  changeText: { fontSize: 15, fontWeight: "600", color: colors.brandPrimary },
+  changeText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.brandPrimary },
   zoneOption: { minHeight: 44, justifyContent: "center", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  zoneOptionText: { fontSize: 15, color: colors.onSurface },
+  zoneOptionText: { ...typography.small, color: colors.onSurface },
 });

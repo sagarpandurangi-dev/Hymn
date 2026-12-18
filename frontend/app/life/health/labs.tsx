@@ -8,7 +8,7 @@ import { api, ApiError } from "@/src/lib/api";
 import DateTimeField from "@/src/components/DateTimeField";
 import { HealthHeader, hs, niceDay, statusColour } from "@/src/components/health/ui";
 import { pickImage, pickPdf, PickedFile } from "@/src/utils/upload";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography } from "@/src/lib/theme";
 
 const confirmDelete = (ok: () => void) => {
   const body = "Delete this lab report and its saved values?";
@@ -178,7 +178,7 @@ export default function LabsScreen() {
               <View key={rep.id} style={hs.card} testID={`lab-report-${rep.id}`}>
                 <Pressable style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 44 }} onPress={() => setOpenId(openId === rep.id ? null : rep.id)} testID={`lab-report-open-${rep.id}`}>
                   <View style={{ flex: 1 }}>
-                    <Text style={[hs.h, { fontSize: 15 }]}>{niceDay(rep.report_date)}</Text>
+                    <Text style={[hs.h, { ...typography.small }]}>{niceDay(rep.report_date)}</Text>
                     <Text style={hs.muted}>{[rep.lab, `${(rep.results ?? []).length} tests`].filter(Boolean).join(" · ")}</Text>
                   </View>
                   <Ionicons name={openId === rep.id ? "chevron-up" : "chevron-down"} size={18} color={colors.onSurfaceSecondary} />

@@ -3,6 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
 import { financeColors, financeSpace, financeType } from "@/src/lib/finance/theme";
+import { typography } from "@/src/lib/theme";
 
 export default function FinanceHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: React.ReactNode }) {
   const router = useRouter();
@@ -41,10 +42,11 @@ const styles = StyleSheet.create({
   },
   title: {
     ...financeType.screenTitle,
-    fontSize: 22,
+    ...typography.heading,
+    
   } as any,
   sub: {
-    fontSize: 12,
+    ...typography.small,
     color: financeColors.inkMuted,
     marginTop: 2,
     letterSpacing: 0.3,

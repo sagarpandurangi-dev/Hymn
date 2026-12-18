@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 import {
   ACCOUNT_PRESET_BY_CODE,
   DAYS_OF_WEEK,
@@ -857,8 +857,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   weekTotalCell: { flex: 1 },
-  weekTotalLabel: { fontSize: 11, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
-  weekTotalValue: { fontSize: 20, color: colors.onSurface, fontWeight: "700", marginTop: 2 },
+  weekTotalLabel: { ...typography.small, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
+  weekTotalValue: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface,  marginTop: 2 },
   dayCard: {
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.md,
@@ -866,14 +866,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   dayHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  dayName: { fontSize: 15, color: colors.onSurface, fontWeight: "600" },
+  dayName: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
   dayHeaderRight: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  dayCapacity: { fontSize: 12, color: colors.onSurfaceSecondary },
+  dayCapacity: { ...typography.small, color: colors.onSurfaceSecondary },
   addBtn: {
     width: 26, height: 26, borderRadius: 13,
     backgroundColor: colors.brandPrimary, alignItems: "center", justifyContent: "center",
   },
-  empty: { fontSize: 13, color: colors.onSurfaceSecondary, fontStyle: "italic" },
+  empty: { ...typography.small, color: colors.onSurfaceSecondary, fontStyle: "italic" },
   block: {
     flexDirection: "row",
     alignItems: "center",
@@ -895,8 +895,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: colors.brandTertiary,
   },
-  blockTitle: { fontSize: 14, color: colors.onSurface, fontWeight: "500" },
-  blockMeta: { fontSize: 11, color: colors.onSurfaceSecondary, marginTop: 2 },
+  blockTitle: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  blockMeta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
   copyBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -906,7 +906,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.brandTertiary,
   },
-  copyBtnText: { fontSize: 11, color: colors.onBrandTertiary, fontWeight: "500" },
+  copyBtnText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onBrandTertiary },
   copyModalWrap: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.4)",
@@ -926,14 +926,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   copyModalTitle: {
-    fontSize: 16,
-    fontWeight: "700",
+    ...typography.body,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
   },
   copyModalBody: {
-    fontSize: 13,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
-    lineHeight: 18,
   },
   wrapRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   chip: {
@@ -943,7 +942,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandTertiary,
   },
   chipSel: { backgroundColor: colors.brandPrimary },
-  chipText: { fontSize: 13, color: colors.onBrandTertiary },
+  chipText: { ...typography.small, color: colors.onBrandTertiary },
   chipTextSel: { color: colors.onBrandPrimary, fontWeight: "600" },
   copyCta: {
     backgroundColor: colors.onSurface,
@@ -953,9 +952,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   copyCtaText: {
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurfaceInverse,
-    fontSize: 15,
-    fontWeight: "600",
   },
   primaryBtn: {
     flexDirection: "row",
@@ -967,9 +966,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignSelf: "flex-start",
   },
-  primaryBtnText: { color: colors.onBrandPrimary, fontSize: 14, fontWeight: "600" },
+  primaryBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
   notice: {
-    fontSize: 12,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
     backgroundColor: colors.brandTertiary,
     padding: spacing.md,
@@ -981,11 +980,11 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.sm,
   },
-  curTitle: { fontSize: 15, color: colors.onSurface, fontWeight: "700", letterSpacing: 0.5 },
+  curTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface,  letterSpacing: 0.5 },
   curTotals: { flexDirection: "row", gap: spacing.md, marginTop: spacing.xs },
   curTotalCell: { flex: 1 },
-  curTotalLabel: { fontSize: 11, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
-  curTotalValue: { fontSize: 16, color: colors.onSurface, fontWeight: "600", marginTop: 2 },
+  curTotalLabel: { ...typography.small, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
+  curTotalValue: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface,  marginTop: 2 },
   acctRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -995,18 +994,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.sm,
   },
-  acctName: { fontSize: 14, color: colors.onSurface, fontWeight: "500" },
-  acctMeta: { fontSize: 11, color: colors.onSurfaceSecondary, marginTop: 2 },
-  acctValue: { fontSize: 14, color: colors.onSurface, fontWeight: "600" },
+  acctName: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  acctMeta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
+  acctValue: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
   posGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.xs },
   posCell: { flexBasis: "48%" },
-  posLabel: { fontSize: 11, color: colors.onSurfaceSecondary },
-  posValue: { fontSize: 14, color: colors.onSurface, fontWeight: "600", marginTop: 2 },
-  posValueStrong: { fontSize: 16, color: colors.brandPrimary, fontWeight: "700", marginTop: 2 },
+  posLabel: { ...typography.small, color: colors.onSurfaceSecondary },
+  posValue: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface,  marginTop: 2 },
+  posValueStrong: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.brandPrimary,  marginTop: 2 },
   deleteModalError: {
-    fontSize: 13,
+    ...typography.small,
     color: colors.error,
-    lineHeight: 18,
   },
   deleteModalActions: {
     flexDirection: "row",
@@ -1021,9 +1019,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandTertiary,
   },
   deleteModalCancelText: {
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onBrandTertiary,
-    fontSize: 14,
-    fontWeight: "600",
   },
   deleteModalConfirm: {
     paddingVertical: spacing.sm,
@@ -1032,8 +1030,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.error,
   },
   deleteModalConfirmText: {
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onError,
-    fontSize: 14,
-    fontWeight: "700",
   },
 });

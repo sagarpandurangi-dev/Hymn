@@ -6,7 +6,7 @@ import {
   View,
 } from "react-native";
 import { useAuth } from "@/src/lib/AuthContext";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 export default function Index() {
   const { loading, startupError, retryStartup } = useAuth();
@@ -57,15 +57,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSecondary,
   },
   title: {
+    ...typography.title,
     color: colors.onSurface,
-    fontFamily: fonts.displayBold,
-    fontSize: 24,
     textAlign: "center",
   },
   message: {
+    ...typography.small,
     color: colors.onSurfaceSecondary,
-    fontSize: 14,
-    lineHeight: 20,
     textAlign: "center",
   },
   retryButton: {
@@ -76,8 +74,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandPrimary,
   },
   retryButtonText: {
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onBrandPrimary,
-    fontSize: 14,
-    fontWeight: "700",
   },
 });

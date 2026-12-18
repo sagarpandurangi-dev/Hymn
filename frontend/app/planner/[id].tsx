@@ -6,7 +6,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { api, ApiError } from "@/src/lib/api";
 import PlanCard from "@/src/components/planner/PlanCard";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 const confirmDrop = (ok: () => void) => {
   if (Platform.OS === "web") { if (window.confirm("Drop this plan?")) ok(); return; }
@@ -64,9 +64,9 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
   iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  title: { flex: 1, fontFamily: fonts.displayBold, fontSize: 24, fontWeight: "700", color: colors.onSurface },
+  title: { ...typography.title, fontFamily: fonts.displayBold, flex: 1, color: colors.onSurface },
   scroll: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxxl },
   drop: { minHeight: 48, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.error, alignItems: "center", justifyContent: "center" },
-  dropText: { color: colors.error, fontSize: 15, fontWeight: "700" },
-  error: { fontSize: 13, color: colors.error },
+  dropText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.error },
+  error: { ...typography.small, color: colors.error },
 });

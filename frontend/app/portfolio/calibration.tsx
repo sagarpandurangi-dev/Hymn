@@ -16,7 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api, type CalibrationProfile, type CalibrationBucket } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 // ---------------------------------------------------------------------------
 // Presentational helpers
@@ -144,7 +144,7 @@ function Hero({ profile }: { profile: CalibrationProfile }) {
 }
 
 function Stat({ label, value, tone }: { label: string; value: number; tone: "ok" | "err" | "muted" }) {
-  const color = tone === "ok" ? "#4A6F52" : tone === "err" ? "#B36B57" : colors.onSurfaceTertiary;
+  const color = tone === "ok" ? colors.success : tone === "err" ? colors.error : colors.onSurfaceTertiary;
   return (
     <View style={styles.statCell}>
       <Text style={[styles.statValue, { color }]}>{value}</Text>
@@ -177,7 +177,7 @@ function SofteningSummary({ profile }: { profile: CalibrationProfile }) {
   return (
     <View style={styles.softCard} testID="calibration-softening">
       <View style={styles.softHead}>
-        <Ionicons name="options-outline" size={16} color="#4A6F52" />
+        <Ionicons name="options-outline" size={16} color={colors.success} />
         <Text style={styles.softTitle}>{softenBuckets.length} bucket{softenBuckets.length === 1 ? "" : "s"} now softening</Text>
       </View>
       <View style={{ gap: 6 }}>
@@ -253,13 +253,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
   },
   backBtn: { padding: 0 },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "700" },
+  headerTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl, gap: spacing.lg },
-  error: { color: colors.error, fontSize: 13 },
+  error: { ...typography.small, color: colors.error },
 
   emptyWrap: { alignItems: "center", padding: spacing.xxxl, gap: spacing.md },
-  emptyTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "700" },
-  emptyBody: { fontSize: 13.5, color: colors.onSurfaceSecondary, textAlign: "center", lineHeight: 20 },
+  emptyTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
+  emptyBody: { ...typography.small, color: colors.onSurfaceSecondary, textAlign: "center" },
 
   hero: {
     backgroundColor: colors.surfaceSecondary,
@@ -267,39 +267,39 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border,
     gap: spacing.sm,
   },
-  eyebrow: { fontSize: 10.5, letterSpacing: 1.6, color: colors.onSurfaceSecondary, fontWeight: "700" },
-  heroNumber: { fontFamily: fonts.displayBold, fontSize: 44, letterSpacing: -1, color: colors.onSurface },
-  heroCaption: { fontSize: 12, color: colors.onSurfaceSecondary, letterSpacing: 0.3 },
+  eyebrow: { ...typography.label, letterSpacing: 1.6, color: colors.onSurfaceSecondary },
+  heroNumber: { ...typography.display, letterSpacing: -1, color: colors.onSurface },
+  heroCaption: { ...typography.small, color: colors.onSurfaceSecondary, letterSpacing: 0.3 },
   heroDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: spacing.sm },
   trendChip: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
-  trendText: { fontSize: 11, color: colors.onSurfaceSecondary, fontWeight: "600" },
+  trendText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurfaceSecondary },
   statRow: { flexDirection: "row", gap: spacing.md },
   statCell: { flex: 1 },
-  statValue: { fontFamily: fonts.displayBold, fontSize: 22, fontWeight: "700" },
-  statLabel: { fontSize: 10, letterSpacing: 1.2, color: colors.onSurfaceSecondary, marginTop: 2, fontWeight: "700" },
-  heroFoot: { fontSize: 12, color: colors.onSurfaceSecondary, fontStyle: "italic", marginTop: 4 },
+  statValue: { ...typography.heading, fontFamily: fonts.displayBold },
+  statLabel: { ...typography.label, letterSpacing: 1.2, color: colors.onSurfaceSecondary, marginTop: 2 },
+  heroFoot: { ...typography.small, color: colors.onSurfaceSecondary, fontStyle: "italic", marginTop: 4 },
 
   softCard: { padding: spacing.md, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surfaceSecondary, gap: spacing.xs },
   softHead: { flexDirection: "row", alignItems: "center", gap: 8 },
-  softTitle: { fontSize: 13.5, fontWeight: "700", color: colors.onSurface },
-  softBody: { fontSize: 12, color: colors.onSurfaceSecondary, lineHeight: 18 },
-  softLine: { fontSize: 12, color: colors.onSurface },
+  softTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  softBody: { ...typography.small, color: colors.onSurfaceSecondary },
+  softLine: { ...typography.small, color: colors.onSurface },
 
   axisSection: { gap: spacing.sm },
-  axisTitle: { fontSize: 11, letterSpacing: 1.4, color: colors.onSurfaceSecondary, fontWeight: "700" },
+  axisTitle: { ...typography.label, letterSpacing: 1.4, color: colors.onSurfaceSecondary },
   axisCard: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, overflow: "hidden" },
   axisRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md },
   axisDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  axisLabel: { fontSize: 14, fontWeight: "600", color: colors.onSurface },
-  axisMeta: { fontSize: 11, color: colors.onSurfaceSecondary, marginTop: 2 },
-  axisPct: { fontSize: 15, fontWeight: "700", color: colors.onSurface, fontVariant: ["tabular-nums"] },
+  axisLabel: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  axisMeta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
+  axisPct: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface, fontVariant: ["tabular-nums"] },
   progressTrack: { marginTop: 6, height: 4, borderRadius: 999, backgroundColor: colors.border },
-  progressFill: { height: 4, borderRadius: 999, backgroundColor: "#4A6F52" },
-  softPill: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, backgroundColor: "#E6EDE3" },
-  softPillText: { fontSize: 9, letterSpacing: 0.8, color: "#4A6F52", fontWeight: "700" },
+  progressFill: { height: 4, borderRadius: 999, backgroundColor: colors.success },
+  softPill: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, backgroundColor: colors.successSoft },
+  softPillText: { ...typography.label, letterSpacing: 0.8, color: colors.success },
 
   explainer: { padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceSecondary, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, gap: 4 },
-  explainerTitle: { fontSize: 12, letterSpacing: 1.4, color: colors.onSurfaceSecondary, fontWeight: "700" },
-  explainerBody: { fontSize: 12.5, color: colors.onSurfaceSecondary, lineHeight: 19 },
+  explainerTitle: { ...typography.label, letterSpacing: 1.4, color: colors.onSurfaceSecondary },
+  explainerBody: { ...typography.small, color: colors.onSurfaceSecondary },
   strong: { color: colors.onSurface, fontWeight: "700" },
 });

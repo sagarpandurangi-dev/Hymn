@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { formatDay } from "@/src/lib/format";
 import {
   ActivityIndicator,
   Alert,
@@ -15,7 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import DateTimeField from "@/src/components/DateTimeField";
 
 type Task = {
@@ -169,10 +170,10 @@ export default function TasksScreen() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}>
           {inDeferredList && t.deferred_until ? (
             <Text style={styles.meta}>
-              deferred to {t.deferred_until} · {t.defer_count || 0}/{MAX_DEFERS} defers used
+              deferred to {formatDay(t.deferred_until)} · {t.defer_count || 0}/{MAX_DEFERS} defers used
             </Text>
           ) : t.due_date ? (
-            <Text style={styles.meta}>due {t.due_date}</Text>
+            <Text style={styles.meta}>due {formatDay(t.due_date)}</Text>
           ) : null}
           {t.recurrence?.cadence ? (
             <View style={styles.recPill} testID={`task-recurrence-pill-${t.id}`}>
@@ -294,23 +295,23 @@ export default function TasksScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.md },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 20, fontWeight: "600", color: colors.onSurface },
+  headerTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl, gap: spacing.sm },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   emptyWrap: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.xl, gap: spacing.sm },
-  emptyTitle: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.onSurface, marginTop: spacing.lg, fontWeight: "600" },
+  emptyTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface, marginTop: spacing.lg },
   emptyCta: { marginTop: spacing.lg, backgroundColor: colors.onSurface, paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: radius.pill },
   emptyCtaText: { color: colors.onSurfaceInverse, fontWeight: "600" },
-  sectionHead: { fontSize: 12, color: colors.onSurfaceSecondary, letterSpacing: 1.2, fontWeight: "700", textTransform: "uppercase", marginBottom: spacing.xs },
-  sectionEmpty: { fontSize: 13, color: colors.onSurfaceSecondary, fontStyle: "italic", marginBottom: spacing.sm },
+  sectionHead: { ...typography.label, color: colors.onSurfaceSecondary, letterSpacing: 1.2,   marginBottom: spacing.xs },
+  sectionEmpty: { ...typography.small, color: colors.onSurfaceSecondary, fontStyle: "italic", marginBottom: spacing.sm },
   card: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg, flexDirection: "row", alignItems: "center", gap: spacing.md },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 },
   pill: { flexDirection: "row", alignItems: "center", gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  pillText: { fontSize: 11, color: colors.onSurfaceSecondary, textTransform: "capitalize" },
-  priority: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1 },
-  title: { fontSize: 15, color: colors.onSurface, fontWeight: "500" },
-  meta: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
+  pillText: { ...typography.small, color: colors.onSurfaceSecondary, textTransform: "capitalize" },
+  priority: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1 },
+  title: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  meta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
   recPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -322,17 +323,17 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
   },
-  recPillText: { fontSize: 10, color: colors.onSurfaceSecondary, fontWeight: "600", letterSpacing: 0.3, textTransform: "capitalize" },
+  recPillText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurfaceSecondary,  letterSpacing: 0.3, textTransform: "capitalize" },
   modalWrap: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
   modalCard: { backgroundColor: colors.surface, padding: spacing.xl, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, gap: spacing.sm, ...(Platform.OS === "ios" ? { paddingBottom: spacing.xxxl } : {}) },
   modalHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  modalTitle: { fontSize: 18, color: colors.onSurface, fontWeight: "700" },
-  modalBody: { fontSize: 15, color: colors.onSurface, marginTop: spacing.xs },
-  modalMeta: { fontSize: 12, color: colors.onSurfaceSecondary },
-  label: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
-  errorText: { color: colors.error, fontSize: 13, marginTop: spacing.md },
+  modalTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
+  modalBody: { ...typography.small, color: colors.onSurface, marginTop: spacing.xs },
+  modalMeta: { ...typography.small, color: colors.onSurfaceSecondary },
+  label: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
+  errorText: { ...typography.small, color: colors.error,  marginTop: spacing.md },
   cta: { backgroundColor: colors.onSurface, paddingVertical: spacing.md, borderRadius: radius.pill, alignItems: "center", marginTop: spacing.lg },
-  ctaText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  ctaText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
 });
 
 // Silence unused Alert import — kept for future confirmation flows.

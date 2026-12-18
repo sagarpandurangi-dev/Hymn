@@ -6,7 +6,7 @@ import { useFocusEffect } from "expo-router";
 import { api, ApiError } from "@/src/lib/api";
 import DraftNote from "@/src/components/DraftNote";
 import { HealthHeader, hs } from "@/src/components/health/ui";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography, fonts } from "@/src/lib/theme";
 
 /** better = green, worse = amber, steady/changed = no colour (weight never praised or blamed). */
 const WORD: Record<string, { label: string; color: string }> = {
@@ -64,7 +64,7 @@ export default function ProgressScreen() {
                         <Text style={[hs.body, { color: colors.onSurface, fontWeight: "600" }]}>{l.label}</Text>
                         <Text style={hs.muted}>{fmt(l.before)} → {fmt(l.after)}{l.unit ? ` ${l.unit}` : ""}</Text>
                       </View>
-                      {w ? <Text style={{ fontSize: 13, fontWeight: "700", color: w.color }}>{w.label}</Text> : null}
+                      {w ? <Text style={{ ...typography.small, fontFamily: fonts.bodyBold, color: w.color }}>{w.label}</Text> : null}
                     </View>
                   );
                 })}

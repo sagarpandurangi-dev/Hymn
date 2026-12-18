@@ -10,6 +10,7 @@ import StatementStatusBadge, { periodLabel } from "@/src/components/finance/Stat
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { uploadForm, UploadFile } from "@/src/utils/upload";
 import { confirmAction } from "@/src/lib/confirm";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 const POLL_MS = 5000;
 
@@ -164,7 +165,7 @@ export default function StatementsScreen() {
                 <Text style={styles.secondaryText}>Cancel</Text>
               </Pressable>
               <Pressable style={[styles.primary, { flex: 1 }, uploading && styles.disabled]} onPress={upload} disabled={uploading} testID="statements-upload-confirm">
-                {uploading ? <ActivityIndicator color="#FBFBF6" /> : <Text style={styles.primaryText}>Upload</Text>}
+                {uploading ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.primaryText}>Upload</Text>}
               </Pressable>
             </View>
           </View>
@@ -176,22 +177,22 @@ export default function StatementsScreen() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
   card: { padding: financeSpace.lg, gap: 2 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: financeSpace.md },
-  title: { ...financeType.rowLabel, fontSize: 15, fontWeight: "700", flex: 1 } as any,
-  meta: { fontSize: 12, color: financeColors.inkMuted },
-  error: { fontSize: 13, color: financeColors.negative },
+  title: { ...financeType.rowLabel, fontFamily: fonts.bodyBold, flex: 1 } as any,
+  meta: { ...typography.small, color: financeColors.inkMuted },
+  error: { ...typography.small, color: financeColors.negative },
   primary: { backgroundColor: financeColors.ink, minHeight: 48, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, alignItems: "center", justifyContent: "center" },
-  primaryText: { color: "#FBFBF6", fontSize: 14, fontWeight: "700", letterSpacing: 0.3 },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.3 },
   secondary: { minHeight: 48, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, alignItems: "center", justifyContent: "center" },
-  secondaryText: { color: financeColors.ink, fontSize: 14, fontWeight: "600" },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   danger: { marginTop: financeSpace.xl, minHeight: 48, borderRadius: financeRadius.pill, borderWidth: 1, borderColor: financeColors.negative, alignItems: "center", justifyContent: "center" },
-  dangerText: { color: financeColors.negative, fontSize: 14, fontWeight: "700" },
+  dangerText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.negative },
   disabled: { opacity: 0.5 },
   backdrop: { flex: 1, backgroundColor: "rgba(20,20,18,0.4)", justifyContent: "center", padding: financeSpace.xl },
   sheet: { backgroundColor: financeColors.card, borderRadius: financeRadius.lg, padding: financeSpace.xl, gap: financeSpace.md },
-  sheetTitle: { fontSize: 17, fontWeight: "700", color: financeColors.ink },
-  input: { borderWidth: 1, borderColor: financeColors.cardBorder, borderRadius: financeRadius.md, paddingHorizontal: financeSpace.md, minHeight: 48, fontSize: 15, color: financeColors.ink },
+  sheetTitle: { ...typography.body, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  input: { ...typography.small, borderWidth: 1, borderColor: financeColors.cardBorder, borderRadius: financeRadius.md, paddingHorizontal: financeSpace.md, minHeight: 48,  color: financeColors.ink },
   sheetActions: { flexDirection: "row", gap: financeSpace.md },
 });

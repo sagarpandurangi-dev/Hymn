@@ -13,7 +13,7 @@ import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
 import { useAuth } from "@/src/lib/AuthContext";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import { CURRENCY_LABEL } from "@/src/lib/portfolio/constants";
 import CurrencyPickerModal from "@/src/components/portfolio/CurrencyPickerModal";
 import {
@@ -215,31 +215,31 @@ export default function PortfolioSetupScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   header: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, gap: spacing.xs },
-  title: { fontFamily: fonts.displayBold, fontSize: 26, color: colors.onSurface, fontWeight: "700" },
-  caption: { fontSize: 12, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
+  title: { ...typography.title, fontFamily: fonts.displayBold, color: colors.onSurface },
+  caption: { ...typography.small, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
   progressRow: { flexDirection: "row", gap: spacing.xs, paddingHorizontal: spacing.xl, marginTop: spacing.md },
   progressDot: { flex: 1, height: 3, borderRadius: 2, backgroundColor: colors.border },
   progressDotDone: { backgroundColor: colors.brandPrimary },
   scroll: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.xxxl, gap: spacing.md },
-  stepCaption: { fontSize: 14, color: colors.onSurfaceSecondary },
+  stepCaption: { ...typography.small, color: colors.onSurfaceSecondary },
   currencyRow: {
     flexDirection: "row", alignItems: "center", gap: spacing.md,
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.md,
     padding: spacing.lg,
   },
-  currencyLabel: { fontSize: 16, color: colors.onSurface, fontWeight: "600" },
-  currencySub: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.xs },
+  currencyLabel: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  currencySub: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.xs },
   footer: {
     flexDirection: "row", gap: spacing.md,
     paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
     borderTopWidth: 1, borderTopColor: colors.border,
   },
   primary: { flex: 1, backgroundColor: colors.onSurface, paddingVertical: spacing.md, borderRadius: radius.pill, alignItems: "center" },
-  primaryText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  primaryText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
   secondary: {
     paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
     borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center",
   },
-  secondaryText: { color: colors.onSurface, fontSize: 15, fontWeight: "600" },
-  error: { color: colors.error, fontSize: 13, marginTop: spacing.md },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  error: { ...typography.small, color: colors.error,  marginTop: spacing.md },
 });

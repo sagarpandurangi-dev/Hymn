@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import {
   getOverlayPermissionStatus,
   isOverlayCapable,
@@ -111,18 +111,18 @@ export default function OverlaySettingsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.md },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 18, fontWeight: "600", color: colors.onSurface },
+  headerTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   body: { paddingHorizontal: spacing.xl, gap: spacing.lg },
-  p: { fontSize: 14, color: colors.onSurfaceSecondary, lineHeight: 22 },
+  p: { ...typography.small, color: colors.onSurfaceSecondary },
   statusBox: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg },
-  label: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
-  value: { fontSize: 14, color: colors.onSurface, marginTop: 4 },
+  label: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
+  value: { ...typography.small, color: colors.onSurface, marginTop: 4 },
   statusRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   cta: { alignSelf: "flex-start", backgroundColor: colors.onSurface, paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: radius.pill },
   ctaText: { color: colors.onSurfaceInverse, fontWeight: "600" },
   debugRow: { flexDirection: "row", gap: spacing.sm },
   debugBtn: { backgroundColor: colors.surfaceSecondary, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.pill },
-  debugText: { color: colors.onSurfaceSecondary, fontSize: 13 },
-  note: { fontSize: 12, color: colors.onSurfaceTertiary, fontStyle: "italic" },
+  debugText: { ...typography.small, color: colors.onSurfaceSecondary },
+  note: { ...typography.small, color: colors.onSurfaceTertiary, fontStyle: "italic" },
 });

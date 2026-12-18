@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 
 function CopyButton({ value, testID }: { value: string; testID: string }) {
   const [copied, setCopied] = useState(false);
@@ -44,11 +44,11 @@ export default function PamphletIdCard({ hymnId, hymnAlias }: { hymnId?: string 
 
 const styles = StyleSheet.create({
   card: { marginHorizontal: spacing.xl, marginBottom: spacing.lg, backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
-  title: { fontSize: 12, color: colors.onSurfaceSecondary, letterSpacing: 0.5, fontWeight: "600" },
+  title: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md },
-  alias: { flex: 1, fontSize: 26, fontWeight: "700", color: colors.onSurface, letterSpacing: 1 },
-  id: { flex: 1, fontSize: 16, color: colors.onSurfaceSecondary, letterSpacing: 1 },
+  alias: { ...typography.title, fontFamily: fonts.displayBold, flex: 1,   color: colors.onSurface, letterSpacing: 1 },
+  id: { ...typography.body, flex: 1,  color: colors.onSurfaceSecondary, letterSpacing: 1 },
   copyBtn: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 44, paddingHorizontal: spacing.sm },
-  copyText: { fontSize: 13, color: colors.brandPrimary, fontWeight: "600" },
-  note: { fontSize: 12.5, color: colors.onSurfaceSecondary, lineHeight: 18 },
+  copyText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.brandPrimary },
+  note: { ...typography.small, color: colors.onSurfaceSecondary },
 });

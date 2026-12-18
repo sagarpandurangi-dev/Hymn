@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FoldAmount, FoldRow } from "@/src/components/finance/foldUi";
 import { dateLabel, formatMoney } from "@/src/lib/finance/format";
 import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
 
 const KIND_LABEL: Record<string, string> = {
   expense: "Spent",
@@ -90,12 +91,12 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.3)" },
   sheet: { backgroundColor: financeColors.card, borderTopLeftRadius: financeRadius.lg, borderTopRightRadius: financeRadius.lg, padding: financeSpace.lg, gap: financeSpace.sm },
   grabber: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: financeColors.divider, marginBottom: financeSpace.sm },
-  title: { fontSize: 18, fontWeight: "700", color: financeColors.ink },
+  title: { ...typography.heading, fontFamily: fonts.displayBold, color: financeColors.ink },
   amountWrap: { alignItems: "flex-start", marginBottom: financeSpace.sm },
   row: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: financeColors.divider },
-  key: { fontSize: 14, color: financeColors.inkMuted },
-  val: { fontSize: 14, color: financeColors.ink, fontWeight: "600", flexShrink: 1, textAlign: "right" },
-  note: { fontSize: 12, color: financeColors.inkMuted, marginTop: financeSpace.sm },
+  key: { ...typography.small, color: financeColors.inkMuted },
+  val: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink,  flexShrink: 1, textAlign: "right" },
+  note: { ...typography.small, color: financeColors.inkMuted, marginTop: financeSpace.sm },
   close: { minHeight: 48, borderRadius: 999, backgroundColor: financeColors.ink, alignItems: "center", justifyContent: "center", marginTop: financeSpace.md },
-  closeText: { color: financeColors.card, fontSize: 15, fontWeight: "700" },
+  closeText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.card },
 });

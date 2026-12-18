@@ -15,7 +15,7 @@
 import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography, fonts } from "@/src/lib/theme";
 import type { RecurrenceSpec, RecurrenceCadence } from "@/src/lib/api";
 
 // ---------------------------------------------------------------------------
@@ -267,23 +267,23 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
   card: { backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: spacing.xl, paddingBottom: spacing.xxxl, gap: spacing.md },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  title: { fontSize: 20, fontWeight: "700", color: colors.onSurface },
-  label: { fontSize: 11, color: colors.onSurfaceSecondary, letterSpacing: 1.4, fontWeight: "700", marginTop: spacing.sm },
-  hint: { fontSize: 12, color: colors.onSurfaceTertiary, lineHeight: 17 },
+  title: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
+  label: { ...typography.label, color: colors.onSurfaceSecondary, letterSpacing: 1.4,  marginTop: spacing.sm },
+  hint: { ...typography.small, color: colors.onSurfaceTertiary },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   chip: { paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border },
   chipSm: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border },
   chipSel: { backgroundColor: colors.onSurface, borderColor: colors.onSurface },
-  chipText: { fontSize: 12.5, color: colors.onSurface, fontWeight: "600" },
-  chipTextSm: { fontSize: 12, color: colors.onSurface, fontWeight: "600" },
+  chipText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  chipTextSm: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
   chipTextSel: { color: colors.onSurfaceInverse },
-  input: { backgroundColor: colors.surfaceSecondary, borderRadius: 10, paddingHorizontal: spacing.md, paddingVertical: spacing.md, fontSize: 15, color: colors.onSurface, borderWidth: 1, borderColor: colors.border },
+  input: { ...typography.small, backgroundColor: colors.surfaceSecondary, borderRadius: 10, paddingHorizontal: spacing.md, paddingVertical: spacing.md,  color: colors.onSurface, borderWidth: 1, borderColor: colors.border },
   switchRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginTop: spacing.sm },
-  error: { color: colors.error, fontSize: 13, marginTop: 4 },
+  error: { ...typography.small, color: colors.error,  marginTop: 4 },
   actions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.md },
   primary: { flex: 1, backgroundColor: colors.onSurface, paddingVertical: spacing.md, borderRadius: 999, alignItems: "center" },
-  primaryText: { color: colors.onSurfaceInverse, fontSize: 14, fontWeight: "700", letterSpacing: 0.3 },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse,   letterSpacing: 0.3 },
   secondary: { paddingVertical: spacing.md, paddingHorizontal: spacing.xl, borderRadius: 999, borderWidth: 1, borderColor: colors.border, alignItems: "center" },
   danger: { borderColor: colors.error },
-  dangerText: { color: colors.error, fontSize: 14, fontWeight: "700" },
+  dangerText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.error },
 });

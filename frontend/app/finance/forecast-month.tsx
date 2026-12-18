@@ -7,6 +7,7 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldAmount, FoldCard, FoldHero, FoldPill, FoldRow, FoldSectionHeader, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
 import { formatMoney, monthLabel } from "@/src/lib/finance/format";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 export default function ForecastMonth() {
   const router = useRouter();
@@ -88,10 +89,10 @@ export default function ForecastMonth() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  linkRow: { padding: financeSpace.lg, backgroundColor: "#FFFFFF" },
+  linkRow: { padding: financeSpace.lg, backgroundColor: colors.onBrandPrimary },
   rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: financeColors.divider },
-  linkText: { fontSize: 13, color: financeColors.accent, fontWeight: "600" },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.lg, fontStyle: "italic", textAlign: "center" },
-  basis: { fontSize: 12, color: financeColors.inkMuted, lineHeight: 17 },
-  maybe: { fontSize: 14, color: financeColors.inkMuted },
+  linkText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.accent },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.lg, fontStyle: "italic", textAlign: "center" },
+  basis: { ...typography.small, color: financeColors.inkMuted },
+  maybe: { ...typography.small, color: financeColors.inkMuted },
 });

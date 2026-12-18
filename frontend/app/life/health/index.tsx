@@ -10,7 +10,7 @@ import HealthProfileForm from "@/src/components/health/HealthProfileForm";
 import { HealthHeader, hs, RedFlags, statusColour } from "@/src/components/health/ui";
 import PersonSwitcher from "@/src/components/health/PersonSwitcher";
 import { CarePerson, useHealthPerson } from "@/src/lib/healthPerson";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography } from "@/src/lib/theme";
 
 /** Metrics the 30-second daily log can fill in. */
 export const DAILY_METRICS = ["energy", "mood", "stress", "digestion", "bowel", "sleep_hours", "steps", "active_minutes", "strength_session", "veg_fruit_portions", "protein_servings", "sugary_items", "outside_meals", "water_glasses"];
@@ -184,8 +184,8 @@ export default function HealthHome() {
                     {(dash.domains ?? []).map((d: any) => (
                       <Pressable key={d.domain} style={({ pressed }) => [hs.card, { width: "48.5%", minHeight: 116 }, pressed && { opacity: 0.85 }]} onPress={() => router.push(`/life/health/domain?key=${d.domain}` as any)} testID={`health-domain-${d.domain}`}>
                         <View style={[hs.dot, { backgroundColor: statusColour(d.colour) }]} testID={`health-domain-dot-${d.domain}-${d.colour}`} />
-                        <Text style={[hs.h, { fontSize: 15 }]}>{d.label}</Text>
-                        <Text style={{ fontSize: 12, fontStyle: "italic", color: colors.onSurfaceTertiary }}>{d.lens}</Text>
+                        <Text style={[hs.h, { ...typography.small }]}>{d.label}</Text>
+                        <Text style={{ ...typography.small, fontStyle: "italic", color: colors.onSurfaceTertiary }}>{d.lens}</Text>
                       </Pressable>
                     ))}
                   </View>

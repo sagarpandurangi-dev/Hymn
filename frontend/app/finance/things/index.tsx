@@ -9,6 +9,7 @@ import { FoldCard, FoldRow, foldPageStyle } from "@/src/components/finance/foldU
 import { reportMoney } from "@/src/components/finance/ReportBits";
 import { curOf, kindLabel, lifeStyles as s, objectsOf, perUnitText, PremiumCard, typeLabel } from "@/src/components/finance/lifeObjects";
 import { financeColors } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
 
 export default function ThingsScreen() {
   const router = useRouter();
@@ -37,7 +38,7 @@ export default function ThingsScreen() {
         subtitle="What each one really costs you"
         right={premium ? (
           <Pressable onPress={() => router.push("/finance/things/new" as any)} hitSlop={12} testID="things-add">
-            <Text style={{ color: financeColors.accent, fontWeight: "700", fontSize: 14 }}>+ Add</Text>
+            <Text style={{ ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.accent }}>+ Add</Text>
           </Pressable>
         ) : undefined}
       />
@@ -72,8 +73,8 @@ export default function ThingsScreen() {
                       label={o.name}
                       meta={meta}
                       right={<View style={{ alignItems: "flex-end" }}>
-                        <Text style={{ fontSize: 15, fontWeight: "700", color: financeColors.ink }}>{reportMoney(cur, ltc.to_date ?? 0)}</Text>
-                        <Text style={{ fontSize: 11, color: financeColors.inkMuted }}>so far</Text>
+                        <Text style={{ ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink }}>{reportMoney(cur, ltc.to_date ?? 0)}</Text>
+                        <Text style={{ ...typography.small, color: financeColors.inkMuted }}>so far</Text>
                       </View>}
                       onPress={() => router.push(`/finance/things/${o.id}` as any)}
                       chevron

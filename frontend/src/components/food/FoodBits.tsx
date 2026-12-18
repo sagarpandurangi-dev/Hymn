@@ -7,7 +7,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { api } from "@/src/lib/api";
 import { hs } from "@/src/components/health/ui";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 
 export const MEALS = [
   { code: "breakfast", label: "Breakfast" },
@@ -78,9 +78,9 @@ export function FoodSearch({ onPick, autoFocus, initialQuery = "" }: { onPick: (
 const styles = StyleSheet.create({
   stepper: { flexDirection: "row", alignItems: "center", gap: 4 },
   stepBtn: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.borderStrong, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
-  stepVal: { minWidth: 32, textAlign: "center", fontSize: 15, fontWeight: "700", color: colors.onSurface },
+  stepVal: { ...typography.small, fontFamily: fonts.bodyBold, minWidth: 32, textAlign: "center",   color: colors.onSurface },
   searchBox: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 48, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.borderStrong, paddingHorizontal: spacing.md, backgroundColor: colors.surface },
-  searchInput: { flex: 1, fontSize: 15, color: colors.onSurface, minHeight: 44 },
+  searchInput: { ...typography.small, flex: 1,  color: colors.onSurface, minHeight: 44 },
   result: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 52, paddingVertical: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
-  resultName: { fontSize: 15, fontWeight: "600", color: colors.onSurface },
+  resultName: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
 });

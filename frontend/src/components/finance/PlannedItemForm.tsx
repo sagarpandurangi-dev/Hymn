@@ -6,6 +6,7 @@
  * - editable === false: read-only summary with "Open in older screen"
  */
 import { useEffect, useState } from "react";
+import { statusWords } from "@/src/lib/format";
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { api, ApiError, PlannedItem, PlannedItemInput, PlannedPurpose, PlannedRepeat } from "@/src/lib/api";
@@ -14,6 +15,7 @@ import MonthPickerField from "@/src/components/finance/MonthPickerField";
 import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/theme";
 import { formatINR, formatMoney, monthLabel } from "@/src/lib/finance/format";
 import { confirmAction } from "@/src/lib/confirm";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 const OUT_TYPES: { value: PlannedPurpose; label: string }[] = [
   { value: "spend", label: "Spend" },
@@ -213,7 +215,7 @@ export default function PlannedItemForm({ visible, item, defaultCurrency, onClos
                 <Text style={styles.note} testID="planned-older-note">From an older screen</Text>
                 <View style={styles.roRow}><Text style={styles.roLabel}>Amount</Text><Text style={styles.roValue}>{item.currency === "INR" ? "" : `${item.currency} `}{plannedSigned(item)}</Text></View>
                 <View style={styles.roRow}><Text style={styles.roLabel}>When</Text><Text style={styles.roValue}>{plannedWhen(item) || "—"}</Text></View>
-                {item.status ? <View style={styles.roRow}><Text style={styles.roLabel}>Status</Text><Text style={styles.roValue}>{item.status}</Text></View> : null}
+                {item.status ? <View style={styles.roRow}><Text style={styles.roLabel}>Status</Text><Text style={styles.roValue}>{statusWords(item.status)}</Text></View> : null}
                 {older ? (
                   <Pressable style={styles.primary} onPress={() => { onClose(); router.push(older as any); }} testID="planned-open-older">
                     <Text style={styles.primaryText}>Open in older screen</Text>
@@ -291,7 +293,7 @@ export default function PlannedItemForm({ visible, item, defaultCurrency, onClos
                     <Text style={styles.secondaryText}>Close</Text>
                   </Pressable>
                   <Pressable style={[styles.primary, styles.flex1, !!busy && styles.disabled]} onPress={save} disabled={!!busy} testID="planned-save">
-                    {busy === "save" ? <ActivityIndicator color="#FBFBF6" /> : <Text style={styles.primaryText}>Save</Text>}
+                    {busy === "save" ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.primaryText}>Save</Text>}
                   </Pressable>
                 </View>
 
@@ -322,28 +324,28 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(20,20,18,0.4)", justifyContent: "flex-end" },
   sheet: { backgroundColor: financeColors.card, borderTopLeftRadius: financeRadius.lg, borderTopRightRadius: financeRadius.lg, maxHeight: "90%" },
   body: { padding: financeSpace.xl, gap: financeSpace.sm, paddingBottom: financeSpace.xxxl },
-  title: { fontSize: 17, fontWeight: "700", color: financeColors.ink, marginBottom: financeSpace.xs },
-  note: { fontSize: 12.5, color: financeColors.inkMuted, fontStyle: "italic" },
-  label: { fontSize: 12, fontWeight: "600", color: financeColors.inkMuted, letterSpacing: 0.4, marginTop: financeSpace.sm },
-  input: { borderWidth: 1, borderColor: financeColors.cardBorder, borderRadius: financeRadius.md, paddingHorizontal: financeSpace.md, minHeight: 48, fontSize: 15, color: financeColors.ink },
+  title: { ...typography.body, fontFamily: fonts.bodyBold, color: financeColors.ink, marginBottom: financeSpace.xs },
+  note: { ...typography.small, color: financeColors.inkMuted, fontStyle: "italic" },
+  label: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.inkMuted, letterSpacing: 0.4, marginTop: financeSpace.sm },
+  input: { ...typography.small, borderWidth: 1, borderColor: financeColors.cardBorder, borderRadius: financeRadius.md, paddingHorizontal: financeSpace.md, minHeight: 48,  color: financeColors.ink },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: financeSpace.sm },
   chip: { minHeight: 36, paddingHorizontal: financeSpace.md, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, alignItems: "center", justifyContent: "center" },
   chipSel: { backgroundColor: financeColors.ink, borderColor: financeColors.ink },
-  chipText: { fontSize: 13, color: financeColors.ink },
-  chipTextSel: { color: "#FBFBF6", fontWeight: "700" },
+  chipText: { ...typography.small, color: financeColors.ink },
+  chipTextSel: { color: colors.onBrandPrimary, fontWeight: "700" },
   switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44, marginTop: financeSpace.xs },
-  switchLabel: { fontSize: 15, color: financeColors.ink },
-  error: { fontSize: 13, color: financeColors.negative, marginTop: financeSpace.xs },
+  switchLabel: { ...typography.small, color: financeColors.ink },
+  error: { ...typography.small, color: financeColors.negative, marginTop: financeSpace.xs },
   actions: { flexDirection: "row", gap: financeSpace.md, marginTop: financeSpace.md },
   flex1: { flex: 1 },
   primary: { backgroundColor: financeColors.ink, minHeight: 48, borderRadius: financeRadius.pill, alignItems: "center", justifyContent: "center", paddingHorizontal: financeSpace.lg, marginTop: financeSpace.sm },
-  primaryText: { color: "#FBFBF6", fontSize: 14, fontWeight: "700" },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
   secondary: { minHeight: 48, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, alignItems: "center", justifyContent: "center", marginTop: financeSpace.sm },
-  secondaryText: { color: financeColors.ink, fontSize: 14, fontWeight: "600" },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   danger: { minHeight: 48, borderRadius: financeRadius.pill, borderWidth: 1, borderColor: financeColors.negative, alignItems: "center", justifyContent: "center", marginTop: financeSpace.sm },
-  dangerText: { color: financeColors.negative, fontSize: 14, fontWeight: "700" },
+  dangerText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.negative },
   disabled: { opacity: 0.5 },
   roRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: financeSpace.xs },
-  roLabel: { fontSize: 13, color: financeColors.inkMuted },
-  roValue: { fontSize: 14, fontWeight: "600", color: financeColors.ink },
+  roLabel: { ...typography.small, color: financeColors.inkMuted },
+  roValue: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
 });

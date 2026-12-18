@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, T
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api, ApiError, InboxPatternsResponse } from "@/src/lib/api";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
 
 const asText = (v: any): string =>
@@ -150,16 +150,16 @@ export default function WeeklySummaryScreen() {
 }
 
 const styles = StyleSheet.create({
-  empty: { fontSize: 14, color: colors.onSurfaceSecondary },
-  summary: { fontSize: 16, lineHeight: 23, color: colors.onSurface },
+  empty: { ...typography.small, color: colors.onSurfaceSecondary },
+  summary: { ...typography.body, color: colors.onSurface },
   card: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg, gap: spacing.xs },
-  cardTitle: { fontSize: 13, fontWeight: "600", color: colors.onSurface, marginBottom: spacing.xs },
-  bullet: { fontSize: 14, color: colors.onSurface, lineHeight: 20 },
+  cardTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface, marginBottom: spacing.xs },
+  bullet: { ...typography.small, color: colors.onSurface },
   countRow: { flexDirection: "row", gap: spacing.sm },
   countBox: { flex: 1, backgroundColor: colors.brandTertiary, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: "center" },
-  countValue: { fontSize: 20, fontWeight: "700", color: colors.onBrandTertiary },
-  countLabel: { fontSize: 11, color: colors.onBrandTertiary, marginTop: 2 },
+  countValue: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onBrandTertiary },
+  countLabel: { ...typography.small, color: colors.onBrandTertiary, marginTop: 2 },
   avoidedRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.xs },
-  avoidedText: { flex: 1, fontSize: 14, color: colors.onSurface },
-  avoidedMeta: { fontSize: 12, color: colors.onSurfaceSecondary },
+  avoidedText: { ...typography.small, flex: 1,  color: colors.onSurface },
+  avoidedMeta: { ...typography.small, color: colors.onSurfaceSecondary },
 });

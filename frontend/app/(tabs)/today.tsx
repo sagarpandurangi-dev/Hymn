@@ -1,175 +1,70 @@
-import React, { useCallback, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useState } from "react";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { api } from "@/src/lib/api";
-import SetupProgressCard from "@/src/components/SetupProgressCard";
-import { durationSuffix } from "@/src/components/DurationPicker";
+import Animated, { ZoomIn } from "react-native-reanimated";
+
+import { api, type TodayScreen, type TodayThing } from "@/src/lib/api";
 import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { routeFor } from "@/src/lib/screens";
 import HeaderAvatar from "@/src/components/HeaderAvatar";
+import Text from "@/src/components/ui/Text";
+import Card from "@/src/components/ui/Card";
+import ListRow from "@/src/components/ui/ListRow";
+import SectionLabel from "@/src/components/ui/SectionLabel";
 
-type EventItem = {
-  id: string;
-  type: string;
-  title: string;
-  date: string;
-  time: string;
-  notes: string;
-};
+const isDone = (t: TodayThing) => Boolean(t.done) || t.status === "done";
 
-type RequiredCheckin = {
-  goal_id: string;
-  goal_title: string;
-  domain_name: string;
-  checkin_cadence: string;
-  completed_for_period: boolean;
-};
-
-type TaskItem = {
-  id: string;
-  title: string;
-  due_date: string;
-  priority: string;
-  status: string;
-  deferred_until?: string | null;
-};
-
-type SpendingGroup = { currency: string; total: string };
-
-// Generate YYYY-MM-DD from the local device date. Never use UTC — the user's
-// wall-clock "today" is authoritative for scheduling comparisons.
-const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
-const localTodayISO = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
-
-const formatDateHeader = () => {
-  const d = new Date();
-  return d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-};
-
-const cadenceLabel = (c: string) => {
-  if (!c) return "";
-  return c.charAt(0).toUpperCase() + c.slice(1);
-};
-
-/** Compare two YYYY-MM-DD strings lexically. Empty strings sort last. */
-const cmpDate = (a: string, b: string) => {
-  if (!a && !b) return 0;
-  if (!a) return 1;
-  if (!b) return -1;
-  if (a < b) return -1;
-  if (a > b) return 1;
-  return 0;
-};
-
-function Card({
-  testID,
-  title,
-  icon,
-  empty,
-  onPress,
-  children,
-}: {
-  testID: string;
-  title: string;
-  icon: React.ComponentProps<typeof Ionicons>["name"];
-  empty: string;
-  onPress: () => void;
-  children?: React.ReactNode;
-}) {
+function Check({ done }: { done: boolean }) {
   return (
-    <Pressable
-      style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
-      onPress={onPress}
-      testID={testID}
-    >
-      <View style={styles.cardHead}>
-        <View style={styles.cardHeadLeft}>
-          <Ionicons name={icon} size={18} color={colors.brandPrimary} />
-          <Text style={styles.cardTitle}>{title}</Text>
-        </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceTertiary} />
-      </View>
-      {children ? children : <Text style={styles.cardEmpty}>{empty}</Text>}
-    </Pressable>
+    <View style={[styles.check, done && styles.checkDone]}>
+      {done ? (
+        <Animated.View entering={ZoomIn.duration(150)}>
+          <Ionicons name="checkmark" size={16} color={colors.onBrandPrimary} />
+        </Animated.View>
+      ) : null}
+    </View>
   );
 }
 
-export default function TodayScreen() {
+export default function TodayScreenView() {
   const router = useRouter();
-  const [events, setEvents] = useState<EventItem[]>([]);
-  const [required, setRequired] = useState<RequiredCheckin[]>([]);
-  const [tasks, setTasks] = useState<TaskItem[]>([]);
-  const [spending, setSpending] = useState<SpendingGroup[]>([]);
-  const [reviewOpen, setReviewOpen] = useState<number | null>(null);
+  const [data, setData] = useState<TodayScreen | null>(null);
+  const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [doneIds, setDoneIds] = useState<string[]>([]);
 
   const load = useCallback(async () => {
-    const today = localTodayISO();
-    // Single Promise.all() feeds every Today dataset in one refresh.
-    // Any individual failure degrades that dataset only — the other cards
-    // still render — so returning to Today after completing a task or
-    // check-in always reflects the newest state.
-    const [checkinsRes, requiredRes, tasksRes, spendingRes, reviewRes] = await Promise.all([
-      api.listCheckins().catch(() => []),
-      api.listRequiredCheckins(today).catch(() => []),
-      // Completed and cancelled tasks are hidden — check-ins now surface
-      // Goal-level progress separately and the tasks preview only lists
-      // work that still needs attention.
-      api.listTasks({ includeCompleted: false }).catch(() => []),
-      api.getSpending(today).catch(() => ({ date: today, groups: [] as any })),
-      api.getInboxReview().catch(() => null),
-    ]);
-    setReviewOpen(reviewRes ? reviewRes.open_total ?? 0 : null);
-
-    // Recent Check-ins: only those recorded on the user's local "today".
-    setEvents((checkinsRes as EventItem[]).filter((e) => e.date === today));
-
-    setRequired(requiredRes as RequiredCheckin[]);
-
-    // Upcoming tasks: hide deferred (which live in their own /tasks section)
-    // and order Overdue -> Today -> Future -> Undated. Undated tasks come
-    // last because they have no temporal anchor.
-    const bucket = (t: TaskItem): number => {
-      if (!t.due_date) return 3;
-      if (t.due_date < today) return 0;
-      if (t.due_date === today) return 1;
-      return 2;
-    };
-    const filtered = (tasksRes as TaskItem[]).filter(
-      (t) => t.status !== "done" && t.status !== "cancelled"
-        && !(t.deferred_until && t.deferred_until >= today)
-        && t.status !== "deferred",
-    );
-    filtered.sort((a, b) => {
-      const ba = bucket(a);
-      const bb = bucket(b);
-      if (ba !== bb) return ba - bb;
-      const dc = cmpDate(a.due_date || "", b.due_date || "");
-      if (dc !== 0) return dc;
-      return a.title.localeCompare(b.title);
-    });
-    setTasks(filtered);
-
-    setSpending(((spendingRes as any).groups || []) as SpendingGroup[]);
+    try {
+      const res = await api.getTodayScreen();
+      setData(res);
+      setDoneIds([]);
+      setError("");
+    } catch (e: any) {
+      setError(e?.message || "Today couldn't load.");
+    }
   }, []);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await load();
-    setRefreshing(false);
+  const onRefresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
+
+  const tick = async (t: TodayThing) => {
+    if (isDone(t) || doneIds.includes(t.task_id)) return;
+    setDoneIds((d) => [...d, t.task_id]);
+    try {
+      await api.updateTask(t.task_id, { status: "done" });
+    } catch {
+      setDoneIds((d) => d.filter((x) => x !== t.task_id));
+    }
   };
 
-  const today = localTodayISO();
-  const previewRequired = required.slice(0, 3);
-  const moreRequired = Math.max(0, required.length - previewRequired.length);
-  const previewTasks = tasks.slice(0, 3);
-  const moreTasks = Math.max(0, tasks.length - previewTasks.length);
+  const things = data?.things ?? [];
+  const more = Number(data?.more_things ?? 0);
+  const highlight = data?.highlight ?? null;
+  const highlightRoute = routeFor(highlight?.screen ?? highlight?.kind);
+  const setupRoute = routeFor(data?.setup?.next?.screen);
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
@@ -179,157 +74,125 @@ export default function TodayScreen() {
       >
         <View style={styles.headerRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.hello} testID="today-date-header">{formatDateHeader()}</Text>
-            <Text style={styles.subhead}>Today.</Text>
+            <Text variant="label" color={colors.onSurfaceSecondary} testID="today-date-header">
+              {data?.date_label ?? ""}
+            </Text>
+            <Text variant="title" style={styles.greeting} testID="today-greeting">
+              {data?.greeting ?? "Today"}
+              <Text variant="title" color={colors.accent}> ॥</Text>
+            </Text>
           </View>
           <HeaderAvatar />
         </View>
 
-        <View style={styles.stack}>
-          <SetupProgressCard />
-          <Card
-            testID="card-my-week"
-            title="My week"
-            icon="time-outline"
-            empty=""
-            onPress={() => router.push("/my-week" as any)}
-          >
-            <Text style={styles.cardEmpty}>Where your 168 hours went: planned vs actual.</Text>
-          </Card>
-          <Card
-            testID="card-daily-review"
-            title={`Daily review (${reviewOpen ?? 0} open)`}
-            icon="file-tray-outline"
-            empty=""
-            onPress={() => router.push("/inbox/review")}
-          >
-            <Text style={styles.cardEmpty}>
-              {reviewOpen === null ? "Review couldn't load — tap to open." : "Decide what's done, binned or gold."}
-            </Text>
-          </Card>
-          <Card
-            testID="card-planning-space"
-            title="Planning"
-            icon="map-outline"
-            empty=""
-            onPress={() => router.push("/(tabs)/planning-space")}
-          >
-            <Text style={styles.cardEmpty}>
-              See your goals, projects, workload, time and money capacity together.
-            </Text>
-          </Card>
-          <Card
-            testID="card-check-ins"
-            title="Required Check-ins"
-            icon="checkmark-circle-outline"
-            empty="No check-ins scheduled."
-            onPress={() => router.push("/check-ins")}
-          >
-            {required.length > 0 ? (
-              <View style={styles.rowList}>
-                {previewRequired.map((r) => (
-                  <Pressable
-                    key={r.goal_id}
-                    style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
-                    onPress={() => router.push(`/checkin/goal?goalId=${encodeURIComponent(r.goal_id)}`)}
-                    testID={`required-checkin-row-${r.goal_id}`}
-                  >
-                    <Text style={styles.rowTitle} numberOfLines={1}>{r.goal_title}</Text>
-                    <Text style={styles.rowMeta}>{cadenceLabel(r.checkin_cadence)}</Text>
-                  </Pressable>
-                ))}
-                {moreRequired > 0 && (
-                  <Text style={styles.moreLine} testID="required-checkin-more">+{moreRequired} more</Text>
-                )}
-              </View>
-            ) : (
-              <Text style={styles.cardEmpty}>No check-ins scheduled.</Text>
-            )}
-          </Card>
+        {!data && !error ? <ActivityIndicator style={{ marginTop: spacing.xxl }} color={colors.brandPrimary} /> : null}
+        {!data && error ? (
+          <View style={styles.empty} testID="today-error">
+            <Text color={colors.onSurfaceSecondary}>Today couldn&apos;t load right now.</Text>
+            <Pressable style={styles.button} onPress={load} testID="today-retry">
+              <Text color={colors.onBrandPrimary} style={styles.buttonText}>Try again</Text>
+            </Pressable>
+          </View>
+        ) : null}
 
-          <Card
-            testID="card-upcoming-tasks"
-            title="Upcoming Tasks"
-            icon="list-outline"
-            empty="Nothing on your list yet."
-            onPress={() => router.push("/tasks")}
-          >
-            {tasks.length > 0 ? (
-              <View style={styles.rowList}>
-                {previewTasks.map((t) => {
-                  const overdue = !!t.due_date && t.due_date < today;
+        {data ? (
+          <>
+            <SectionLabel>Your 3 things</SectionLabel>
+            <View testID="card-upcoming-tasks">
+              {things.length === 0 ? (
+                <View style={styles.empty} testID="today-things-empty">
+                  <Text color={colors.onSurfaceSecondary}>Nothing due today.</Text>
+                  <Pressable style={styles.button} onPress={() => router.push("/tasks/add")} testID="today-add-task">
+                    <Text color={colors.onBrandPrimary} style={styles.buttonText}>Add</Text>
+                  </Pressable>
+                </View>
+              ) : (
+                things.map((t, i) => {
+                  const done = isDone(t) || doneIds.includes(t.task_id);
                   return (
                     <Pressable
-                      key={t.id}
-                      style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
-                      onPress={() => router.push(`/tasks/${t.id}`)}
-                      testID={`upcoming-task-row-${t.id}`}
+                      key={t.task_id}
+                      onPress={() => tick(t)}
+                      style={[styles.thing, i < things.length - 1 && styles.divider]}
+                      testID={`upcoming-task-row-${t.task_id}`}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: done }}
                     >
-                      <Text style={styles.rowTitle} numberOfLines={1}>{t.title}</Text>
-                      <View style={styles.rowRight}>
-                        {overdue && (
-                          <Text style={styles.overdue} testID={`upcoming-task-overdue-${t.id}`}>Overdue</Text>
-                        )}
-                        <Text style={styles.rowMeta}>{t.due_date || "—"}</Text>
-                      </View>
+                      <Check done={done} />
+                      <Text
+                        style={[styles.thingTitle, done && styles.struck]}
+                        color={done ? colors.onSurfaceTertiary : colors.onSurface}
+                        numberOfLines={2}
+                      >
+                        {t.title}
+                      </Text>
+                      {t.note ? <Text variant="small" color={colors.onSurfaceTertiary}>{t.note}</Text> : null}
                     </Pressable>
                   );
-                })}
-                {moreTasks > 0 && (
-                  <Text style={styles.moreLine} testID="upcoming-task-more">+{moreTasks} more</Text>
-                )}
-              </View>
-            ) : (
-              <Text style={styles.cardEmpty}>Nothing on your list yet.</Text>
-            )}
-          </Card>
+                })
+              )}
+              {more > 0 ? (
+                <Pressable onPress={() => router.push("/tasks")} style={styles.moreLink} testID="upcoming-task-more">
+                  <Text variant="small" color={colors.accent}>+{more} more</Text>
+                </Pressable>
+              ) : null}
+            </View>
 
-          <Card
-            testID="card-recent-checkins"
-            title="Recent Check-ins"
-            icon="pulse-outline"
-            empty="No check-ins today."
-            onPress={() => router.push("/(tabs)/timeline")}
-          >
-            {events.length > 0 ? (
-              <View style={styles.eventsPreview}>
-                {events.slice(0, 3).map((e) => (
-                  <View key={e.id} style={styles.eventRow}>
-                    <Text style={styles.eventTime}>{e.time}</Text>
-                    <Text style={styles.eventTitle} numberOfLines={1}>{e.title}{durationSuffix((e as any).duration_minutes)}</Text>
-                  </View>
-                ))}
-                {events.length > 3 && <Text style={styles.eventMore}>+{events.length - 3} more</Text>}
-              </View>
-            ) : (
-              <Text style={styles.cardEmpty}>No check-ins today.</Text>
-            )}
-          </Card>
+            {highlight ? (
+              <Card
+                variant="highlight"
+                style={styles.block}
+                onPress={highlightRoute ? () => router.push(highlightRoute as any) : undefined}
+                testID="today-highlight"
+              >
+                {highlight.when ? <Text variant="small" color={colors.onBrandTertiary}>{highlight.when}</Text> : null}
+                <Text variant="heading">{highlight.title}</Text>
+                {highlight.detail ? <Text variant="small" color={colors.onSurfaceSecondary}>{highlight.detail}</Text> : null}
+              </Card>
+            ) : null}
 
-          <Card
-            testID="card-todays-spending"
-            title="Today's Spending"
-            icon="cash-outline"
-            empty="Quiet spending today."
-            onPress={() => router.push("/spending")}
-          >
-            {spending.length > 0 ? (
-              <View style={styles.rowList}>
-                {spending.slice(0, 3).map((g) => (
-                  <View key={g.currency} style={styles.row} testID={`today-spending-row-${g.currency}`}>
-                    <Text style={styles.rowTitle}>{g.currency}</Text>
-                    <Text style={styles.rowMeta}>{g.total}</Text>
-                  </View>
-                ))}
-                {spending.length > 3 && (
-                  <Text style={styles.moreLine}>+{spending.length - 3} more</Text>
-                )}
+            {data.free_time || data.money ? (
+              <View style={[styles.pair, styles.block]}>
+                {data.free_time ? (
+                  <Card style={styles.half} testID="today-free-time">
+                    <Text variant="small" color={colors.onSurfaceSecondary}>Free {data.free_time.when ?? ""}</Text>
+                    <Text variant="heading">{data.free_time.label ?? ""}</Text>
+                  </Card>
+                ) : null}
+                {data.money ? (
+                  <Card style={styles.half} onPress={() => router.push("/(tabs)/finance")} testID="card-todays-spending">
+                    <Text variant="small" color={colors.onSurfaceSecondary}>Left to spend</Text>
+                    <Text variant="heading">{data.money.label ?? ""}</Text>
+                  </Card>
+                ) : null}
               </View>
-            ) : (
-              <Text style={styles.cardEmpty}>Quiet spending today.</Text>
-            )}
-          </Card>
-        </View>
+            ) : null}
+
+            {data.review || data.setup ? (
+              <View style={styles.block}>
+                {data.review ? (
+                  <ListRow
+                    title={`Daily review · ${data.review.open ?? 0} waiting`}
+                    onPress={() => router.push("/inbox/review")}
+                    value={<Ionicons name="chevron-forward" size={18} color={colors.onSurfaceTertiary} />}
+                    last={!data.setup}
+                    testID="card-daily-review"
+                  />
+                ) : null}
+                {data.setup ? (
+                  <ListRow
+                    title={`Finish setting up · ${data.setup.done} of ${data.setup.of}`}
+                    subtitle={data.setup.next?.title}
+                    onPress={setupRoute ? () => router.push(setupRoute as any) : undefined}
+                    value={<Ionicons name="chevron-forward" size={18} color={colors.onSurfaceTertiary} />}
+                    last
+                    testID="setup-progress-card"
+                  />
+                ) : null}
+              </View>
+            ) : null}
+          </>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -337,38 +200,26 @@ export default function TodayScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
-  scroll: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.xxxl * 2 },
-  hello: { fontSize: 14, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
-  subhead: { fontFamily: fonts.displayBold, fontSize: 36, color: colors.onSurface, fontWeight: "700", marginTop: spacing.xs, marginBottom: spacing.xl },
+  scroll: { paddingHorizontal: spacing.gutter, paddingTop: spacing.lg, paddingBottom: spacing.xxxl * 2 },
   headerRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: spacing.md },
-  stack: { gap: spacing.lg },
-  card: {
-    backgroundColor: colors.surfaceSecondary,
-    borderRadius: radius.md,
-    padding: spacing.lg,
+  greeting: { marginTop: spacing.xs },
+  thing: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 56, paddingVertical: spacing.md },
+  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
+  thingTitle: { flex: 1 },
+  struck: { textDecorationLine: "line-through" },
+  check: {
+    width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, borderColor: colors.borderStrong,
+    alignItems: "center", justifyContent: "center",
   },
-  cardHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: spacing.sm },
-  cardHeadLeft: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  cardTitle: { fontSize: 15, color: colors.onSurface, fontWeight: "600" },
-  cardEmpty: { fontSize: 13, color: colors.onSurfaceSecondary, marginTop: spacing.xs },
-
-  rowList: { gap: spacing.sm, marginTop: spacing.xs },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: spacing.xs,
-    gap: spacing.md,
+  checkDone: { backgroundColor: colors.success, borderColor: colors.success },
+  moreLink: { paddingVertical: spacing.sm, minHeight: 44, justifyContent: "center" },
+  block: { marginTop: spacing.xl },
+  pair: { flexDirection: "row", gap: spacing.md },
+  half: { flex: 1 },
+  empty: { alignItems: "flex-start", gap: spacing.md, paddingVertical: spacing.md },
+  button: {
+    minHeight: 48, paddingHorizontal: spacing.xl, borderRadius: radius.button,
+    backgroundColor: colors.brandPrimary, alignItems: "center", justifyContent: "center",
   },
-  rowTitle: { flex: 1, fontSize: 14, color: colors.onSurface },
-  rowMeta: { fontSize: 12, color: colors.onSurfaceSecondary },
-  rowRight: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  overdue: { fontSize: 11, color: colors.error, fontWeight: "700", letterSpacing: 0.5 },
-  moreLine: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.xs },
-
-  eventsPreview: { gap: spacing.sm, marginTop: spacing.xs },
-  eventRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  eventTime: { fontSize: 12, color: colors.onSurfaceTertiary, width: 52 },
-  eventTitle: { fontSize: 14, color: colors.onSurface, flex: 1 },
-  eventMore: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.xs },
+  buttonText: { fontFamily: fonts.bodyBold },
 });

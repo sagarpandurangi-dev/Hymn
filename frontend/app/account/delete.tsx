@@ -7,7 +7,7 @@ import { api, ApiError } from "@/src/lib/api";
 import { useAuth } from "@/src/lib/AuthContext";
 import { showToast } from "@/src/lib/toast";
 import { formStyles as s } from "@/src/lib/formStyles";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography, fonts } from "@/src/lib/theme";
 
 const GONE = [
   "Everything you've put into Hymn: check-ins, plans, money, notes and documents.",
@@ -99,11 +99,11 @@ export default function DeleteAccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  lead: { fontSize: 16, lineHeight: 23, fontWeight: "600", color: colors.onSurface },
+  lead: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
   bulletRow: { flexDirection: "row", gap: spacing.sm },
-  bullet: { fontSize: 15, color: colors.onSurfaceSecondary, lineHeight: 22 },
-  bulletText: { flex: 1, fontSize: 15, lineHeight: 22, color: colors.onSurfaceSecondary },
-  tip: { fontSize: 13, color: colors.onSurfaceSecondary, marginTop: spacing.lg },
+  bullet: { ...typography.small, color: colors.onSurfaceSecondary },
+  bulletText: { ...typography.small, flex: 1,   color: colors.onSurfaceSecondary },
+  tip: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.lg },
   danger: { backgroundColor: colors.error, minHeight: 52, borderRadius: 999, alignItems: "center", justifyContent: "center", marginTop: spacing.xl },
-  dangerText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  dangerText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
 });

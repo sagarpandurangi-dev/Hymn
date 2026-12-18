@@ -7,6 +7,7 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldAmount, FoldCard, FoldRow, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { formatMoney, monthLabel } from "@/src/lib/finance/format";
+import { typography } from "@/src/lib/theme";
 
 export default function ForecastFull() {
   const router = useRouter();
@@ -55,7 +56,7 @@ export default function ForecastFull() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  formula: { fontSize: 11.5, color: financeColors.inkMuted, fontStyle: "italic", letterSpacing: 0.3, marginBottom: 4 },
-  basis: { fontSize: 12, color: financeColors.inkMuted, lineHeight: 17, marginBottom: 4 },
-  empty: { fontSize: 13, color: financeColors.inkMuted, textAlign: "center", fontStyle: "italic" },
+  formula: { ...typography.small, color: financeColors.inkMuted, fontStyle: "italic", letterSpacing: 0.3, marginBottom: 4 },
+  basis: { ...typography.small, color: financeColors.inkMuted,  marginBottom: 4 },
+  empty: { ...typography.small, color: financeColors.inkMuted, textAlign: "center", fontStyle: "italic" },
 });

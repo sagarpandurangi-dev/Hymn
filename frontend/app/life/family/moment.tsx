@@ -9,7 +9,7 @@ import DateTimeField from "@/src/components/DateTimeField";
 import { HealthHeader, hs } from "@/src/components/health/ui";
 import { MOMENT_KINDS, TIME_CHIPS, todayIso } from "@/src/lib/people";
 import { showToast } from "@/src/lib/toast";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 
 export default function LogMomentScreen() {
   const { ids } = useLocalSearchParams<{ ids?: string }>();
@@ -56,7 +56,7 @@ export default function LogMomentScreen() {
               return (
                 <Pressable key={k.code} style={{ width: "31.5%", minHeight: 72, borderRadius: radius.md, alignItems: "center", justifyContent: "center", gap: 4, backgroundColor: on ? colors.brandPrimary : colors.surfaceSecondary }} onPress={() => setKind(k.code)} testID={`moment-kind-${k.code}`}>
                   <Ionicons name={k.icon as any} size={22} color={on ? colors.onBrandPrimary : colors.onSurface} />
-                  <Text style={{ fontSize: 13, fontWeight: "600", color: on ? colors.onBrandPrimary : colors.onSurface }}>{k.label}</Text>
+                  <Text style={{ ...typography.small, fontFamily: fonts.bodyBold, color: on ? colors.onBrandPrimary : colors.onSurface }}>{k.label}</Text>
                 </Pressable>
               );
             })}

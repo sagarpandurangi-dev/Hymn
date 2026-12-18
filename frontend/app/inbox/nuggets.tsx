@@ -3,7 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api, ApiError, InboxItem } from "@/src/lib/api";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography, fonts } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
 import InboxItemRow from "@/src/components/InboxItemRow";
 
@@ -225,10 +225,10 @@ export default function NuggetsScreen() {
 }
 
 const styles = StyleSheet.create({
-  question: { fontSize: 13, fontWeight: "600", color: colors.onSurface },
-  fieldLabel: { fontSize: 12, color: colors.onSurfaceSecondary, marginBottom: spacing.xs, letterSpacing: 0.5 },
+  question: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  fieldLabel: { ...typography.small, color: colors.onSurfaceSecondary, marginBottom: spacing.xs, letterSpacing: 0.5 },
   chipWrap: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
   input: { backgroundColor: colors.surface },
-  prompt: { fontSize: 15, color: colors.onSurfaceSecondary, marginBottom: spacing.sm },
-  empty: { fontSize: 13, color: colors.onSurfaceSecondary },
+  prompt: { ...typography.small, color: colors.onSurfaceSecondary, marginBottom: spacing.sm },
+  empty: { ...typography.small, color: colors.onSurfaceSecondary },
 });

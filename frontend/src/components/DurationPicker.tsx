@@ -1,4 +1,5 @@
 import { Pressable, Text, View } from "react-native";
+import { formatDuration } from "@/src/lib/format";
 import { formStyles as s } from "@/src/lib/formStyles";
 import { spacing } from "@/src/lib/theme";
 
@@ -17,7 +18,7 @@ export const DURATION_REQUIRED = "How long did it take?";
 export function durationSuffix(minutes?: number | null): string {
   const m = Number(minutes);
   if (!m || !Number.isFinite(m)) return "";
-  return ` · ${m >= 120 && m % 60 === 0 ? `${m / 60}h` : `${m}m`}`;
+  return ` · ${formatDuration(m)}`;
 }
 
 /** Required "how long" row: tap one to select it; tapping another replaces it. */

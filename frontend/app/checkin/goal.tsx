@@ -6,7 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
 import { useAuth } from "@/src/lib/AuthContext";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
 import DateTimeField from "@/src/components/DateTimeField";
 import DurationPicker, { DURATION_REQUIRED } from "@/src/components/DurationPicker";
@@ -217,7 +217,7 @@ export default function GoalCheckinScreen() {
 
           <Text style={s.label}>Expected Outcome</Text>
           {eos.length === 0 ? (
-            <Text style={{ color: colors.onSurfaceSecondary, fontSize: 13 }}>No expected outcomes for this goal yet. Add one from the goal.</Text>
+            <Text style={{ ...typography.small, color: colors.onSurfaceSecondary }}>No expected outcomes for this goal yet. Add one from the goal.</Text>
           ) : eoLocked ? (
             <View style={s.readonlyRow} testID="goal-checkin-eo-readonly">
               <Text style={s.readonlyText} numberOfLines={2}>
@@ -238,7 +238,7 @@ export default function GoalCheckinScreen() {
           )}
 
           {selectedEO ? (
-            <Text testID="goal-checkin-outcome-type-hint" style={{ marginTop: spacing.sm, fontSize: 11, color: colors.onSurfaceTertiary, letterSpacing: 1 }}>
+            <Text testID="goal-checkin-outcome-type-hint" style={{ ...typography.label, marginTop: spacing.sm,  color: colors.onSurfaceTertiary, letterSpacing: 1 }}>
               TYPE · {outcomeType.replace("_", " ").toUpperCase()}
             </Text>
           ) : null}
@@ -333,7 +333,7 @@ export default function GoalCheckinScreen() {
               </ScrollView>
               {!!taskId && (
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: spacing.sm }}>
-                  <Text style={{ fontSize: 14, color: colors.onSurface }}>Mark this task complete</Text>
+                  <Text style={{ ...typography.small, color: colors.onSurface }}>Mark this task complete</Text>
                   <Switch value={completeTask} onValueChange={setCompleteTask} testID="goal-checkin-complete-task-switch" />
                 </View>
               )}
@@ -360,7 +360,7 @@ export default function GoalCheckinScreen() {
                 style={s.input}
                 testID="goal-checkin-currency-select"
               >
-                <Text style={{ fontSize: 15, color: colors.onSurface }}>{moneyCurrency}</Text>
+                <Text style={{ ...typography.small, color: colors.onSurface }}>{moneyCurrency}</Text>
               </Pressable>
             </View>
           </View>
@@ -372,12 +372,12 @@ export default function GoalCheckinScreen() {
                 style={s.input}
                 testID="goal-checkin-account-select"
               >
-                <Text style={{ fontSize: 15, color: accountId ? colors.onSurface : colors.onSurfaceTertiary }}>
+                <Text style={{ ...typography.small, color: accountId ? colors.onSurface : colors.onSurfaceTertiary }}>
                   {accountLabel}
                 </Text>
               </Pressable>
               {!accountId && (
-                <Text style={{ fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.xs }}>
+                <Text style={{ ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.xs }}>
                   We&apos;ll flag this as pending until you assign an account.
                 </Text>
               )}
@@ -385,7 +385,7 @@ export default function GoalCheckinScreen() {
           )}
 
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: spacing.lg }}>
-            <Text style={{ fontSize: 14, color: colors.onSurface }}>Create follow-up task</Text>
+            <Text style={{ ...typography.small, color: colors.onSurface }}>Create follow-up task</Text>
             <Switch value={addFollowUp} onValueChange={setAddFollowUp} testID="goal-checkin-followup-switch" />
           </View>
           {addFollowUp && (

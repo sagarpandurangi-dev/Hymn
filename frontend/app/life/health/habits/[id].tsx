@@ -9,7 +9,7 @@ import { HealthHeader, hs, PhoneText } from "@/src/components/health/ui";
 import { freedLine, progressLine, reasonOf, todayIso, topTriggers, TRIGGERS, triggerLabel } from "@/src/lib/habits";
 import { formatINR } from "@/src/lib/finance/format";
 import { showToast } from "@/src/lib/toast";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 
 const confirmDelete = (ok: () => void) => {
   const body = "Stop tracking this habit? Your logs for it will be removed.";
@@ -133,23 +133,23 @@ export default function HabitScreen() {
         <ScrollView contentContainerStyle={hs.scroll} keyboardShouldPersistTaps="handled">
           {p.welcome_back ? (
             <View style={[hs.card, { backgroundColor: colors.brandTertiary }]} testID="habit-welcome-back">
-              <Text style={[hs.body, { color: colors.onSurface, fontSize: 16 }]}>{p.welcome_back}</Text>
+              <Text style={[hs.body, { ...typography.body, color: colors.onSurface }]}>{p.welcome_back}</Text>
             </View>
           ) : null}
-          {reasonOf(h) ? <Text style={[hs.body, { color: colors.onSurface, fontSize: 16 }]}>For: {reasonOf(h)}</Text> : null}
+          {reasonOf(h) ? <Text style={[hs.body, { ...typography.body, color: colors.onSurface }]}>For: {reasonOf(h)}</Text> : null}
 
           {/* Urge */}
           {urge ? (
             <View style={[hs.card, { gap: spacing.md }]} testID="habit-urge-result">
               <Text style={hs.muted}>Remember why</Text>
-              <Text style={{ fontSize: 26, lineHeight: 34, fontWeight: "700", color: colors.onSurface }} testID="habit-your-reason">{urge.your_reason ?? reasonOf(h)}</Text>
+              <Text style={{ ...typography.title, fontFamily: fonts.displayBold, color: colors.onSurface }} testID="habit-your-reason">{urge.your_reason ?? reasonOf(h)}</Text>
               {(urge.try_this ?? []).length > 0 ? (
                 <View style={{ gap: spacing.sm }}>
                   <Text style={hs.section}>TRY THIS</Text>
                   {urge.try_this.map((t: string, i: number) => (
                     <View key={i} style={{ flexDirection: "row", gap: spacing.sm }}>
                       <Ionicons name="checkmark-circle-outline" size={20} color={colors.brandPrimary} />
-                      <Text style={[hs.body, { flex: 1, color: colors.onSurface, fontSize: 16 }]}>{t}</Text>
+                      <Text style={[hs.body, { ...typography.body, flex: 1, color: colors.onSurface }]}>{t}</Text>
                     </View>
                   ))}
                 </View>
@@ -170,13 +170,13 @@ export default function HabitScreen() {
           ) : (
             <Pressable style={{ minHeight: 88, borderRadius: radius.lg, backgroundColor: colors.brandPrimary, alignItems: "center", justifyContent: "center", gap: 4 }} onPress={() => setUrgeOpen(true)} testID="habit-urge">
               <Ionicons name="hand-left-outline" size={26} color={colors.onBrandPrimary} />
-              <Text style={{ color: colors.onBrandPrimary, fontSize: 19, fontWeight: "700" }}>I&apos;m having an urge</Text>
+              <Text style={{ ...typography.heading, fontFamily: fonts.displayBold, color: colors.onBrandPrimary }}>I&apos;m having an urge</Text>
             </Pressable>
           )}
 
           {/* Progress */}
           <View style={hs.card} testID="habit-progress">
-            <Text style={[hs.h, { fontSize: 16 }]}>{progressLine(p)}</Text>
+            <Text style={[hs.h, { ...typography.body }]}>{progressLine(p)}</Text>
             {freed ? <Text style={[hs.body, { color: colors.success, fontWeight: "600" }]}>{freed}</Text> : null}
             {tops.length > 0 ? <Text style={hs.body}>Most often around: {tops.map((t) => triggerLabel(t.code).toLowerCase()).join(", ")}</Text> : null}
           </View>

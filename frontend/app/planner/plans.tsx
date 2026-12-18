@@ -6,7 +6,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { api, ApiError } from "@/src/lib/api";
 import { niceDate, VerdictBadge } from "@/src/components/planner/PlanCard";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 export const plansOf = (res: any): any[] => (Array.isArray(res) ? res : res?.items ?? res?.plans ?? []);
 
@@ -65,14 +65,14 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
   iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  title: { flex: 1, fontFamily: fonts.displayBold, fontSize: 24, fontWeight: "700", color: colors.onSurface },
+  title: { ...typography.title, fontFamily: fonts.displayBold, flex: 1, color: colors.onSurface },
   scroll: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxxl },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 72, backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg },
-  name: { fontSize: 16, fontWeight: "600", color: colors.onSurface },
-  sub: { fontSize: 13, color: colors.onSurfaceSecondary },
+  name: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  sub: { ...typography.small, color: colors.onSurfaceSecondary },
   empty: { gap: spacing.md, paddingVertical: spacing.xl },
-  emptyText: { fontSize: 14, lineHeight: 20, color: colors.onSurfaceSecondary },
+  emptyText: { ...typography.small, color: colors.onSurfaceSecondary },
   btn: { minHeight: 48, borderRadius: radius.pill, backgroundColor: colors.brandPrimary, alignItems: "center", justifyContent: "center" },
-  btnText: { color: colors.onBrandPrimary, fontWeight: "700", fontSize: 15 },
-  error: { fontSize: 13, color: colors.error },
+  btnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
+  error: { ...typography.small, color: colors.error },
 });

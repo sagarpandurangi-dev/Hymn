@@ -338,6 +338,26 @@ export type PlanningSpaceResponse = {
   portfolio_totals: PlanningSpacePortfolioTotals;
 };
 
+export type FinanceHeadline = {
+  net_worth_label?: string | null;
+  left_to_spend_label?: string | null;
+  coming_up?: { title: string; when?: string | null; amount_label?: string | null; direction?: "in" | "out" | string; date?: string | null }[];
+};
+export type TodayThing = { task_id: string; title: string; note?: string | null; done?: boolean; status?: string };
+export type TodayScreen = {
+  date_label?: string;
+  greeting?: string;
+  things?: TodayThing[];
+  more_things?: number;
+  highlight?: { kind?: string; when?: string; title: string; detail?: string; screen?: string } | null;
+  free_time?: { when?: string; label?: string } | null;
+  money?: { label?: string } | null;
+  review?: { open?: number } | null;
+  setup?: { done: number; of: number; next?: { screen?: string; title?: string } | null } | null;
+};
+export type LifeScreenCard = { key: string; title: string; line?: string | null; status?: "ok" | "attention" | "setup" | string; screen?: string };
+export type LifeScreen = { cards?: LifeScreenCard[] } | LifeScreenCard[];
+
 export const api = {
   signup: (payload: {
     name: string;
@@ -584,7 +604,9 @@ export const api = {
   // ============================================================================
   getFinanceDashboard: () => request<any>("/finance/dashboard", { auth: true }),
   getFinanceScreen: () =>
-    request<{ dashboard: any; planned_upcoming: PlannedItem[]; planned_this_month: PlannedMonth[] }>("/screens/finance", { auth: true }),
+    request<{ dashboard: any; planned_upcoming: PlannedItem[]; planned_this_month: PlannedMonth[]; headline?: FinanceHeadline | null }>("/screens/finance", { auth: true }),
+  getTodayScreen: () => request<TodayScreen>("/screens/today", { auth: true }),
+  getLifeScreen: () => request<LifeScreen>("/screens/life", { auth: true }),
   getFinancePosition: () => request<any>("/finance/position", { auth: true }),
   getFinanceMonthly: (month: string, currency: string) =>
     request<any>(`/finance/monthly?month=${encodeURIComponent(month)}&currency=${encodeURIComponent(currency)}`, { auth: true }),

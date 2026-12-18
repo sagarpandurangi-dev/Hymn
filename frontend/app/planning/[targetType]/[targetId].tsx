@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { formatDay } from "@/src/lib/format";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -14,7 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api, type PlanningPlanDraft } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import PlanDraftEditor from "@/src/components/PlanDraftEditor";
 
 type Proposal = {
@@ -344,7 +345,7 @@ function MessageBubble({
               </Text>
               {proposal.tasks.slice(0, 8).map((t, i) => (
                 <Text key={i} style={styles.proposalItem}>
-                  • {t.title}{t.due_date ? `  (${t.due_date})` : ""}
+                  • {t.title}{t.due_date ? `  (${formatDay(t.due_date)})` : ""}
                   {t.commitment_type === "exclusive" ? "  🔒" : ""}
                 </Text>
               ))}
@@ -388,7 +389,7 @@ function MessageBubble({
                   <View style={{ flex: 1 }}>
                     <Text style={styles.proposalItem} numberOfLines={2}>
                       {c.kind} · {c.reason || "trade-off"}
-                      {c.action === "postpone" && c.new_due_date ? ` → ${c.new_due_date}` : ""}
+                      {c.action === "postpone" && c.new_due_date ? ` → ${formatDay(c.new_due_date)}` : ""}
                     </Text>
                   </View>
                 </View>
@@ -401,7 +402,7 @@ function MessageBubble({
                 {proposal.checkins.length} check-in{proposal.checkins.length !== 1 ? "s" : ""}
               </Text>
               {proposal.checkins.slice(0, 6).map((c, i) => (
-                <Text key={i} style={styles.proposalItem}>• {c.title}  ({c.date} {c.time})</Text>
+                <Text key={i} style={styles.proposalItem}>• {c.title}  ({formatDay(c.date)} {c.time})</Text>
               ))}
               {proposal.checkins.length > 6 ? (
                 <Text style={styles.proposalMore}>+ {proposal.checkins.length - 6} more</Text>
@@ -413,7 +414,7 @@ function MessageBubble({
               <Text style={styles.proposalSectionLabel}>Recurring check-ins</Text>
               {proposal.checkin_recurrences.map((r, i) => (
                 <Text key={i} style={styles.proposalItem}>
-                  • {r.title} · {r.start_date} → {r.end_date} at {r.time}
+                  • {r.title} · {formatDay(r.start_date)} → {formatDay(r.end_date)} at {r.time}
                   {r.days_of_week && r.days_of_week.length > 0 && r.days_of_week.length < 7
                     ? `  (${r.days_of_week.map((d) => d.slice(0, 3)).join(", ")})`
                     : "  (every day)"}
@@ -490,16 +491,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong,
   },
-  headerLabel: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 17, color: colors.onSurface, fontWeight: "600" },
+  headerLabel: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
+  headerTitle: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   messagesContainer: { padding: spacing.lg, paddingBottom: spacing.xl },
   welcomeCard: {
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.md,
     padding: spacing.lg, gap: spacing.sm, marginBottom: spacing.md,
   },
-  welcomeTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "600" },
-  welcomeBody: { fontSize: 14, color: colors.onSurfaceSecondary, lineHeight: 20 },
+  welcomeTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
+  welcomeBody: { ...typography.small, color: colors.onSurfaceSecondary },
   bubble: {
     maxWidth: "88%", padding: spacing.md,
     borderRadius: radius.md, flexDirection: "row", alignItems: "flex-start", gap: 8,
@@ -512,44 +513,44 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSecondary,
     borderBottomLeftRadius: 4,
   },
-  userText: { color: colors.onBrandPrimary, fontSize: 15, lineHeight: 21 },
-  assistantText: { color: colors.onSurface, fontSize: 15, lineHeight: 21 },
-  thinkingText: { color: colors.onSurfaceSecondary, fontSize: 13, marginLeft: 6 },
+  userText: { ...typography.small, color: colors.onBrandPrimary },
+  assistantText: { ...typography.small, color: colors.onSurface },
+  thinkingText: { ...typography.small, color: colors.onSurfaceSecondary,  marginLeft: 6 },
   proposalCard: {
     marginTop: spacing.sm, backgroundColor: colors.surface, borderColor: colors.brandPrimary,
     borderWidth: 1, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm,
     maxWidth: "92%",
   },
   proposalHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
-  proposalTitle: { fontFamily: fonts.displayBold, fontSize: 13, color: colors.onSurface, fontWeight: "600", letterSpacing: 0.3 },
-  proposalSummary: { fontSize: 13, color: colors.onSurfaceSecondary },
+  proposalTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface,  letterSpacing: 0.3 },
+  proposalSummary: { ...typography.small, color: colors.onSurfaceSecondary },
   proposalSection: { gap: 2, marginTop: 2 },
-  proposalSectionLabel: { fontSize: 11, color: colors.onSurfaceTertiary, letterSpacing: 1, textTransform: "uppercase" },
-  proposalItem: { fontSize: 13, color: colors.onSurface, lineHeight: 18 },
-  proposalMore: { fontSize: 12, color: colors.onSurfaceSecondary, fontStyle: "italic" },
+  proposalSectionLabel: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1 },
+  proposalItem: { ...typography.small, color: colors.onSurface },
+  proposalMore: { ...typography.small, color: colors.onSurfaceSecondary, fontStyle: "italic" },
   feasibilityNote: {
     flexDirection: "row", alignItems: "flex-start", gap: 6,
     backgroundColor: colors.warning + "18", borderRadius: radius.sm,
     paddingHorizontal: spacing.sm, paddingVertical: 6,
   },
-  feasibilityText: { color: colors.warning, fontSize: 12, flex: 1, lineHeight: 17 },
+  feasibilityText: { ...typography.small, color: colors.warning,  flex: 1 },
   tradeoffRow: { flexDirection: "row", alignItems: "flex-start", gap: 6, marginTop: 2 },
   tradeoffBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, alignSelf: "flex-start" },
-  tradeoffBadgeText: { fontSize: 9, fontWeight: "700", letterSpacing: 0.5 },
+  tradeoffBadgeText: { ...typography.small, fontFamily: fonts.bodyBold, letterSpacing: 0.5 },
   applyBtn: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
     backgroundColor: colors.brandPrimary, paddingVertical: 10, borderRadius: radius.pill,
     marginTop: 4,
   },
-  applyBtnText: { color: colors.onBrandPrimary, fontWeight: "600", fontSize: 13 },
+  applyBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
   appliedRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
-  appliedText: { color: colors.success, fontSize: 13, fontWeight: "500" },
+  appliedText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.success },
   errorBanner: {
     flexDirection: "row", alignItems: "center", gap: 8,
     paddingHorizontal: spacing.lg, paddingVertical: spacing.sm,
     backgroundColor: colors.surfaceSecondary,
   },
-  errorText: { color: colors.error, fontSize: 13, flex: 1 },
+  errorText: { ...typography.small, color: colors.error,  flex: 1 },
   openersRow: {
     flexDirection: "row", flexWrap: "wrap", gap: spacing.xs,
     paddingHorizontal: spacing.lg, paddingBottom: spacing.sm,
@@ -559,7 +560,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
     borderRadius: radius.pill,
   },
-  openerText: { fontSize: 12, color: colors.onSurface },
+  openerText: { ...typography.small, color: colors.onSurface },
   inputRow: {
     flexDirection: "row", alignItems: "flex-end", gap: spacing.sm,
     paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
@@ -567,9 +568,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   input: {
+    ...typography.small,
     flex: 1, backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 10,
-    fontSize: 15, color: colors.onSurface, maxHeight: 120,
+    color: colors.onSurface, maxHeight: 120,
   },
   sendBtn: {
     width: 40, height: 40, borderRadius: 20, backgroundColor: colors.brandPrimary,

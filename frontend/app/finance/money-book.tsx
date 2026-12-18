@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { formatMoney as fmtMoney } from "@/src/lib/format";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { api, ApiError, LedgerConversionPreview } from "@/src/lib/api";
@@ -7,6 +8,7 @@ import { FoldAmount, FoldCard, FoldRow, foldPageStyle } from "@/src/components/f
 import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/theme";
 import { formatMoney } from "@/src/lib/finance/format";
 import { confirmAction } from "@/src/lib/confirm";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 export default function MoneyBookScreen() {
   const [preview, setPreview] = useState<LedgerConversionPreview | null>(null);
@@ -86,7 +88,7 @@ export default function MoneyBookScreen() {
                       <FoldRow
                         first={i === 0}
                         label={a.name}
-                        meta={`Opening ${a.currency} ${formatMoney(String(a.opening_balance))}`}
+                        meta={`Opening ${fmtMoney(String(a.opening_balance), a.currency)}`}
                         right={<FoldAmount currency={a.currency} value={formatMoney(String(a.ledger_balance_today))} />}
                       />
                     </View>
@@ -103,7 +105,7 @@ export default function MoneyBookScreen() {
                   disabled={!canApprove || applying}
                   testID="money-book-approve-button"
                 >
-                  {applying ? <ActivityIndicator color="#FBFBF6" /> : <Text style={styles.primaryText}>Approve and set up money book</Text>}
+                  {applying ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.primaryText}>Approve and set up money book</Text>}
                 </Pressable>
               )}
             </>
@@ -116,13 +118,13 @@ export default function MoneyBookScreen() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  error: { fontSize: 13, color: financeColors.negative },
-  setUp: { fontSize: 15, color: financeColors.ink, padding: financeSpace.xl, textAlign: "center", fontWeight: "600" },
+  error: { ...typography.small, color: financeColors.negative },
+  setUp: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink, padding: financeSpace.xl, textAlign: "center" },
   summary: { padding: financeSpace.lg, gap: financeSpace.xs },
-  summaryLine: { fontSize: 14, color: financeColors.ink, lineHeight: 20 },
+  summaryLine: { ...typography.small, color: financeColors.ink },
   ok: { color: financeColors.positive, fontWeight: "600" },
   bad: { color: financeColors.negative, fontWeight: "600" },
   primary: { backgroundColor: financeColors.ink, minHeight: 48, borderRadius: financeRadius.pill, alignItems: "center", justifyContent: "center", paddingHorizontal: financeSpace.lg, marginTop: financeSpace.md },
-  primaryText: { color: "#FBFBF6", fontSize: 14, fontWeight: "700" },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
   disabled: { opacity: 0.5 },
 });

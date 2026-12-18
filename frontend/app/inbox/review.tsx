@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, T
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api, ApiError, InboxDecision, InboxItem } from "@/src/lib/api";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
 import InboxItemRow from "@/src/components/InboxItemRow";
 
@@ -132,9 +132,9 @@ export default function DailyReviewScreen() {
 }
 
 const styles = StyleSheet.create({
-  prompt: { fontSize: 16, color: colors.onSurface, backgroundColor: colors.brandTertiary, padding: spacing.md, borderRadius: radius.sm, marginBottom: spacing.sm },
-  notice: { fontSize: 13, color: colors.success },
-  empty: { fontSize: 13, color: colors.onSurfaceSecondary },
+  prompt: { ...typography.body, color: colors.onSurface, backgroundColor: colors.brandTertiary, padding: spacing.md, borderRadius: radius.sm, marginBottom: spacing.sm },
+  notice: { ...typography.small, color: colors.success },
+  empty: { ...typography.small, color: colors.onSurfaceSecondary },
   choiceRow: { flexDirection: "row", gap: spacing.sm },
   choice: { flex: 1, minHeight: 44 },
 });

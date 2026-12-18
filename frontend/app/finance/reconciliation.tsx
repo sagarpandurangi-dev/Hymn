@@ -6,6 +6,7 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldAmount, FoldCard, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { dateLabel, formatMoney } from "@/src/lib/finance/format";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 export default function ReconciliationScreen() {
   const [items, setItems] = useState<any[]>([]);
@@ -99,21 +100,21 @@ export default function ReconciliationScreen() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
   card: { padding: financeSpace.lg, gap: 4 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: financeSpace.md },
-  title: { ...financeType.rowLabel, fontSize: 15, fontWeight: "700", flex: 1 } as any,
-  meta: { fontSize: 12, color: financeColors.inkMuted },
+  title: { ...financeType.rowLabel, fontFamily: fonts.bodyBold, flex: 1 } as any,
+  meta: { ...typography.small, color: financeColors.inkMuted },
   body: { ...financeType.body, marginTop: financeSpace.sm } as any,
-  hint: { fontSize: 12, color: financeColors.inkMuted, lineHeight: 17, marginTop: 2 },
+  hint: { ...typography.small, color: financeColors.inkMuted,  marginTop: 2 },
   actions: { flexDirection: "row", gap: financeSpace.sm, marginTop: financeSpace.md },
   primary: { flex: 1, backgroundColor: financeColors.ink, paddingVertical: financeSpace.md, borderRadius: financeRadius.pill, alignItems: "center" },
-  primaryText: { color: "#FBFBF6", fontSize: 12.5, fontWeight: "700", letterSpacing: 0.4 },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.4 },
   secondary: { flex: 1, paddingVertical: financeSpace.md, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, alignItems: "center", marginTop: financeSpace.sm },
-  secondaryText: { color: financeColors.ink, fontSize: 12.5, fontWeight: "600", letterSpacing: 0.3 },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink,   letterSpacing: 0.3 },
   matchList: { marginTop: financeSpace.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, borderRadius: financeRadius.sm, overflow: "hidden" },
-  matchRow: { flexDirection: "row", alignItems: "center", gap: financeSpace.md, padding: financeSpace.md, backgroundColor: "#FFFFFF" },
+  matchRow: { flexDirection: "row", alignItems: "center", gap: financeSpace.md, padding: financeSpace.md, backgroundColor: colors.onBrandPrimary },
   rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: financeColors.divider },
-  mTitle: { fontSize: 13, color: financeColors.ink, fontWeight: "600" },
-  mMeta: { fontSize: 11, color: financeColors.inkMuted, marginTop: 2 },
+  mTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  mMeta: { ...typography.small, color: financeColors.inkMuted, marginTop: 2 },
 });

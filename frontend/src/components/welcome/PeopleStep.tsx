@@ -6,7 +6,7 @@ import Chips from "./Chips";
 import { api, ApiError } from "@/src/lib/api";
 import { getSaved, markSaved } from "@/src/lib/welcome";
 import { formStyles as fs } from "@/src/lib/formStyles";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 
 const RELATIONS = ["mother", "father", "spouse", "partner", "child", "sibling", "friend", "other"].map((r) => ({
   value: r, label: r[0].toUpperCase() + r.slice(1),
@@ -108,7 +108,7 @@ export default function PeopleStep({ nav }: { nav: StepNav }) {
   return (
     <WelcomeShell nav={nav} title="People who matter" subtitle="Up to 3. Hymn remembers birthdays and nudges you to stay in touch." primaryLabel="Continue" onPrimary={save} primaryDisabled={checking || (!saved && filled.length === 0)} busy={busy} error={error}>
       {saved ? (
-        <Text style={{ fontSize: 13, color: colors.onSurfaceSecondary }} testID="welcome-already-saved">Already saved. You can add more later.</Text>
+        <Text style={{ ...typography.small, color: colors.onSurfaceSecondary }} testID="welcome-already-saved">Already saved. You can add more later.</Text>
       ) : (
         <View style={{ gap: spacing.lg }}>
           {rows.map((r, i) => <PersonRow key={i} row={r} index={i} onChange={(nr) => update(i, nr)} />)}
@@ -126,5 +126,5 @@ export default function PeopleStep({ nav }: { nav: StepNav }) {
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.md },
   link: { minHeight: 44, justifyContent: "center", marginTop: spacing.xs },
-  linkText: { fontSize: 15, fontWeight: "600", color: colors.brandPrimary },
+  linkText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.brandPrimary },
 });

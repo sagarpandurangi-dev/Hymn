@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { statusWords } from "@/src/lib/format";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -7,6 +8,7 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldAmount, FoldCard, FoldRow, FoldSectionHeader, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { dateLabel, formatMoney } from "@/src/lib/finance/format";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 export default function EventsList() {
   const router = useRouter();
@@ -72,7 +74,7 @@ export default function EventsList() {
                   testID={`ev-row-${e.id}`}
                   chevron
                   label={e.description || "(no description)"}
-                  meta={`${dateLabel(e.event_date)} · ${e.source} · ${e.confirmation_status}`}
+                  meta={`${dateLabel(e.event_date)} · ${statusWords(e.source)} · ${statusWords(e.confirmation_status)}`}
                   right={
                     <FoldAmount
                       currency={e.currency}
@@ -93,13 +95,13 @@ export default function EventsList() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.lg, textAlign: "center", fontStyle: "italic" },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.lg, textAlign: "center", fontStyle: "italic" },
   dedupeCard: { padding: financeSpace.lg, gap: 4 },
   rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: financeColors.divider },
-  dedupeRow: { ...financeType.body, fontSize: 12.5 } as any,
+  dedupeRow: { ...financeType.body, ...typography.small,  } as any,
   dedupeActions: { flexDirection: "row", gap: financeSpace.sm, marginTop: financeSpace.sm },
   smallBtn: { paddingHorizontal: financeSpace.md, paddingVertical: 6, borderRadius: financeRadius.pill, backgroundColor: financeColors.ink },
-  smallBtnText: { color: "#FBFBF6", fontSize: 11.5, fontWeight: "700", letterSpacing: 0.4 },
+  smallBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.4 },
   smallBtnGhost: { paddingHorizontal: financeSpace.md, paddingVertical: 6, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
-  smallBtnGhostText: { color: financeColors.ink, fontSize: 11.5, fontWeight: "700", letterSpacing: 0.4 },
+  smallBtnGhostText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink,   letterSpacing: 0.4 },
 });

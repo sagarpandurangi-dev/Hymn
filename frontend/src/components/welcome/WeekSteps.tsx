@@ -7,7 +7,7 @@ import DateTimeField from "@/src/components/DateTimeField";
 import { api, ApiError } from "@/src/lib/api";
 import { getSaved, markSaved, todayISO, WEEK_DAYS, WEEK_DAY_SHORT } from "@/src/lib/welcome";
 import { formStyles as fs } from "@/src/lib/formStyles";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography } from "@/src/lib/theme";
 
 const WORK_TYPES = [
   { value: "salaried", label: "Salaried" },
@@ -24,7 +24,7 @@ const COMMUTES = [0, 15, 30, 45, 60, 90].map((m) => ({ value: String(m), label: 
 const DAY_OPTIONS = WEEK_DAYS.map((d) => ({ value: d, label: WEEK_DAY_SHORT[d] }));
 
 const SavedNote = () => (
-  <Text style={{ fontSize: 13, color: colors.onSurfaceSecondary }} testID="welcome-already-saved">
+  <Text style={{ ...typography.small, color: colors.onSurfaceSecondary }} testID="welcome-already-saved">
     Already saved. You can change this later.
   </Text>
 );

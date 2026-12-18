@@ -6,7 +6,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { api, ApiError } from "@/src/lib/api";
 import { HealthHeader, hs, niceDay } from "@/src/components/health/ui";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography } from "@/src/lib/theme";
 
 const sourceName = (s: any) => s?.label ?? s?.name ?? String(s?.source_app ?? s?.app ?? "").replace(/_/g, " ");
 const sourceId = (s: any) => String(s?.source_app ?? s?.app ?? s?.id ?? "");
@@ -86,7 +86,7 @@ export default function WatchScreen() {
               {sources.length === 0 ? <Text style={hs.muted} testID="watch-no-sources">Nothing connected yet.</Text> : sources.map((s) => (
                 <View key={sourceId(s)} style={[hs.card, { flexDirection: "row", alignItems: "center", gap: spacing.sm }]} testID={`watch-source-${sourceId(s)}`}>
                   <View style={{ flex: 1 }}>
-                    <Text style={[hs.h, { fontSize: 15 }]}>{sourceName(s)}</Text>
+                    <Text style={[hs.h, { ...typography.small }]}>{sourceName(s)}</Text>
                     <Text style={hs.muted}>{s.last_sync ? `Last sync ${niceDay(s.last_sync)}` : "Not synced yet"}</Text>
                   </View>
                   <Pressable style={[hs.chip, { minHeight: 36 }]} onPress={() => disconnect(s)} disabled={busy === sourceId(s)} testID={`watch-disconnect-${sourceId(s)}`}>

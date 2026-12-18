@@ -8,7 +8,7 @@ import { api, ApiError } from "@/src/lib/api";
 import { HealthHeader, hs } from "@/src/components/health/ui";
 import { formatINR } from "@/src/lib/finance/format";
 import { agoText, CIRCLES, dayLine, kindLabel, niceDate, relLabel } from "@/src/lib/people";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography } from "@/src/lib/theme";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const md = (s?: string) => { if (!s) return ""; const p = s.split("-").map(Number); const [m, d] = p.length === 3 ? [p[1], p[2]] : [p[0], p[1]]; return `${d} ${MONTHS[m - 1]}${p.length === 3 ? ` ${p[0]}` : ""}`; };
@@ -59,7 +59,7 @@ export default function PersonScreen() {
         {error ? <Text style={hs.error}>{error}</Text> : null}
         <View style={hs.card} testID="person-details">
           <Text style={hs.muted}>{[relLabel(p.relation), CIRCLES.find((c) => c.code === p.circle)?.label].filter(Boolean).join(" · ")}</Text>
-          {p.next_day ? <Text style={[hs.h, { fontSize: 16 }]} testID="person-next-day">{dayLine(p.next_day, false)}</Text> : null}
+          {p.next_day ? <Text style={[hs.h, { ...typography.body }]} testID="person-next-day">{dayLine(p.next_day, false)}</Text> : null}
           {p.last_together ? <Text style={hs.body}>Last together {agoText(p.days_since)}</Text> : <Text style={hs.body}>No moments logged yet</Text>}
           {p.birthday ? <Text style={hs.body}>Birthday: {md(p.birthday)}{p.birthday_gift ? ` · gift ${formatINR(p.birthday_gift)}` : ""}</Text> : null}
           {(p.occasions ?? []).map((o: any, i: number) => (

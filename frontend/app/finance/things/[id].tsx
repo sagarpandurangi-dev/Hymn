@@ -12,6 +12,7 @@ import { entryText, reportMoney, StatementLine } from "@/src/components/finance/
 import { curOf, isLoan, isVehicle, kindLabel, lifeStyles as s, perUnitText, PremiumCard, typeLabel } from "@/src/components/finance/lifeObjects";
 import { dateLabel, todayIso } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
 
 const amt = (x: any) => (x && typeof x === "object" ? x.amount ?? x.total ?? x.value : x);
 
@@ -91,7 +92,7 @@ export default function ThingDetailScreen() {
           <FoldSectionHeader label="Lifetime cost to date" />
           <FoldCard testID="thing-ltc">
             <View style={s.pad}>
-              <Text style={{ fontSize: 28, fontWeight: "700", color: financeColors.ink }} testID="thing-ltc-to-date">{m(ltc.to_date)}</Text>
+              <Text style={{ ...typography.title, fontFamily: fonts.displayBold, color: financeColors.ink }} testID="thing-ltc-to-date">{m(ltc.to_date)}</Text>
             </View>
             <StatementLine label="Getting it" amounts={[m(b.getting_it)]} topRule />
             <StatementLine label="Value lost" amounts={[m(b.value_lost)]} />

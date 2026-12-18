@@ -1,10 +1,12 @@
 import { Stack, useNavigationContainerRef, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import { useFonts } from "expo-font";
 import { useEffect } from "react";
 import { LogBox, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { useIconFonts } from "@/src/hooks/use-icon-fonts";
+import { colors } from "@/src/lib/theme";
 import { AuthProvider, useAuth } from "@/src/lib/AuthContext";
 import { useNotificationTapNavigation } from "@/src/lib/push";
 import ToastHost from "@/src/components/ToastHost";
@@ -111,8 +113,8 @@ function AuthenticatedAppShell() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#FBFBF9" }}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#FBFBF9" } }}>
+    <View style={{ flex: 1, backgroundColor: colors.surface }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
@@ -158,13 +160,23 @@ function AuthenticatedAppShell() {
 }
 
 export default function RootLayout() {
-  const [loaded, error] = useIconFonts();
+  const [iconsLoaded, iconsError] = useIconFonts();
+  const [textLoaded, textError] = useFonts({
+    Outfit_400Regular: require("../assets/fonts/Outfit_400Regular.ttf"),
+    Outfit_500Medium: require("../assets/fonts/Outfit_500Medium.ttf"),
+    Outfit_600SemiBold: require("../assets/fonts/Outfit_600SemiBold.ttf"),
+    Figtree_400Regular: require("../assets/fonts/Figtree_400Regular.ttf"),
+    Figtree_500Medium: require("../assets/fonts/Figtree_500Medium.ttf"),
+    Figtree_600SemiBold: require("../assets/fonts/Figtree_600SemiBold.ttf"),
+  });
+  const ready = (iconsLoaded || iconsError) && (textLoaded || textError);
 
+  // Keep the splash screen until the fonts are in.
   useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync();
-  }, [loaded, error]);
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
 
-  if (!loaded && !error) return null;
+  if (!ready) return null;
 
   return (
     <SafeAreaProvider>

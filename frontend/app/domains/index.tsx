@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import ConfirmModal from "@/src/components/ConfirmModal";
 
 type Domain = { id: string; name: string; is_default: boolean; created_at: string };
@@ -117,7 +117,7 @@ export default function DomainsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.md },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 20, fontWeight: "600", color: colors.onSurface },
+  headerTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl, gap: spacing.sm },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   errorText: { color: colors.error, marginBottom: spacing.md },
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.md,
     paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
   },
-  name: { fontSize: 15, color: colors.onSurface, fontWeight: "500" },
-  badge: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1, marginTop: 2 },
+  name: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  badge: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1, marginTop: 2 },
   iconBtn: { padding: spacing.xs },
 });

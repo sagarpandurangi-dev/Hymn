@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -150,23 +150,23 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   flex: { flex: 1 },
   scroll: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.xl },
-  back: { color: colors.onSurfaceSecondary, fontSize: 14, marginBottom: spacing.lg },
+  back: { ...typography.small, color: colors.onSurfaceSecondary,  marginBottom: spacing.lg },
   hero: { marginBottom: spacing.xl },
-  brand: { fontFamily: fonts.displayBold, fontSize: 32, color: colors.onSurface, fontWeight: "700" },
-  tagline: { fontFamily: fonts.body, fontSize: 14, color: colors.onSurfaceSecondary, marginTop: spacing.sm },
-  label: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.lg, marginBottom: spacing.xs, letterSpacing: 0.5 },
+  brand: { ...typography.display, fontFamily: fonts.displayBold, color: colors.onSurface },
+  tagline: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.sm },
+  label: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.lg, marginBottom: spacing.xs, letterSpacing: 0.5 },
   input: {
+    ...typography.body,
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
-    fontSize: 16,
     color: colors.onSurface,
   },
-  questionText: { fontSize: 16, color: colors.onSurface, backgroundColor: colors.brandTertiary, padding: spacing.md, borderRadius: radius.sm, marginTop: spacing.xs },
-  errorText: { color: colors.error, marginTop: spacing.md, fontSize: 13 },
+  questionText: { ...typography.body, color: colors.onSurface, backgroundColor: colors.brandTertiary, padding: spacing.md, borderRadius: radius.sm, marginTop: spacing.xs },
+  errorText: { ...typography.small, color: colors.error, marginTop: spacing.md },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg },
   cta: { backgroundColor: colors.onSurface, paddingVertical: spacing.lg, borderRadius: radius.pill, alignItems: "center" },
   ctaDisabled: { opacity: 0.5 },
-  ctaText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  ctaText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
 });

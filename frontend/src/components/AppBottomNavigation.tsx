@@ -28,7 +28,7 @@ import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState } from "react";
 
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 export type MainTabName =
   | "today"
@@ -68,7 +68,7 @@ const TAB_DEFINITIONS: TabDefinition[] = [
     name: "finance",
     path: "/(tabs)/finance",
     icon: "wallet-outline",
-    label: "Finance",
+    label: "Money",
     testID: "tab-finance",
   },
   {
@@ -100,10 +100,10 @@ function TabLabel({ label, focused }: { label: string; focused: boolean }) {
   return (
     <Text
       style={{
-        fontSize: 11,
+        ...typography.small,
         marginTop: 2,
         color: focused ? colors.onSurface : colors.onSurfaceTertiary,
-        fontWeight: focused ? "600" : "400",
+        fontFamily: focused ? fonts.bodyBold : fonts.body,
       }}
     >
       {label}
@@ -259,14 +259,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg,
     paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.xxl, gap: spacing.md,
   },
-  chooserTitle: { fontFamily: fonts.displayBold, fontSize: 24, fontWeight: "700", color: colors.onSurface },
-  chooserSubtitle: { fontSize: 13, color: colors.onSurfaceSecondary, marginBottom: spacing.sm },
+  chooserTitle: { ...typography.title, fontFamily: fonts.displayBold, color: colors.onSurface },
+  chooserSubtitle: { ...typography.small, color: colors.onSurfaceSecondary, marginBottom: spacing.sm },
   chooserRow: {
     flexDirection: "row", alignItems: "center", gap: spacing.md,
     backgroundColor: colors.surfaceSecondary, padding: spacing.lg, borderRadius: radius.md,
   },
-  chooserRowTitle: { fontSize: 15, fontWeight: "600", color: colors.onSurface },
-  chooserRowText: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
+  chooserRowTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  chooserRowText: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
   chooserCancel: { alignItems: "center", paddingVertical: spacing.md, marginTop: spacing.xs },
-  chooserCancelText: { color: colors.onSurfaceSecondary, fontSize: 14 },
+  chooserCancelText: { ...typography.small, color: colors.onSurfaceSecondary },
 });

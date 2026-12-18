@@ -6,7 +6,7 @@ import InboxItemRow from "@/src/components/InboxItemRow";
 import { api, ApiError, InboxDumpResponse } from "@/src/lib/api";
 import { formStyles as fs } from "@/src/lib/formStyles";
 import { getSaved, markSaved } from "@/src/lib/welcome";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography } from "@/src/lib/theme";
 
 const newDumpId = () =>
   `dump-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
@@ -60,7 +60,7 @@ export default function DumpStep({ nav }: { nav: StepNav }) {
   if (alreadySent) {
     return (
       <WelcomeShell nav={nav} title="Empty your head" primaryLabel="Continue" onPrimary={nav.next}>
-        <Text style={{ fontSize: 14, color: colors.onSurfaceSecondary }} testID="welcome-already-saved">
+        <Text style={{ ...typography.small, color: colors.onSurfaceSecondary }} testID="welcome-already-saved">
           Already sorted. Add more any time with the + button.
         </Text>
       </WelcomeShell>
@@ -70,7 +70,7 @@ export default function DumpStep({ nav }: { nav: StepNav }) {
   return (
     <WelcomeShell nav={nav} title="Empty your head" subtitle="Type everything on your mind. Hymn will sort it." primaryLabel="Sort it" onPrimary={sortIt} primaryDisabled={!text.trim()} busy={busy} error={error}>
       <TextInput
-        style={[fs.notes, { minHeight: 240, textAlignVertical: "top", fontSize: 16 }]}
+        style={[fs.notes, { ...typography.body, minHeight: 240, textAlignVertical: "top" }]}
         value={text}
         onChangeText={setText}
         multiline

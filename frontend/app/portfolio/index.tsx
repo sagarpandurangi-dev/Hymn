@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import { CURRENCY_LABEL } from "@/src/lib/portfolio/constants";
 import CurrencyPickerModal from "@/src/components/portfolio/CurrencyPickerModal";
 import {
@@ -107,20 +107,18 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
   },
-  title: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "700" },
+  title: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl, gap: spacing.md },
   sectionHead: {
+    ...typography.label,
     marginTop: spacing.xl,
-    fontSize: 12,
     color: colors.onSurfaceSecondary,
     letterSpacing: 1.2,
-    fontWeight: "700",
-    textTransform: "uppercase",
   },
   currencyRow: {
     flexDirection: "row", alignItems: "center", gap: spacing.md,
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.md,
     padding: spacing.lg,
   },
-  currencyLabel: { flex: 1, fontSize: 15, color: colors.onSurface, fontWeight: "600" },
+  currencyLabel: { ...typography.small, fontFamily: fonts.bodyBold, flex: 1,  color: colors.onSurface },
 });

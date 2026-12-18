@@ -6,6 +6,7 @@ import { PlannedItem } from "@/src/lib/api";
 import { FoldAmount, FoldPill, FoldRow } from "@/src/components/finance/foldUi";
 import { financeColors, financeType } from "@/src/lib/finance/theme";
 import { plannedMoney, plannedSigned, plannedWhen } from "@/src/components/finance/PlannedItemForm";
+import { typography, fonts } from "@/src/lib/theme";
 
 const num = (v: unknown) => {
   const n = Number(v ?? 0);
@@ -123,5 +124,5 @@ const styles = StyleSheet.create({
   title: { maxWidth: 180 },
   actions: { flexDirection: "row" },
   action: { width: 72, alignItems: "center", justifyContent: "center", gap: 2 },
-  actionText: { color: financeColors.card, fontSize: 12, fontWeight: "700" },
+  actionText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.card },
 });
