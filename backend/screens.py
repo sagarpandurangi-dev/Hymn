@@ -267,4 +267,4 @@ async def life_screen(current_user: dict = Depends(get_current_user)):
                                    ("plans", "Plans", "planner", _area_plans)):
         got = await _safe(fn(db, current_user, today), key) or {"line": "", "status": "quiet"}
         areas.append({"key": key, "title": title, "screen": screen, **got})
-    return {"areas": areas}
+    return {"areas": areas, "cards": areas}          # the app (design pass) reads "cards"

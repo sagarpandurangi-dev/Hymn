@@ -40,7 +40,13 @@ def test_days_and_durations():
 
 
 @pytest.fixture()
-def me(client):
+def me(client, monkeypatch):
+    # The screens use the person's own clock (India by default); pin it to midday
+    # on the test's TODAY so late-evening UTC runs don't land on tomorrow.
+    import screens
+    from datetime import datetime, time
+    from zoneinfo import ZoneInfo
+    monkeypatch.setattr(screens, "_local", lambda user: datetime.combine(TODAY, time(12), tzinfo=ZoneInfo("Asia/Kolkata")))
     b = client.post("/api/auth/signup", json={"name": "Sagar", "email": "today@example.com", "password": "correct-horse-battery",
                                               "security_question": "Q?", "security_answer": "A"}).json()
     return {"Authorization": f"Bearer {b['access_token']}"}
@@ -86,7 +92,9 @@ def test_today_falls_back_to_a_payment_due_and_says_nothing_when_empty(client, m
 
 
 def test_life_says_how_each_area_is_going(client, me):
-    areas = {a["key"]: a for a in client.get("/api/screens/life", headers=me).json()["areas"]}
+    body = client.get("/api/screens/life", headers=me).json()
+    assert body["cards"] == body["areas"]                     # the app reads "cards"
+    areas = {a["key"]: a for a in body["areas"]}
     assert list(areas) == ["health", "family", "learning", "work", "plans"]
     assert all(a["status"] == "setup" for a in areas.values())
     assert areas["family"]["line"] == "Add the people who matter most."
