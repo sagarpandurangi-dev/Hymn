@@ -139,3 +139,7 @@ Hymn is an Android/mobile app foundation that helps a person remember what they 
 ## Premium (Dec 2026)
 - app/premium.tsx (plans, limits table, prices, web checkout via expo-web-browser, cancel for razorpay, redeem code). Me → Premium row (planLine in src/lib/premium.ts). Today trial line.
 - Any 403 mentioning Premium (outside /billing) → PremiumHost sheet with "See Premium" (src/lib/premium.ts bus, hooked in api.ts request).
+
+## Purpose (Dec 2026)
+- app/life/purpose/index.tsx (causes setup, Near you with cause filters, group cards: Join/Add as task/Report sheet, My groups edit/delete), app/life/purpose/group.tsx (add/edit; body uses cause_tag, commitment key, join_link, sensitive). Life tab Purpose card (groups near you count or invitation).
+- QA account now has causes Animals + Hunger, Bengaluru (set while testing).

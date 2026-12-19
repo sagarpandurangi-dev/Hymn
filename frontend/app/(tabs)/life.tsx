@@ -22,6 +22,7 @@ const LOOKS: Record<string, Look> = {
   people: { icon: "people-outline", tint: colors.accentSoft, path: "/life/family", name: "Family" },
   learning: { icon: "school-outline", tint: colors.tintLearning, path: "/life/learning", name: "Learning" },
   work: { icon: "briefcase-outline", tint: colors.tintWork, path: "/life/work", name: "Work" },
+  purpose: { icon: "hand-left-outline", tint: colors.successSoft, path: "/life/purpose", name: "Purpose" },
   plans: { icon: "map-outline", tint: colors.accentSoft, path: "/planner", name: "Plans" },
 };
 
@@ -60,10 +61,11 @@ export default function LifeScreen() {
 
   const [refreshing, setRefreshing] = useState(false);
   const load = useCallback(async () => {
-    const [screen, learning, workWeek] = await Promise.all([
+    const [screen, learning, workWeek, purpose] = await Promise.all([
       api.getLifeScreen().catch(() => null),
       api.listLearning().catch(() => null),
       api.getWorkWeek().catch(() => null),
+      api.purposeGroups().catch(() => null),
     ]);
     const list = screen ? (Array.isArray(screen) ? screen : (screen as any)?.areas ?? screen?.cards ?? []) : [];
     let next: LifeScreenCard[] = list.length ? list : FALLBACK;
@@ -75,6 +77,12 @@ export default function LifeScreen() {
     }
     // Work: the week's summary.
     if (workWeek?.summary) next = next.map((c) => (c.key === "work" ? { ...c, line: workWeek.summary } : c));
+    // Purpose: groups near you, or an invitation.
+    const nearby = Array.isArray(purpose?.groups) ? purpose.groups.length : 0;
+    const purposeLine = nearby ? `${nearby} group${nearby === 1 ? "" : "s"} near you` : "Find people doing good near you";
+    next = next.some((c) => c.key === "purpose")
+      ? next.map((c) => (c.key === "purpose" ? { ...c, line: purposeLine } : c))
+      : [...next.filter((c) => c.key !== "plans"), { key: "purpose", title: "Purpose", line: purposeLine, status: "ok" }, ...next.filter((c) => c.key === "plans")];
     setCards(next);
   }, []);
 

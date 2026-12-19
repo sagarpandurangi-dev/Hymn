@@ -615,6 +615,18 @@ export const api = {
   getFinanceScreen: () =>
     request<{ dashboard: any; planned_upcoming: PlannedItem[]; planned_this_month: PlannedMonth[]; headline?: FinanceHeadline | null }>("/screens/finance", { auth: true }),
   getTodayScreen: () => request<TodayScreen>("/screens/today", { auth: true }),
+  // Purpose.
+  getPurposeProfile: () => request<any>("/purpose/profile", { auth: true }),
+  setPurposeProfile: (body: { causes: string[]; city: string }) => request<any>("/purpose/profile", { method: "PUT", body, auth: true }),
+  purposeCauses: () => request<any>("/purpose/causes", { auth: true }),
+  purposeGroups: (causes?: string[]) =>
+    request<any>(`/purpose/groups${causes && causes.length ? `?${causes.map((c) => `cause=${encodeURIComponent(c)}`).join("&")}` : ""}`, { auth: true }),
+  myPurposeGroups: () => request<any>("/purpose/groups/mine", { auth: true }),
+  addPurposeGroup: (body: Record<string, any>) => request<any>("/purpose/groups", { method: "POST", body, auth: true }),
+  updatePurposeGroup: (id: string, body: Record<string, any>) => request<any>(`/purpose/groups/${encodeURIComponent(id)}`, { method: "PATCH", body, auth: true }),
+  deletePurposeGroup: (id: string) => request<any>(`/purpose/groups/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  purposeGroupTask: (id: string) => request<any>(`/purpose/groups/${encodeURIComponent(id)}/task`, { method: "POST", auth: true }),
+  reportPurposeGroup: (id: string, reason: string) => request<any>(`/purpose/groups/${encodeURIComponent(id)}/report`, { method: "POST", body: { reason }, auth: true }),
   // Premium.
   getBilling: () => request<any>("/billing", { auth: true }),
   getPlans: () => request<any>("/billing/plans"),
