@@ -245,16 +245,19 @@ def test_days_learn_then_revise_then_practise(client, server, user, ai):
     # 6 h/week over 6 days = 60 min: two subjects interleaved.
     assert t["minutes"] == 60 and {s["subject"] for s in t["sessions"]} == {"Road rules", "Driving practice"}
     signs = next(s for s in t["sessions"] if s["chapter"] == "Signs")
+    assert signs["kind"] == "new_chapter"
     r = client.post(f"/api/learning/{j['id']}/sessions", headers=h, json={
-        "kind": "learn", "chapter_key": signs["chapter_key"], "minutes": 60, "date": _day(0)}).json()
+        "kind": "new_chapter", "chapter_key": signs["chapter_key"], "minutes": 60, "date": _day(0)}).json()
     assert r["chapter"]["learned_on"] == _day(0) and r["chapter"]["next_review"] == _day(1)
     t2 = client.get(f"/api/learning/{j['id']}/today?date={_day(1)}", headers=h).json()
     first = t2["sessions"][0]
-    assert (first["kind"], first["chapter"], first["minutes"]) == ("review", "Signs", 12)   # 20% of 60, revision first
+    assert (first["server_kind"], first["chapter"], first["minutes"]) == ("review", "Signs", 12)   # 20% of 60, first
+    # The app's names: a spaced review is "revision" (rated), titled by the chapter.
+    assert (first["kind"], first["title"], first["subject_title"]) == ("revision", "Signs", "Road rules")
     assert client.post(f"/api/learning/{j['id']}/sessions", headers=h, json={
-        "kind": "review", "chapter_key": first["chapter_key"], "minutes": 12, "date": _day(1)}).status_code == 400
+        "kind": "revision", "chapter_key": first["chapter_key"], "minutes": 12, "date": _day(1)}).status_code == 400
     r = client.post(f"/api/learning/{j['id']}/sessions", headers=h, json={
-        "kind": "review", "chapter_key": first["chapter_key"], "minutes": 12, "date": _day(1), "rating": "ok"}).json()
+        "kind": "revision", "chapter_key": first["chapter_key"], "minutes": 12, "date": _day(1), "rating": "ok"}).json()
     assert r["chapter"]["next_review"] == _day(8)
     # Missed: a review not done stays due, marked overdue.
     t3 = client.get(f"/api/learning/{j['id']}/today?date={_day(10)}", headers=h).json()
@@ -357,3 +360,28 @@ def test_structure_reply_is_read_and_checked(monkeypatch):
     with pytest.raises(AssistantUnavailable):
         asyncio.run(learning_ai.structure("CA", "CA", "exam", {}, TODAY.isoformat()))
     assert calls["n"] == 2                                                  # one retry, then give up
+
+
+def test_the_review_screen_reads_its_own_names(client, user, ai):
+    """The app (prompt Q) reads check.message/kind/stage_key, top-level facts, stage
+    title/hours_needed/verdict/options{label, patch}, subject hours and plan.phases[]."""
+    h = user["headers"]
+    j, v = _start(client, user)                                         # 10 h/week: short
+    windows = next(c for c in v["checks"] if c["key"] == "fact:windows")
+    assert windows["message"] == windows["what"] and windows["kind"] == "confirm"
+    assert {f["key"] for f in v["facts"]} == {"windows", "pass"}
+    g2 = next(s for s in v["plan"]["stages"] if s["key"] == "g2")
+    assert (g2["title"], g2["hours_needed"], g2["verdict"]) == ("Group II", g2["hours"], "short")
+    assert all(x["hours"] == x["total"] for x in g2["subjects"])
+    more = next(o for o in g2["options"] if o["key"] == "study_more")
+    assert more["label"].startswith("Study about") and more["patch"] == {"weekly_hours": g2["needs_weekly_hours"]}
+    phases = v["plan"]["phases"]
+    assert phases and {"title", "start", "end"} <= set(phases[0]) and phases[0]["title"].startswith("Group I")
+    # A chosen fact shows its chosen value; a missing exam date names its stage.
+    after = client.patch(f"/api/learning/{j['id']}", headers=h, json={"fact_choices": {"windows": "Jan, May, Sep"}}).json()
+    assert next(f for f in after["facts"] if f["key"] == "windows")["value"] == "Jan, May, Sep"
+    assert app_check_stage_key() == "g1"
+
+
+def app_check_stage_key():
+    return learning.app_check({"key": "date:g1", "level": "error", "what": "x"})["stage_key"]

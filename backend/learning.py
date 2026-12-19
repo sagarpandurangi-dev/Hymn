@@ -421,13 +421,54 @@ async def _free_week_hours(db, uid: str) -> Optional[float]:
     return (time_reports.WEEK - committed) / 60
 
 
+def app_check(c: dict) -> dict:
+    """Also under the names the app reads: message, kind, stage_key (date checks)."""
+    out = {**c, "message": c["what"], "kind": c["level"]}
+    if c["key"].startswith("date:"):
+        out["stage_key"] = c["key"][5:]
+    return out
+
+
+PHASE_NAMES = [("learning_from", "Learning"), ("practice_from", "Practice and mocks"),
+               ("revision_1_from", "First revision"), ("revision_2_from", "Final revision")]
+
+
+def app_plan(plan: dict) -> dict:
+    """The plan, plus the names the app's review screen reads: per stage title,
+    hours_needed, verdict, options {label, patch}; per subject hours; and
+    plan.phases as a list {title, start, end}."""
+    stages, phases_list = [], []
+    for st in plan["stages"]:
+        row = {**st, "title": st["name"], "hours_needed": st["hours"],
+               "verdict": "short" if st.get("fits") is False else "fits",
+               "subjects": [{**x, "hours": x.get("total")} for x in st.get("subjects", [])]}
+        if st.get("fits") is False:
+            opts = []
+            for o in plan.get("options", []):
+                patch = {"study_more": {"weekly_hours": st.get("needs_weekly_hours")},
+                         "later": {"stage_dates": {st["key"]: st.get("would_fit_by")}}}.get(o["option"])
+                opts.append({"label": o["what"], "key": o["option"], **({"patch": patch} if patch else {})})
+            row["options"] = opts
+        ph = st.get("phases") or {}
+        marks = [(name, ph.get(k)) for k, name in PHASE_NAMES if ph.get(k)]
+        for i, (name, start) in enumerate(marks):
+            end = marks[i + 1][1] if i + 1 < len(marks) else st.get("exam_date")
+            title = name if len(plan["stages"]) == 1 else f"{st['name']}: {name}"
+            phases_list.append({"title": title, "stage_key": st["key"], "start": start, "end": end})
+        stages.append(row)
+    return {**plan, "stages": stages, "phases": phases_list}
+
+
 async def _view(db, j: dict) -> dict:
     today = date_type.today()
     out = {k: v for k, v in j.items() if k not in ("user_id", "questions_cache")}
     if j.get("structure"):
-        out["checks"] = checks(j, today)
-        out["plan"] = compute(j, today, await _free_week_hours(db, j["user_id"]))
+        out["checks"] = [app_check(c) for c in checks(j, today)]
+        out["plan"] = app_plan(compute(j, today, await _free_week_hours(db, j["user_id"])))
         out["can_start"] = not out["checks"]
+        chosen = j.get("fact_choices") or {}
+        out["facts"] = [{**f, "value": chosen.get(f["key"], f.get("value"))}
+                        for f in j["structure"].get("facts", [])]
         if j["status"] == "active":
             out["pace"] = pace(j, today)
     return out
@@ -598,17 +639,39 @@ async def today_sessions(jid: str, date: Optional[str] = None, current_user: dic
     if day is None:
         raise HTTPException(status_code=400, detail="Dates must be YYYY-MM-DD.")
     sessions = day_sessions(j, day)
-    return {"date": day.isoformat(), "sessions": sessions, "minutes": sum(s["minutes"] for s in sessions),
-            "pace": pace(j, day)}
+    return {"date": day.isoformat(), "sessions": [app_session(x) for x in sessions],
+            "minutes": sum(s["minutes"] for s in sessions), "pace": pace(j, day)}
+
+
+APP_KIND = {"review": "revision", "learn": "new_chapter", "practice": "practice", "revision": "final_revision"}
+
+
+def app_session(x: dict) -> dict:
+    """A session as the app's Today screen reads it: its kind names (a spaced
+    review is "revision", rated Easy/OK/Hard), title = the chapter, subject_title."""
+    return {**x, "kind": APP_KIND.get(x["kind"], x["kind"]), "server_kind": x["kind"],
+            "title": x.get("chapter"), "subject_title": x.get("subject")}
 
 
 class SessionDone(BaseModel):
-    kind: Literal["learn", "review", "practice", "revision"]
+    # Server names, plus the app's (Today screen): new_chapter = learn, final_revision = revision,
+    # and "revision" with a chapter (no subject) = a spaced review.
+    kind: Literal["learn", "review", "practice", "revision", "new_chapter", "final_revision"]
     chapter_key: Optional[str] = None
     subject_key: Optional[str] = None          # practice / revision
     minutes: int = Field(ge=1, le=600)
     date: str
     rating: Optional[Literal["easy", "ok", "hard"]] = None   # reviews
+
+
+def server_kind(body: "SessionDone") -> str:
+    if body.kind == "new_chapter":
+        return "learn"
+    if body.kind == "final_revision":
+        return "revision"
+    if body.kind == "revision" and body.chapter_key and not body.subject_key:
+        return "review"
+    return body.kind
 
 
 @learning_router.post("/{jid}/sessions", status_code=201)
@@ -621,6 +684,7 @@ async def session_done(jid: str, body: SessionDone, current_user: dict = Depends
     day = _d(body.date)
     if day is None:
         raise HTTPException(status_code=400, detail="Dates must be YYYY-MM-DD.")
+    body = body.model_copy(update={"kind": server_kind(body)})
     chs = {c["key"]: c for c in chapters_of(j, day)}
     prog = dict(j.get("progress") or {})
     sp = dict(j.get("subject_progress") or {})
