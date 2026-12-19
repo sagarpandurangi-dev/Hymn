@@ -21,11 +21,14 @@ Any of: `confirmed[]`, `fact_choices{}`, `stage_dates{stage: date}`, `estimates{
 400 with `detail.checks` if anything is left to confirm. Adds tasks for requirements (articleship, registration…) and fees to planned money. Status `active`.
 
 ## 5. Every day
-- `GET /api/learning/{id}/today?date=` → `{sessions: [{kind: review|learn|practice|revision, chapter_key, subject_key?, subject, chapter, minutes, overdue_days?}], minutes, pace{learned_hours, expected_hours, status: on_track|behind|ahead, behind_hours}}`. Revisions come first.
+- `GET /api/learning/{id}/today?date=` → `{sessions: [{kind: revision (spaced review, rated)|new_chapter|practice|final_revision (the app's names; server_kind has review|learn|practice|revision), title (chapter), subject_title, chapter_key, subject_key?, subject, chapter, minutes, overdue_days?}], minutes, pace{learned_hours, expected_hours, status: on_track|behind|ahead, behind_hours}}`. Revisions come first.
 - For a revision: `GET /api/learning/{id}/chapters/{chapter_key}/questions` → `{questions: [{question, answer}]}` — show the question, the person answers in their head, then reveals the answer. 503 → "revise from your notes".
-- When done: `POST /api/learning/{id}/sessions` `{kind, chapter_key | subject_key, minutes, date, rating: easy|ok|hard (revisions)}` → `{chapter: {learned, learned_on, step, next_review}, pace}`. Buttons after a revision: **Easy / OK / Hard**.
+- When done: `POST /api/learning/{id}/sessions` `{kind (either name set; "revision" with a chapter_key = a spaced review), chapter_key | subject_key, minutes, date, rating: easy|ok|hard (revisions)}` → `{chapter: {learned, learned_on, step, next_review}, pace}`. Buttons after a revision: **Easy / OK / Hard**.
 - `GET /api/learning` → journeys with `pace` and `today_minutes`. `GET /api/learning/{id}` → everything. `DELETE /api/learning/{id}` stops it (open tasks and planned fees go; history stays).
 
 ## Elsewhere
 - Study time counts as **Learning** in the weekly time statements, and (with the health consent) as Health's "Learning something new".
 - Nudge setting `learning` (`{enabled, time}`, default 07:00): "CA: 70 min today — FR: Leases (revise) · …"; requirement deadlines 14 and 3 days before. Push `data`: `{screen: "learning", journey_id}`.
+
+
+The journey view also carries the names the app's review screen reads: `checks[].message/kind/stage_key`, top-level `facts[]` (chosen value applied), per stage `title`, `hours_needed`, `verdict`, `options[{label, key, patch?}]`, per subject `hours`, and `plan.phases[{title, stage_key, start, end}]`.
