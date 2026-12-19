@@ -68,7 +68,7 @@ with a CA.
 | Route | What |
 |---|---|
 | `GET /api/billing/plans` (no sign-in) | prices, trial days, Premium-only features, limits (free / premium) |
-| `GET /api/billing` | `plan`, `premium_until`, `source` (manual / trial / beta / promo / subscription), `in_trial`, `trial_days_left`, `founding_member`, `subscription` {provider, plan, status, renews_on, ends_on, store}, `prices` (founding only for founding members), `can_buy_on_web`, `limits` |
+| `GET /api/billing` | `plan`, `premium_until`, `source` (manual / trial / beta / promo / subscription), `in_trial`, `trial_days_left`, `had_trial` (offer "try free" only when false), `founding_member`, `subscription` {provider, plan, status, renews_on, ends_on, store}, `prices` (founding only for founding members), `can_buy_on_web`, `limits` |
 | `POST /api/billing/checkout {plan: monthly|yearly}` | creates a Razorpay subscription → `{subscription_id, key_id, short_url, plan, amount_inr}`; open `short_url`. Founding members buying yearly get the founding plan. 503 until set up; 409 if already paying |
 | `POST /api/billing/cancel` | website subscriptions: cancel at the end of the period. Store subscriptions: 409 "cancel it in Google Play / the App Store" |
 | `POST /api/billing/redeem {code}` | promo code → free Premium days (once per person) |

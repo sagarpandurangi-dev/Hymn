@@ -416,6 +416,16 @@ async def cancel_leave(lid: str, current_user: dict = Depends(get_current_user))
     return {"detail": "Cancelled"}
 
 
+@work_router.get("/leave")
+async def list_leave(role_id: Optional[str] = None, current_user: dict = Depends(get_current_user)):
+    """Booked leave, newest first (cancelled ones left out), optionally for one role."""
+    q = {"user_id": current_user["id"], "status": {"$ne": "cancelled"}}
+    if role_id:
+        q["role_id"] = role_id
+    rows = await get_db().work_leave.find(q, {"_id": 0, "user_id": 0}).to_list(length=None)
+    return sorted(rows, key=lambda r: r.get("from") or "", reverse=True)
+
+
 async def leave_left(db, uid: str, by: Optional[date_type] = None) -> List[dict]:
     """Leave left per role and type (for the planner)."""
     today = date_type.today()
@@ -449,6 +459,16 @@ async def add_win(body: WinIn, current_user: dict = Depends(get_current_user)):
     await db.work_wins.insert_one(dict(doc))
     doc.pop("user_id")
     return doc
+
+
+@work_router.get("/wins")
+async def list_wins(role_id: Optional[str] = None, current_user: dict = Depends(get_current_user)):
+    """Wins, newest first, optionally for one role."""
+    q = {"user_id": current_user["id"]}
+    if role_id:
+        q["role_id"] = role_id
+    rows = await get_db().work_wins.find(q, {"_id": 0, "user_id": 0}).to_list(length=None)
+    return sorted(rows, key=lambda r: (r.get("date") or "", r.get("created_at") or ""), reverse=True)
 
 
 @work_router.delete("/wins/{wid}")

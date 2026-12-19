@@ -11,15 +11,30 @@ import json
 import logging
 import os
 import re
-from typing import List, Literal, Optional
+from typing import Annotated, List, Literal, Optional
 
 import anthropic
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
 
 import claude_client
 from claude_client import AssistantUnavailable
 
 logger = logging.getLogger(__name__)
+
+
+def _lenient_number(default: float):
+    """Numbers as the AI writes them: 9000, "9000", "₹9,000", "Rs 1,500 + GST", "60 hours".
+    The first number counts (commas ignored); no number at all → the default."""
+    def parse(v):
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            return v
+        m = re.search(r"\d+(?:\.\d+)?", str(v).replace(",", ""))
+        return float(m.group(0)) if m else default
+    return BeforeValidator(parse)
+
+
+Num = Annotated[float, _lenient_number(0.0)]
+Weight = Annotated[float, _lenient_number(1.0)]
 
 # Getting an exam's facts right matters more than cost (one call per
 # journey); questions and recall questions are cheap model work.
@@ -81,17 +96,17 @@ class Chapter(BaseModel):
     model_config = ConfigDict(coerce_numbers_to_str=True)
     key: str
     name: str
-    weight: float = 1.0                        # relative size within the subject
+    weight: Weight = 1.0                       # relative size within the subject
 
 
 class Subject(BaseModel):
     model_config = ConfigDict(coerce_numbers_to_str=True)
     key: str
     name: str
-    class_hours: float = 0                     # guided hours (classes, instructor)
-    self_study_hours: float = 0                # own study / practice
+    class_hours: Num = 0                     # guided hours (classes, instructor)
+    self_study_hours: Num = 0                # own study / practice
     hours_source: str = ""                     # URL, or "" when it's your estimate
-    exam_hours: float = 0                      # length of its exam paper, if any
+    exam_hours: Num = 0                      # length of its exam paper, if any
     chapters: List[Chapter] = Field(default_factory=list)
 
 
@@ -109,7 +124,7 @@ class Requirement(BaseModel):
     what: str                                  # "Complete articleship", "Hold learner's licence 30 days"
     due: str = ""                              # YYYY-MM-DD it must be done by, if known
     source_url: str = ""
-    fee: float = 0
+    fee: Num = 0
 
 
 class Structure(BaseModel):

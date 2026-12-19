@@ -411,6 +411,7 @@ Add Premium to the app.
 5. "Have a code?" → POST /api/billing/redeem {code} → show its detail; 400 shows the server's message.
 6. Anywhere the server answers 403 with a detail that mentions Premium, show that message with a "See Premium" button to this screen.
 7. Today: a small line while in_trial: "Premium trial: N days left" → the Premium screen.
+8. Work fix: load a job's wins from GET /api/work/wins?role_id=<id> and its booked leave from GET /api/work/leave?role_id=<id> (both newest first) instead of the list kept on the phone; drop that local list.
 
 Tell me what you changed.
 ```
@@ -428,6 +429,8 @@ Build Purpose (Life tab → Purpose): find local groups already doing work you c
 3. Add a group (from the empty state and a "+ Add a group" link under the list): name, cause (chips), area, city, how often (commitments from GET /api/purpose/causes), short description (280 characters with a counter), link (WhatsApp, Instagram or website), and a checkbox "This group works with children or vulnerable people" (sensitive). POST /api/purpose/groups. Show a 400's detail under the form (e.g. "Groups on Hymn can only ask for time, not money."). After saving: if status is "pending" say "Thanks. Hymn checks groups that work with children or vulnerable people before others can see them."
 4. My groups (GET /api/purpose/groups/mine): each with its status_note when there is one; Edit (PATCH /api/purpose/groups/{id}) and Delete (DELETE, ask once).
 5. Life tab: a Purpose card ("Find people doing good near you", or the number of groups near you).
+6. Work fix: load a job's wins from GET /api/work/wins?role_id=<id> and its booked leave from GET /api/work/leave?role_id=<id> (both newest first) instead of the list kept on the phone; drop that local list.
+7. Premium fix: show "Try every Premium feature free…" only when GET /api/billing has had_trial false.
 
 Tell me what you changed.
 ```

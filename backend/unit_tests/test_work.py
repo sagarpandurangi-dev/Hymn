@@ -119,6 +119,9 @@ def test_leave_balances_expiry_and_the_planner(client, server, user):
                                                           "from": _iso(next_mon), "to": _iso(next_mon), "days": 30})
     assert big.json()["warning"]
     client.delete(f"/api/work/leave/{big.json()['id']}", headers=h)
+    booked = client.get(f"/api/work/leave?role_id={role['id']}", headers=h).json()   # cancelled one left out
+    assert len(booked) == 2 and big.json()["id"] not in {b["id"] for b in booked} and "user_id" not in booked[0]
+    assert client.get("/api/work/leave?role_id=someone-else", headers=h).json() == []
     out = asyncio.run(plan_assistant.run_tool(server.db, {"id": user["id"]}, {"id": "c"}, "check_leave", {"days": 10}))
     assert out["fits"] is True and {b["label"] for b in out["leave"]} == {"Earned", "Casual"}
     facts = {f["key"]: f for f in asyncio.run(plan_assistant.get_context(server.db, {"id": user["id"]}))["facts"]}
@@ -146,6 +149,9 @@ def test_wins_feed_the_appraisal_pack(client, server, user):
     pack = client.get(f"/api/work/roles/{role['id']}/appraisal-pack", headers=h).json()
     assert pack["wins"] == 2 and pack["learning"] == [{"journey": "CA", "hours": 1.5}]
     assert sum(len(m["wins"]) for m in pack["wins_by_month"]) == 2
+    wins = client.get(f"/api/work/wins?role_id={role['id']}", headers=h).json()       # newest first
+    assert [w["text"] for w in wins] == ["Trained 3 juniors", "Closed the Q2 audit two weeks early"]
+    assert client.get("/api/work/wins", headers={"Authorization": "Bearer nope"}).status_code == 401
 
 
 # --- Payslips ---------------------------------------------------------------------------------

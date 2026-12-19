@@ -305,6 +305,7 @@ async def my_billing(current_user: dict = Depends(get_current_user)):
         "source": "manual" if user.get("plan") else user.get("premium_source"),
         "in_trial": in_trial,
         "trial_days_left": math.ceil((trial_end - now).total_seconds() / 86400) if in_trial else 0,
+        "had_trial": trial_end is not None,          # the app offers "try free" only when false
         "founding_member": bool(user.get("founding_member")),
         "subscription": {"provider": sub["provider"], "plan": sub.get("plan"), "status": sub["status"],
                          "renews_on": None if sub.get("cancel_at_period_end") else sub.get("current_period_end"),
