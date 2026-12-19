@@ -8,15 +8,18 @@ checks the structure and does all the arithmetic and scheduling.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 from typing import List, Literal, Optional
 
 import anthropic
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 import claude_client
 from claude_client import AssistantUnavailable
+
+logger = logging.getLogger(__name__)
 
 # Getting an exam's facts right matters more than cost (one call per
 # journey); questions and recall questions are cheap model work.
@@ -65,6 +68,7 @@ async def intake(goal: str) -> Intake:
 # ---------------------------------------------------------------------------
 
 class Fact(BaseModel):
+    model_config = ConfigDict(coerce_numbers_to_str=True)
     key: str
     label: str
     value: str
@@ -74,12 +78,14 @@ class Fact(BaseModel):
 
 
 class Chapter(BaseModel):
+    model_config = ConfigDict(coerce_numbers_to_str=True)
     key: str
     name: str
     weight: float = 1.0                        # relative size within the subject
 
 
 class Subject(BaseModel):
+    model_config = ConfigDict(coerce_numbers_to_str=True)
     key: str
     name: str
     class_hours: float = 0                     # guided hours (classes, instructor)
@@ -90,6 +96,7 @@ class Subject(BaseModel):
 
 
 class Stage(BaseModel):
+    model_config = ConfigDict(coerce_numbers_to_str=True)
     key: str
     name: str                                  # "Group I", "Level I", "Learner's licence"
     exam_date: str = ""                        # YYYY-MM-DD of the target attempt, "" if unknown
@@ -98,6 +105,7 @@ class Stage(BaseModel):
 
 
 class Requirement(BaseModel):
+    model_config = ConfigDict(coerce_numbers_to_str=True)
     what: str                                  # "Complete articleship", "Hold learner's licence 30 days"
     due: str = ""                              # YYYY-MM-DD it must be done by, if known
     source_url: str = ""
@@ -137,14 +145,23 @@ Rules:
 - Keys: short snake_case."""
 
 
-def _first_json(text: str) -> dict:
-    m = re.search(r"\{.*\}", text, re.S)
-    if not m:
-        raise AssistantUnavailable("no JSON in answer")
-    try:
-        return json.loads(m.group(0))
-    except json.JSONDecodeError as exc:
-        raise AssistantUnavailable("bad JSON") from exc
+def _first_json(text: str, want: Optional[str] = None) -> dict:
+    """The first JSON object in the text (the one holding ``want``, if given),
+    skipping any prose, braces in prose or code fences around it."""
+    decoder = json.JSONDecoder()
+    first = None
+    for m in re.finditer(r"\{", text):
+        try:
+            obj, _ = decoder.raw_decode(text, m.start())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict):
+            if want is None or want in obj:
+                return obj
+            first = first or obj
+    if first is not None:
+        return first
+    raise AssistantUnavailable("no JSON in answer")
 
 
 async def structure(goal: str, title: str, shape: str, answers: dict, today: str) -> Structure:
@@ -156,10 +173,33 @@ async def structure(goal: str, title: str, shape: str, answers: dict, today: str
                                                  messages=[{"role": "user", "content": prompt}],
                                                  max_tokens=16000, effort="medium", tools=[WEB_SEARCH])
         try:
-            return Structure(**_first_json(text))
+            return read_structure(text)
         except (AssistantUnavailable, ValidationError, TypeError) as exc:
             last = exc
+            logger.warning("learning structure unreadable: %s", _why(exc))   # the reason only, never the text
     raise AssistantUnavailable(f"structure unreadable: {type(last).__name__}")
+
+
+def read_structure(text: str) -> Structure:
+    """The AI's answer → Structure. Tolerant of what models really send: prose or
+    code fences around the JSON, null for "not known", numbers where text is
+    expected."""
+    return Structure(**_drop_nulls(_first_json(text, want="stages")))
+
+
+def _drop_nulls(v):
+    if isinstance(v, dict):
+        return {k: _drop_nulls(x) for k, x in v.items() if x is not None}
+    if isinstance(v, list):
+        return [_drop_nulls(x) for x in v if x is not None]
+    return v
+
+
+def _why(exc: Exception) -> str:
+    if isinstance(exc, ValidationError):
+        e = exc.errors()[0]
+        return f"{e.get('type')} at {'.'.join(str(p) for p in e.get('loc', ()))} ({exc.error_count()} errors)"
+    return f"{type(exc).__name__}: {str(exc)[:80]}"
 
 
 # ---------------------------------------------------------------------------
