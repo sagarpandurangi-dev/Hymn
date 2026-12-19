@@ -15,11 +15,13 @@ Keep work in its place: it pays for the life you want, it grows you, and it does
 ## Leave (employed roles)
 - `POST /api/work/leave` `{role_id, type, from, to, half_day, days?, reason}` → the leave with `days` (work days only; `days` overrides for holidays) and the type's `balance`; `warning` if it goes beyond.
 - `DELETE /api/work/leave/{id}` cancels.
+- `GET /api/work/leave?role_id=` → booked leave, newest first (cancelled left out).
 - Balances (on the role): `{type, label, per_year, carried_forward, taken, planned, left, year_ends, expiring?}` — `expiring` = days that will be lost at year end beyond the carry-forward limit.
 - The planner checks leave for plans that need time off.
 
 ## Wins and appraisals
 - `POST /api/work/wins` `{role_id, date, text}` (one line: "Closed the audit two weeks early"); `DELETE /api/work/wins/{id}`.
+- `GET /api/work/wins?role_id=` → wins, newest first.
 - `GET /api/work/roles/{id}/appraisal-pack?since=` → `{wins, wins_by_month[{month, wins[]}], learning[{journey, hours}], next_appraisal}`.
 
 ## Payslips (Premium, salaried)

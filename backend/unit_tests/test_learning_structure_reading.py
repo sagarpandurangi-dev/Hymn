@@ -15,10 +15,12 @@ BODY = {
     "facts": [{"key": "exam_window", "label": "Exam window", "value": 2027, "source_url": None,
                "sources_disagree": None, "alternatives": None}],
     "stages": [{"key": "foundation", "name": "Foundation", "exam_date": None, "exam_date_source": None,
-                "subjects": [{"key": "accounts", "name": "Accounting", "class_hours": "60", "self_study_hours": 80,
-                              "hours_source": None, "exam_hours": 3,
-                              "chapters": [{"key": "basics", "name": "Basics", "weight": None}]}]}],
-    "requirements": [{"what": "Register with ICAI", "due": None, "source_url": "https://icai.org", "fee": None}],
+                "subjects": [{"key": "accounts", "name": "Accounting", "class_hours": "about 60 hours", "self_study_hours": 80,
+                              "hours_source": None, "exam_hours": "3",
+                              "chapters": [{"key": "basics", "name": "Basics", "weight": None}, {"key": "x", "name": "X", "weight": "high"}]}]}],
+    "requirements": [{"what": "Register with ICAI", "due": None, "source_url": "https://icai.org", "fee": None},
+                     {"what": "Exam fee", "fee": "Rs 1,500 + GST"}, {"what": "Registration", "fee": "₹9,000"},
+                     {"what": "Books", "fee": "varies"}],
     "techniques": None,
 }
 
@@ -31,7 +33,8 @@ def test_prose_fences_nulls_and_numbers_are_read():
     stage = st.stages[0]
     assert stage.exam_date == "" and stage.subjects[0].class_hours == 60
     assert stage.subjects[0].chapters[0].weight == 1.0
-    assert st.requirements[0].fee == 0 and st.techniques == []
+    assert [r.fee for r in st.requirements] == [0, 1500, 9000, 0] and st.techniques == []
+    assert stage.subjects[0].exam_hours == 3 and stage.subjects[0].chapters[1].weight == 1.0
 
 
 def test_no_json_is_still_unavailable():

@@ -411,6 +411,7 @@ Add Premium to the app.
 5. "Have a code?" → POST /api/billing/redeem {code} → show its detail; 400 shows the server's message.
 6. Anywhere the server answers 403 with a detail that mentions Premium, show that message with a "See Premium" button to this screen.
 7. Today: a small line while in_trial: "Premium trial: N days left" → the Premium screen.
+8. Work fix: load a job's wins from GET /api/work/wins?role_id=<id> and its booked leave from GET /api/work/leave?role_id=<id> (both newest first) instead of the list kept on the phone; drop that local list.
 
 Tell me what you changed.
 ```
