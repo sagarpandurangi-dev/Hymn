@@ -606,6 +606,21 @@ export const api = {
   getFinanceScreen: () =>
     request<{ dashboard: any; planned_upcoming: PlannedItem[]; planned_this_month: PlannedMonth[]; headline?: FinanceHeadline | null }>("/screens/finance", { auth: true }),
   getTodayScreen: () => request<TodayScreen>("/screens/today", { auth: true }),
+  // Learning journeys.
+  listLearning: () => request<any[]>("/learning", { auth: true }),
+  startLearning: (goal: string) => request<any>("/learning", { method: "POST", body: { goal }, auth: true }),
+  answerLearning: (id: string, answers: Record<string, string>) =>
+    request<any>(`/learning/${encodeURIComponent(id)}/answers`, { method: "POST", body: { answers }, auth: true }),
+  getLearning: (id: string) => request<any>(`/learning/${encodeURIComponent(id)}`, { auth: true }),
+  patchLearning: (id: string, patch: Record<string, any>) =>
+    request<any>(`/learning/${encodeURIComponent(id)}`, { method: "PATCH", body: patch, auth: true }),
+  acceptLearning: (id: string) => request<any>(`/learning/${encodeURIComponent(id)}/accept`, { method: "POST", auth: true }),
+  deleteLearning: (id: string) => request<any>(`/learning/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  learningToday: (id: string) => request<any>(`/learning/${encodeURIComponent(id)}/today`, { auth: true }),
+  chapterQuestions: (id: string, chapterKey: string) =>
+    request<any>(`/learning/${encodeURIComponent(id)}/chapters/${encodeURIComponent(chapterKey)}/questions`, { auth: true }),
+  logLearningSession: (id: string, body: { kind: string; chapter_key?: string; subject_key?: string; minutes: number; date: string; rating?: string }) =>
+    request<any>(`/learning/${encodeURIComponent(id)}/sessions`, { method: "POST", body, auth: true }),
   getLifeScreen: () => request<LifeScreen>("/screens/life", { auth: true }),
   getFinancePosition: () => request<any>("/finance/position", { auth: true }),
   getFinanceMonthly: (month: string, currency: string) =>

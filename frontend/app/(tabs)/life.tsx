@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { SkeletonScreen } from "@/src/components/ui/Skeleton";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -10,6 +10,7 @@ import HeaderAvatar from "@/src/components/HeaderAvatar";
 import { api, type LifeScreenCard } from "@/src/lib/api";
 import { setHealthPerson } from "@/src/lib/healthPerson";
 import { routeFor } from "@/src/lib/screens";
+import { isActive, todayMinutes } from "@/src/lib/learning";
 import Text from "@/src/components/ui/Text";
 import Card from "@/src/components/ui/Card";
 
@@ -19,7 +20,7 @@ const LOOKS: Record<string, Look> = {
   health: { icon: "heart-outline", tint: colors.successSoft, path: "/life/health", name: "Health" },
   family: { icon: "people-outline", tint: colors.accentSoft, path: "/life/family", name: "Family" },
   people: { icon: "people-outline", tint: colors.accentSoft, path: "/life/family", name: "Family" },
-  learning: { icon: "school-outline", tint: colors.tintLearning, path: "/(tabs)/knowledge", name: "Learning" },
+  learning: { icon: "school-outline", tint: colors.tintLearning, path: "/life/learning", name: "Learning" },
   work: { icon: "briefcase-outline", tint: colors.tintWork, path: "/life/work", name: "Work" },
   plans: { icon: "map-outline", tint: colors.accentSoft, path: "/planner", name: "Plans" },
 };
@@ -57,19 +58,29 @@ function AreaCard({ card, wide, index = 0 }: { card: LifeScreenCard; wide?: bool
 export default function LifeScreen() {
   const [cards, setCards] = useState<LifeScreenCard[] | null>(null);
 
+  const [refreshing, setRefreshing] = useState(false);
+  const load = useCallback(async () => {
+    const [screen, learning] = await Promise.all([
+      api.getLifeScreen().catch(() => null),
+      api.listLearning().catch(() => null),
+    ]);
+    const list = screen ? (Array.isArray(screen) ? screen : (screen as any)?.areas ?? screen?.cards ?? []) : [];
+    let next: LifeScreenCard[] = list.length ? list : FALLBACK;
+    // Learning: "N min today" across active journeys.
+    const journeys = Array.isArray(learning) ? learning : [];
+    if (journeys.some(isActive)) {
+      const mins = todayMinutes(journeys);
+      next = next.map((c) => (c.key === "learning" ? { ...c, line: `${mins} min today`, status: "ok" } : c));
+    }
+    setCards(next);
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
-      let alive = true;
       // The Life tab always opens Health on my own records.
       setHealthPerson(null);
-      api.getLifeScreen()
-        .then((res) => {
-          const list = Array.isArray(res) ? res : (res as any)?.areas ?? res?.cards ?? [];
-          if (alive) setCards(list.length ? list : FALLBACK);
-        })
-        .catch(() => { if (alive) setCards(FALLBACK); });
-      return () => { alive = false; };
-    }, []),
+      load();
+    }, [load]),
   );
 
   const grid = (cards ?? []).filter((c) => c.key !== "plans");
@@ -77,7 +88,10 @@ export default function LifeScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />}
+      >
         <View style={styles.header}>
           <Text variant="title" testID="life-title">
             Your life<Text variant="title" color={colors.accent}> ॥</Text>

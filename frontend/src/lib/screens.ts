@@ -9,7 +9,7 @@ export const SCREEN_ROUTES: Record<string, string> = {
   plans: "/planner",
   planner: "/planner",
   health: "/life/health",
-  learning: "/(tabs)/knowledge",
+  learning: "/life/learning",
   "inbox/dump": "/inbox/dump",
   "inbox/review": "/inbox/review",
   review: "/inbox/review",
