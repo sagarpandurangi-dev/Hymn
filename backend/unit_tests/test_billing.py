@@ -91,7 +91,9 @@ def test_new_people_get_a_trial_that_ends(client, server):
     asyncio.run(server.db.users.update_one({"id": p["id"]}, {"$set": {"trial_until": (NOW - timedelta(hours=1)).isoformat()}}))
     asyncio.run(billing.refresh(server.db, p["id"]))
     me = _me(client, p)
-    assert me["plan"] == "free" and me["in_trial"] is False
+    assert me["plan"] == "free" and me["in_trial"] is False and me["had_trial"] is True   # no "try free" again
+    asyncio.run(server.db.users.update_one({"id": p["id"]}, {"$unset": {"trial_until": ""}}))
+    assert _me(client, p)["had_trial"] is False
 
 
 def test_the_beta_pass_and_founding_members(client, server, boss, asha):
