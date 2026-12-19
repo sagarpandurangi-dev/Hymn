@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import Constants from "expo-constants";
+import { showPremiumPrompt } from "./premium";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { getToken } from "./tokenStorage";
@@ -137,6 +138,8 @@ async function request<T>(
     else if (res.status === 503) message = serverText || "This is temporarily unavailable. Please try again shortly.";
     if (res.status === 413 || res.status === 429 || res.status === 503) showToast(message);
     if (res.status === 401 && auth && unauthorizedHandler) unauthorizedHandler();
+    // A Premium-only answer anywhere: offer the Premium screen.
+    if (res.status === 403 && /premium/i.test(message) && !path.startsWith("/billing")) showPremiumPrompt(message);
     throw { status: res.status, message } as ApiError;
   }
   return data as T;
@@ -612,6 +615,12 @@ export const api = {
   getFinanceScreen: () =>
     request<{ dashboard: any; planned_upcoming: PlannedItem[]; planned_this_month: PlannedMonth[]; headline?: FinanceHeadline | null }>("/screens/finance", { auth: true }),
   getTodayScreen: () => request<TodayScreen>("/screens/today", { auth: true }),
+  // Premium.
+  getBilling: () => request<any>("/billing", { auth: true }),
+  getPlans: () => request<any>("/billing/plans"),
+  checkout: (plan: "monthly" | "yearly") => request<any>("/billing/checkout", { method: "POST", body: { plan }, auth: true }),
+  cancelPremium: () => request<any>("/billing/cancel", { method: "POST", auth: true }),
+  redeemCode: (code: string) => request<any>("/billing/redeem", { method: "POST", body: { code }, auth: true }),
   // Work.
   listWorkRoles: () => request<any[]>("/work/roles", { auth: true }),
   getWorkRole: (id: string) => request<any>(`/work/roles/${encodeURIComponent(id)}`, { auth: true }),

@@ -8,7 +8,7 @@ import AccountDataSection from "@/src/components/AccountDataSection";
 import PamphletIdCard from "@/src/components/PamphletIdCard";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import Tap from "@/src/components/ui/Tap";
-import { InviteSection, PrivacySection, WhatsAppSection } from "@/src/components/me/MeExtras";
+import { InviteSection, PremiumRow, PrivacySection, WhatsAppSection } from "@/src/components/me/MeExtras";
 import Button from "@/src/components/ui/Button";
 import Shake from "@/src/components/ui/Shake";
 import Switch from "@/src/components/ui/Switch";
@@ -191,6 +191,7 @@ export default function MeScreen() {
         </View>
 
         <View style={styles.section}>
+          <PremiumRow />
           <WhatsAppSection />
           <InviteSection />
           <PrivacySection />

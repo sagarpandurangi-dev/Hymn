@@ -10,6 +10,7 @@ import { colors } from "@/src/lib/theme";
 import { AuthProvider, useAuth } from "@/src/lib/AuthContext";
 import { useNotificationTapNavigation } from "@/src/lib/push";
 import ToastHost from "@/src/components/ToastHost";
+import PremiumHost from "@/src/components/PremiumHost";
 import AppBottomNavigation, {
   type MainTabName,
 } from "@/src/components/AppBottomNavigation";
@@ -154,6 +155,7 @@ function AuthenticatedAppShell() {
         <Stack.Screen name="goals/merge" options={{ presentation: "modal", gestureEnabled: false }} />
       </Stack>
       <ToastHost />
+      <PremiumHost />
 
       {showRootBottomNavigation ? (
         <AppBottomNavigation

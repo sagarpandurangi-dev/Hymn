@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { Linking, Share, StyleSheet, View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
@@ -13,7 +13,27 @@ import Shake from "@/src/components/ui/Shake";
 import SectionLabel from "@/src/components/ui/SectionLabel";
 import { LinkButton } from "@/src/components/learning/bits";
 import { showToast } from "@/src/lib/toast";
+import { planLine } from "@/src/lib/premium";
 import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+
+/** Me → Premium: the plan in one line. */
+export function PremiumRow() {
+  const router = useRouter();
+  const [b, setB] = useState<any>(null);
+  useFocusEffect(useCallback(() => { api.getBilling().then(setB).catch(() => setB(null)); }, []));
+  return (
+    <View testID="me-premium">
+      <SectionLabel>Premium</SectionLabel>
+      <Tap onPress={() => router.push("/premium" as any)} style={[styles.row, { minHeight: 56 }]} testID="me-premium-open">
+        <View style={{ flex: 1 }}>
+          <Text>{b ? planLine(b) : "Premium"}</Text>
+          {b?.founding_member ? <Text variant="small" color={colors.accent} style={{ fontFamily: fonts.bodyBold }}>Founding member</Text> : null}
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceTertiary} />
+      </Tap>
+    </View>
+  );
+}
 
 /** Me → WhatsApp. Shown only when the server says it's available. */
 export function WhatsAppSection() {

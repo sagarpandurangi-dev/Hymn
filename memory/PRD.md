@@ -135,3 +135,7 @@ Hymn is an Android/mobile app foundation that helps a person remember what they 
 - Work: app/life/work (index week+quick buttons+roles, role form, [id] leave/wins/appraisal, payslip). No server list for wins or leave bookings → kept on the phone (AsyncStorage hymn.work.{leave|wins}.<role_id>); appraisal pack lists all wins.
 - QA account has a sample role "Analyst · QA Test Co" with an Earned leave type (created while testing).
 - Me: WhatsApp (only when available), Invite friends, Privacy demand switch. Notifications: daily_max + morning summary. Sign-up invite code. X-App-Version header. Plan "What and where" sheet. Pending account → events?lifecycle_status=pending_account_assignment.
+
+## Premium (Dec 2026)
+- app/premium.tsx (plans, limits table, prices, web checkout via expo-web-browser, cancel for razorpay, redeem code). Me → Premium row (planLine in src/lib/premium.ts). Today trial line.
+- Any 403 mentioning Premium (outside /billing) → PremiumHost sheet with "See Premium" (src/lib/premium.ts bus, hooked in api.ts request).

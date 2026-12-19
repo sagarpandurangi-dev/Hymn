@@ -30,11 +30,13 @@ export default function TodayScreenView() {
   // Finished rows leave the list 650 ms after the tick.
   const [goneIds, setGoneIds] = useState<string[]>([]);
   const [allDone, setAllDone] = useState(false);
+  const [trialLeft, setTrialLeft] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const res = await api.getTodayScreen();
+      const [res, billing] = await Promise.all([api.getTodayScreen(), api.getBilling().catch(() => null)]);
       setData(res);
+      setTrialLeft(billing?.in_trial ? Number(billing.trial_days_left ?? 0) : null);
       setDoneIds([]);
       setGoneIds([]);
       setError("");
@@ -121,6 +123,11 @@ export default function TodayScreenView() {
 
         {data ? (
           <>
+            {trialLeft !== null ? (
+              <Tap onPress={() => router.push("/premium" as any)} style={styles.moreLink} testID="today-trial-line">
+                <Text variant="small" color={colors.accent}>Premium trial: {trialLeft} day{trialLeft === 1 ? "" : "s"} left</Text>
+              </Tap>
+            ) : null}
             <SectionLabel>Your 3 things</SectionLabel>
             <View testID="card-upcoming-tasks">
               {allDone && things.length === 0 ? <AllDone /> : things.length === 0 ? (
