@@ -56,14 +56,16 @@ export default function DateTimeField({ mode, value, onChange, placeholder, clea
           value={value}
           onChange={(e: any) => onChange(e.target.value)}
           style={{
-            ...typography.small,
+            // DOM style: a bare number lineHeight would mean "20× the font size".
+            fontSize: typography.small.fontSize,
+            lineHeight: `${typography.small.lineHeight}px`,
             flex: 1,
             border: "none",
             outline: "none",
             background: "transparent",
             color: colors.onSurface,
             padding: 0,
-            fontFamily: "inherit",
+            fontFamily: typography.small.fontFamily,
           }}
         />
         {clearable && hasValue ? (

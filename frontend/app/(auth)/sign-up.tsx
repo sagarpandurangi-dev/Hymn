@@ -13,6 +13,7 @@ export default function SignUpScreen() {
   const [password, setPassword] = useState("");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
+  const [invite, setInvite] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -28,7 +29,7 @@ export default function SignUpScreen() {
     }
     setBusy(true);
     try {
-      await signUp(name.trim(), email.trim().toLowerCase(), password, question.trim(), answer.trim());
+      await signUp(name.trim(), email.trim().toLowerCase(), password, question.trim(), answer.trim(), invite.trim() || undefined);
     } catch (e: any) {
       setError(e?.message || "Sign up failed");
     } finally {
@@ -100,6 +101,18 @@ export default function SignUpScreen() {
             placeholderTextColor={colors.onSurfaceTertiary}
             autoCapitalize="none"
             testID="sign-up-security-answer-input"
+          />
+
+          <Text style={styles.label}>Invite code (optional)</Text>
+          <TextInput
+            style={styles.input}
+            value={invite}
+            onChangeText={setInvite}
+            placeholder="If a friend gave you one"
+            placeholderTextColor={colors.onSurfaceTertiary}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            testID="sign-up-invite-input"
           />
 
           {error ? <Text style={styles.errorText} testID="sign-up-error">{error}</Text> : null}

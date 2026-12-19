@@ -4,7 +4,7 @@ import { statusWords } from "@/src/lib/format";
 import { ScrollView, StyleSheet, Text, View, RefreshControl } from "react-native";
 import useRefresh from "@/src/components/ui/useRefresh";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { api } from "@/src/lib/api";
 import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldAmount, FoldCard, FoldRow, FoldSectionHeader, foldPageStyle } from "@/src/components/finance/foldUi";
@@ -15,6 +15,7 @@ import Tap from "@/src/components/ui/Tap";
 
 export default function EventsList() {
   const router = useRouter();
+  const { lifecycle_status } = useLocalSearchParams<{ lifecycle_status?: string }>();
   const [rows, setRows] = useState<any[]>([]);
   const [dedupe, setDedupe] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -23,14 +24,14 @@ export default function EventsList() {
     setLoading(true);
     try {
       const [ev, dc] = await Promise.all([
-        api.listFinancialEvents({ limit: 100 }),
+        api.listFinancialEvents({ limit: 100, lifecycle_status: lifecycle_status || undefined }),
         api.listDedupeCandidates().catch(() => []),
       ]);
       setRows(ev);
       setDedupe(dc || []);
     } catch { /* ignore */ }
     setLoading(false);
-  }, []);
+  }, [lifecycle_status]);
   const refresh = useRefresh(load);
 
   useEffect(() => { load(); }, [load]);

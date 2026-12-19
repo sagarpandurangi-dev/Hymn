@@ -21,10 +21,11 @@ type Draft = {
   learning: Timed;
   work: Timed;
   quiet_hours: { start: string; end: string };
+  limits: { daily_max: number; morning_brief: boolean; brief_time: string };
 };
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const SECTIONS = ["daily_review", "weekly_patterns", "reminders", "health", "people", "learning", "work", "quiet_hours"] as const;
+const SECTIONS = ["daily_review", "weekly_patterns", "reminders", "health", "people", "learning", "work", "quiet_hours", "limits"] as const;
 
 // Area reminders: one switch + one time each.
 const TIMED: { key: "health" | "people" | "learning" | "work"; label: string; fallback: string }[] = [
@@ -57,6 +58,11 @@ const toDraft = (res: NudgeSettingsResponse): Draft => {
     learning: timed("learning", "07:00"),
     work: timed("work", "18:30"),
     quiet_hours: { start: x.quiet_hours?.start || "", end: x.quiet_hours?.end || "" },
+    limits: {
+      daily_max: Number((x as any).limits?.daily_max ?? 4),
+      morning_brief: !!(x as any).limits?.morning_brief,
+      brief_time: (x as any).limits?.brief_time || "08:30",
+    },
   };
 };
 
@@ -248,6 +254,23 @@ export default function NudgesScreen() {
                 </View>
               </View>
 
+              <Text style={s.label}>HOW MANY</Text>
+              <View style={[styles.card, { gap: spacing.md }]}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+                  <Text style={[styles.fieldLabel, { flex: 1 }]}>At most {draft.limits.daily_max} notification{draft.limits.daily_max === 1 ? "" : "s"} a day</Text>
+                  <Tap onPress={() => update("limits", { daily_max: Math.max(1, draft.limits.daily_max - 1) })} style={styles.stepper} testID="nudges-max-minus" accessibilityLabel="Fewer">
+                    <Text style={styles.stepperText}>−</Text>
+                  </Tap>
+                  <Tap onPress={() => update("limits", { daily_max: Math.min(20, draft.limits.daily_max + 1) })} style={styles.stepper} testID="nudges-max-plus" accessibilityLabel="More">
+                    <Text style={styles.stepperText}>+</Text>
+                  </Tap>
+                </View>
+                <ToggleRow label="Morning summary" value={draft.limits.morning_brief} onChange={(v) => update("limits", { morning_brief: v })} testID="nudges-morning-brief" />
+                {draft.limits.morning_brief ? (
+                  <DateTimeField mode="time" value={draft.limits.brief_time} onChange={(v) => update("limits", { brief_time: v })} testID="nudges-brief-time" />
+                ) : null}
+              </View>
+
               {notice ? <Text style={styles.notice} testID="nudges-notice">{notice}</Text> : null}
               <Tap
                 style={[s.cta, { marginTop: spacing.lg }, (!dirty || saving) && s.ctaDisabled]}
@@ -301,4 +324,6 @@ const styles = StyleSheet.create({
   nudgeHead: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: spacing.md },
   nudgeTitle: { ...typography.small, fontFamily: fonts.bodyBold, flex: 1,   color: colors.onSurface },
   nudgeBody: { ...typography.small, color: colors.onSurfaceSecondary },
+  stepper: { width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderStrong, alignItems: "center", justifyContent: "center" },
+  stepperText: { ...typography.heading, color: colors.onSurface },
 });

@@ -60,9 +60,10 @@ export default function LifeScreen() {
 
   const [refreshing, setRefreshing] = useState(false);
   const load = useCallback(async () => {
-    const [screen, learning] = await Promise.all([
+    const [screen, learning, workWeek] = await Promise.all([
       api.getLifeScreen().catch(() => null),
       api.listLearning().catch(() => null),
+      api.getWorkWeek().catch(() => null),
     ]);
     const list = screen ? (Array.isArray(screen) ? screen : (screen as any)?.areas ?? screen?.cards ?? []) : [];
     let next: LifeScreenCard[] = list.length ? list : FALLBACK;
@@ -72,6 +73,8 @@ export default function LifeScreen() {
       const mins = todayMinutes(journeys);
       next = next.map((c) => (c.key === "learning" ? { ...c, line: `${mins} min today`, status: "ok" } : c));
     }
+    // Work: the week's summary.
+    if (workWeek?.summary) next = next.map((c) => (c.key === "work" ? { ...c, line: workWeek.summary } : c));
     setCards(next);
   }, []);
 

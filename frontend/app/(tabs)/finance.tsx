@@ -355,7 +355,7 @@ export default function FinanceScreen() {
                         label={`Pending account (${l.currency})`}
                         meta={`${l.pending_account_events.length} spend${l.pending_account_events.length === 1 ? "" : "s"} waiting for an account`}
                         right={<FoldPill label="Assign" tone="warn" size="xs" />}
-                        onPress={() => router.push(`/finance/events`)}
+                        onPress={() => router.push(`/finance/events?lifecycle_status=pending_account_assignment`)}
                         chevron
                         testID={`pending-account-${l.currency}`}
                       />

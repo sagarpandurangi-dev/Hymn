@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import Constants from "expo-constants";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { getToken } from "./tokenStorage";
@@ -99,6 +100,9 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
 }
 
+/** Sent on every call so the server knows which app build is talking. */
+const APP_VERSION = Constants.expoConfig?.version ?? "1.0.0";
+
 async function request<T>(
   path: string,
   options: { method?: string; body?: any; auth?: boolean } = {},
@@ -107,6 +111,7 @@ async function request<T>(
   // Multipart bodies (FormData) set their own Content-Type boundary.
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   const headers: Record<string, string> = isForm ? {} : { "Content-Type": "application/json" };
+  headers["X-App-Version"] = APP_VERSION;
   if (auth) {
     const token = await getToken();
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -365,6 +370,7 @@ export const api = {
     password: string;
     security_question: string;
     security_answer: string;
+    invite_code?: string;
   }) => request<{ access_token: string; user: UserResponse }>("/auth/signup", { method: "POST", body: payload }),
 
   login: (payload: { email: string; password: string }) =>
@@ -606,6 +612,33 @@ export const api = {
   getFinanceScreen: () =>
     request<{ dashboard: any; planned_upcoming: PlannedItem[]; planned_this_month: PlannedMonth[]; headline?: FinanceHeadline | null }>("/screens/finance", { auth: true }),
   getTodayScreen: () => request<TodayScreen>("/screens/today", { auth: true }),
+  // Work.
+  listWorkRoles: () => request<any[]>("/work/roles", { auth: true }),
+  getWorkRole: (id: string) => request<any>(`/work/roles/${encodeURIComponent(id)}`, { auth: true }),
+  createWorkRole: (body: Record<string, any>) => request<any>("/work/roles", { method: "POST", body, auth: true }),
+  updateWorkRole: (id: string, body: Record<string, any>) => request<any>(`/work/roles/${encodeURIComponent(id)}`, { method: "PATCH", body, auth: true }),
+  getWorkWeek: () => request<any>("/work/week", { auth: true }),
+  logWorkDay: (body: { role_id: string; date: string; extra_minutes: number }) => request<any>("/work/days", { method: "POST", body, auth: true }),
+  bookLeave: (body: { role_id: string; type: string; from: string; to: string; half_day: boolean; reason: string }) =>
+    request<any>("/work/leave", { method: "POST", body, auth: true }),
+  cancelLeave: (id: string) => request<any>(`/work/leave/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  addWin: (body: { role_id: string; date: string; text: string }) => request<any>("/work/wins", { method: "POST", body, auth: true }),
+  deleteWin: (id: string) => request<any>(`/work/wins/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  appraisalPack: (id: string) => request<any>(`/work/roles/${encodeURIComponent(id)}/appraisal-pack`, { auth: true }),
+  readPayslip: (body: { file_base64: string; media_type: string; password?: string }) =>
+    request<any>("/work/payslips/read", { method: "POST", body, auth: true }),
+  savePayslip: (body: Record<string, any>) => request<any>("/work/payslips", { method: "POST", body, auth: true }),
+  listPayslips: () => request<any[]>("/work/payslips", { auth: true }),
+  // WhatsApp, invites, demand.
+  getWhatsApp: () => request<any>("/whatsapp", { auth: true }),
+  linkWhatsApp: () => request<any>("/whatsapp/link", { method: "POST", body: { consent: true }, auth: true }),
+  pauseWhatsApp: (paused: boolean) => request<any>("/whatsapp/pause", { method: "POST", body: { paused }, auth: true }),
+  unlinkWhatsApp: () => request<any>("/whatsapp/link", { method: "DELETE", auth: true }),
+  myInvites: () => request<any>("/invites/mine", { auth: true }),
+  demandOptions: () => request<any>("/demand/options", { auth: true }),
+  updatePlanDemand: (planId: string, body: Record<string, any>) => request<any>(`/demand/plans/${encodeURIComponent(planId)}`, { method: "PATCH", body, auth: true }),
+  getDemandConsent: () => request<{ on: boolean; text: string }>("/demand/consent", { auth: true }),
+  setDemandConsent: (on: boolean) => request<any>("/demand/consent", { method: "PUT", body: { on }, auth: true }),
   // Learning journeys.
   listLearning: () => request<any[]>("/learning", { auth: true }),
   startLearning: (goal: string) => request<any>("/learning", { method: "POST", body: { goal }, auth: true }),
@@ -686,10 +719,11 @@ export const api = {
   getCommitmentsDueForReview: () =>
     request<any[]>("/finance/commitments-due-for-review", { auth: true }),
 
-  listFinancialEvents: (params?: { currency?: string; confirmation_status?: string; limit?: number }) => {
+  listFinancialEvents: (params?: { currency?: string; confirmation_status?: string; lifecycle_status?: string; limit?: number }) => {
     const parts: string[] = [];
     if (params?.currency) parts.push(`currency=${encodeURIComponent(params.currency)}`);
     if (params?.confirmation_status) parts.push(`confirmation_status=${encodeURIComponent(params.confirmation_status)}`);
+    if (params?.lifecycle_status) parts.push(`lifecycle_status=${encodeURIComponent(params.lifecycle_status)}`);
     if (params?.limit) parts.push(`limit=${params.limit}`);
     const qs = parts.length ? `?${parts.join("&")}` : "";
     return request<any[]>(`/finance/events${qs}`, { auth: true });
@@ -831,9 +865,6 @@ export const api = {
     request<InboxPatternsResponse>("/inbox/patterns", { method: "POST", auth: true }),
 
   // -- Welcome wizard / setup --
-  createWorkRole: (payload: { type: string; work_days?: string[]; start_time?: string; end_time?: string; commute_minutes?: number }) =>
-    request<any>("/work/roles", { method: "POST", body: payload, auth: true }),
-  listWorkRoles: () => request<any[]>("/work/roles", { auth: true }),
   listPeople: () => request<any[]>("/people", { auth: true }),
   createPerson: (payload: { name: string; relation: string; circle: string; birthday?: string | null }) =>
     request<any>("/people", { method: "POST", body: payload, auth: true }),

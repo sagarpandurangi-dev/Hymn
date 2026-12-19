@@ -129,3 +129,9 @@ Hymn is an Android/mobile app foundation that helps a person remember what they 
 - All Pressable/TouchableOpacity → Tap (except backdrops). Screen spinners → skeletons. Tabs cross-fade 150 ms; add forms are formSheet sheets; + rotates to × with the add sheet.
 - Today ticks: spring checkbox, drawn tick, row slides out after 650 ms, toast "Nice. N left today.", "All done for today ॥".
 - ToastHost: slides from top, 2.5 s, optional action (Undo on task delete and family-moment delete).
+
+## Learning, Work & more (Dec 2026)
+- Learning: app/life/learning (index, start, [id] review/plan, today). Server AI planning was failing at build time ("Hymn couldn't think this through"); review/today untested with real data.
+- Work: app/life/work (index week+quick buttons+roles, role form, [id] leave/wins/appraisal, payslip). No server list for wins or leave bookings → kept on the phone (AsyncStorage hymn.work.{leave|wins}.<role_id>); appraisal pack lists all wins.
+- QA account has a sample role "Analyst · QA Test Co" with an Earned leave type (created while testing).
+- Me: WhatsApp (only when available), Invite friends, Privacy demand switch. Notifications: daily_max + morning summary. Sign-up invite code. X-App-Version header. Plan "What and where" sheet. Pending account → events?lifecycle_status=pending_account_assignment.
