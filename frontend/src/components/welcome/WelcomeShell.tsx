@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export type StepNav = {
   index: number;
@@ -38,15 +39,15 @@ export default function WelcomeShell(p: Props) {
       </View>
       <View style={styles.topRow}>
         {first ? <View style={styles.topBtn} /> : (
-          <Pressable onPress={nav.back} hitSlop={12} style={styles.topBtn} testID="welcome-back">
+          <Tap onPress={nav.back} hitSlop={12} style={styles.topBtn} testID="welcome-back">
             <Text style={styles.topText}>Back</Text>
-          </Pressable>
+          </Tap>
         )}
         <Text style={styles.stepCount}>{nav.index + 1} of {nav.total}</Text>
         {first || p.hideSkip ? <View style={styles.topBtn} /> : (
-          <Pressable onPress={nav.skip} hitSlop={12} style={[styles.topBtn, { alignItems: "flex-end" }]} testID="welcome-skip">
+          <Tap onPress={nav.skip} hitSlop={12} style={[styles.topBtn, { alignItems: "flex-end" }]} testID="welcome-skip">
             <Text style={styles.topText}>Skip</Text>
-          </Pressable>
+          </Tap>
         )}
       </View>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
@@ -57,18 +58,18 @@ export default function WelcomeShell(p: Props) {
         </ScrollView>
         <View style={styles.footer}>
           {p.error ? <Text style={styles.error} testID="welcome-error">{p.error}</Text> : null}
-          <Pressable
+          <Tap
             style={[styles.cta, (p.primaryDisabled || p.busy) && { opacity: 0.5 }]}
             onPress={p.onPrimary}
             disabled={p.primaryDisabled || p.busy}
             testID="welcome-primary"
           >
             {p.busy ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={styles.ctaText}>{p.primaryLabel}</Text>}
-          </Pressable>
+          </Tap>
           {p.secondary ? (
-            <Pressable onPress={p.secondary.onPress} style={styles.secondary} testID={p.secondary.testID} disabled={p.busy}>
+            <Tap onPress={p.secondary.onPress} style={styles.secondary} testID={p.secondary.testID} disabled={p.busy}>
               <Text style={styles.secondaryText}>{p.secondary.label}</Text>
-            </Pressable>
+            </Tap>
           ) : null}
         </View>
       </KeyboardAvoidingView>

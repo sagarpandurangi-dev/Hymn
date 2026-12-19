@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import Shake from "@/src/components/ui/Shake";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function AddDomainScreen() {
   const router = useRouter();
@@ -26,9 +28,9 @@ export default function AddDomainScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <View style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} testID="add-domain-cancel" hitSlop={12}>
+        <Tap onPress={() => router.back()} testID="add-domain-cancel" hitSlop={12}>
           <Text style={styles.cancel}>Cancel</Text>
-        </Pressable>
+        </Tap>
         <Text style={styles.headerTitle}>New Domain</Text>
         <View style={{ width: 56 }} />
       </View>
@@ -45,13 +47,13 @@ export default function AddDomainScreen() {
             testID="add-domain-name-input"
             autoFocus
           />
-          {error ? <Text style={styles.errorText} testID="add-domain-error">{error}</Text> : null}
+          <Shake error={error} testID="add-domain-error" />
         </ScrollView>
 
         <View style={styles.footer}>
-          <Pressable style={[styles.cta, busy && styles.ctaDisabled]} onPress={onSave} disabled={busy} testID="add-domain-save-button">
-            {busy ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={styles.ctaText}>Create domain</Text>}
-          </Pressable>
+          <Tap style={[styles.cta, busy && styles.ctaDisabled]} onPress={onSave} disabled={busy} testID="add-domain-save-button">
+            {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onSurfaceInverse} /><Text style={styles.ctaText}>Creating…</Text></View> : <Text style={styles.ctaText}>Create domain</Text>}
+          </Tap>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

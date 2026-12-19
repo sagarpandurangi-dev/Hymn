@@ -11,12 +11,14 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api, type CalibrationProfile, type CalibrationBucket } from "@/src/lib/api";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 // ---------------------------------------------------------------------------
 // Presentational helpers
@@ -55,24 +57,24 @@ export default function CalibrationScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <View style={styles.header}>
-        <Pressable
+        <Tap
           onPress={() => router.back()}
           style={styles.backBtn}
           testID="calibration-back"
           hitSlop={8}
         >
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         <Text style={styles.headerTitle}>Calibration</Text>
         <View style={{ width: 22 }} />
       </View>
 
       {loading ? (
-        <ActivityIndicator style={{ marginTop: spacing.xxxl }} color={colors.brandPrimary} />
+        <SkeletonScreen kind="cards" header={false} />
       ) : (
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.onSurfaceSecondary} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={onRefresh} />}
         >
           {error ? <Text style={styles.error}>{error}</Text> : null}
           {!profile || profile.total === 0 ? (

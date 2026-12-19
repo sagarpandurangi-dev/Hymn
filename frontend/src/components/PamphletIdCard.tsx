@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 function CopyButton({ value, testID }: { value: string; testID: string }) {
   const [copied, setCopied] = useState(false);
@@ -12,10 +13,10 @@ function CopyButton({ value, testID }: { value: string; testID: string }) {
     setTimeout(() => setCopied(false), 1500);
   };
   return (
-    <Pressable onPress={copy} hitSlop={8} style={styles.copyBtn} testID={testID} accessibilityLabel={`Copy ${value}`}>
+    <Tap onPress={copy} hitSlop={8} style={styles.copyBtn} testID={testID} accessibilityLabel={`Copy ${value}`}>
       <Ionicons name={copied ? "checkmark" : "copy-outline"} size={18} color={colors.brandPrimary} />
       <Text style={styles.copyText}>{copied ? "Copied" : "Copy"}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 

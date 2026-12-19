@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -8,6 +9,7 @@ import { api, ApiError } from "@/src/lib/api";
 import { HealthHeader, hs } from "@/src/components/health/ui";
 import { CIRCLES, PEOPLE_RELATIONS } from "@/src/lib/people";
 import { colors, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Occ = { label: string; day: string; month: string; gift: string };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -25,9 +27,9 @@ function Chips({ options, value, onChange, testPrefix }: { options: { code: stri
   return (
     <View style={hs.chipRow}>
       {options.map((o) => (
-        <Pressable key={o.code} style={[hs.chip, value === o.code && hs.chipOn]} onPress={() => onChange(o.code)} testID={`${testPrefix}-${o.code}`}>
+        <Tap key={o.code} style={[hs.chip, value === o.code && hs.chipOn]} onPress={() => onChange(o.code)} testID={`${testPrefix}-${o.code}`}>
           <Text style={[hs.chipText, value === o.code && hs.chipTextOn]}>{o.label}</Text>
-        </Pressable>
+        </Tap>
       ))}
     </View>
   );
@@ -39,9 +41,9 @@ function DayMonth({ day, month, onDay, onMonth, testID }: { day: string; month: 
       <TextInput style={[hs.input, { width: 90 }]} value={day} onChangeText={(v) => onDay(num(v).slice(0, 2))} keyboardType="number-pad" placeholder="Day" placeholderTextColor={colors.onSurfaceTertiary} testID={`${testID}-day`} />
       <View style={hs.chipRow}>
         {MONTHS.map((m, i) => (
-          <Pressable key={m} style={[hs.chip, { minHeight: 34, paddingHorizontal: 10 }, month === String(i + 1) && hs.chipOn]} onPress={() => onMonth(String(i + 1))} testID={`${testID}-month-${i + 1}`}>
+          <Tap key={m} style={[hs.chip, { minHeight: 34, paddingHorizontal: 10 }, month === String(i + 1) && hs.chipOn]} onPress={() => onMonth(String(i + 1))} testID={`${testID}-month-${i + 1}`}>
             <Text style={[hs.chipText, { ...typography.small }, month === String(i + 1) && hs.chipTextOn]}>{m}</Text>
-          </Pressable>
+          </Tap>
         ))}
       </View>
     </View>
@@ -127,7 +129,7 @@ export default function EditPersonScreen() {
       <HealthHeader title={id ? "Edit person" : "Add someone"} testID="person-edit" hidePerson />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={hs.scroll} keyboardShouldPersistTaps="handled">
-          {loading ? <ActivityIndicator color={colors.onSurfaceTertiary} /> : (
+          {loading ? <SkeletonScreen kind="detail" header={false} /> : (
             <View>
               <Text style={hs.label}>Name</Text>
               <TextInput style={hs.input} value={name} onChangeText={setName} placeholder="e.g. Amma" placeholderTextColor={colors.onSurfaceTertiary} testID="person-name" />
@@ -147,15 +149,15 @@ export default function EditPersonScreen() {
                 <View key={i} style={[hs.card, { marginBottom: spacing.sm }]} testID={`person-occasion-${i}`}>
                   <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center" }}>
                     <TextInput style={[hs.input, { flex: 1 }]} value={o.label} onChangeText={(v) => setOccasions(occasions.map((x, j) => (j === i ? { ...x, label: v } : x)))} placeholder="e.g. Anniversary" placeholderTextColor={colors.onSurfaceTertiary} testID={`person-occasion-label-${i}`} />
-                    <Pressable onPress={() => setOccasions(occasions.filter((_, j) => j !== i))} hitSlop={8} testID={`person-occasion-remove-${i}`}><Ionicons name="close" size={20} color={colors.onSurfaceSecondary} /></Pressable>
+                    <Tap onPress={() => setOccasions(occasions.filter((_, j) => j !== i))} hitSlop={8} testID={`person-occasion-remove-${i}`}><Ionicons name="close" size={20} color={colors.onSurfaceSecondary} /></Tap>
                   </View>
                   <DayMonth day={o.day} month={o.month} onDay={(v) => setOccasions(occasions.map((x, j) => (j === i ? { ...x, day: v } : x)))} onMonth={(v) => setOccasions(occasions.map((x, j) => (j === i ? { ...x, month: v } : x)))} testID={`person-occasion-${i}`} />
                   <TextInput style={hs.input} value={o.gift} onChangeText={(v) => setOccasions(occasions.map((x, j) => (j === i ? { ...x, gift: num(v) } : x)))} keyboardType="number-pad" placeholder="Gift budget ₹ (optional)" placeholderTextColor={colors.onSurfaceTertiary} testID={`person-occasion-gift-${i}`} />
                 </View>
               ))}
-              <Pressable style={[hs.chip, { alignSelf: "flex-start" }]} onPress={() => setOccasions([...occasions, { label: "", day: "", month: "", gift: "" }])} testID="person-add-occasion">
+              <Tap style={[hs.chip, { alignSelf: "flex-start" }]} onPress={() => setOccasions([...occasions, { label: "", day: "", month: "", gift: "" }])} testID="person-add-occasion">
                 <Text style={hs.chipText}>+ Add a day</Text>
-              </Pressable>
+              </Tap>
 
               <Text style={hs.label}>Keep in touch every … days</Text>
               <TextInput style={[hs.input, { width: 120 }]} value={keep} onChangeText={(v) => setKeep(num(v))} keyboardType="number-pad" placeholder="0" placeholderTextColor={colors.onSurfaceTertiary} testID="person-keep" />
@@ -172,13 +174,13 @@ export default function EditPersonScreen() {
               ) : null}
 
               {error ? <Text style={[hs.error, { marginTop: spacing.md }]} testID="person-edit-error">{error}</Text> : null}
-              <Pressable style={[hs.primary, { marginTop: spacing.xl }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="person-save">
-                {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Save</Text>}
-              </Pressable>
+              <Tap style={[hs.primary, { marginTop: spacing.xl }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="person-save">
+                {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Saving…</Text></View> : <Text style={hs.primaryText}>Save</Text>}
+              </Tap>
               {id ? (
-                <Pressable style={{ minHeight: 48, alignItems: "center", justifyContent: "center" }} onPress={remove} testID="person-delete">
+                <Tap style={{ minHeight: 48, alignItems: "center", justifyContent: "center" }} onPress={remove} testID="person-delete">
                   <Text style={[hs.body, { color: colors.error, fontWeight: "600" }]}>Remove this person</Text>
-                </Pressable>
+                </Tap>
               ) : null}
             </View>
           )}

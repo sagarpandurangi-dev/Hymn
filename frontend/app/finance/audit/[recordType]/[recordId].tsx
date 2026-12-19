@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -27,7 +28,7 @@ export default function AuditTrail() {
   return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Audit trail" subtitle={`${recordType} · ${recordId?.slice(0, 8) || ""}…`} />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="detail" header={false} /> : (
         <ScrollView contentContainerStyle={styles.scroll}>
           {rows.length === 0 ? (
             <FoldCard><Text style={styles.empty}>No history recorded for this record.</Text></FoldCard>

@@ -1,5 +1,7 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View, RefreshControl } from "react-native";
+import useRefresh from "@/src/components/ui/useRefresh";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -9,6 +11,7 @@ import DateTimeField from "@/src/components/DateTimeField";
 import { HealthHeader, hs, niceDay, statusColour } from "@/src/components/health/ui";
 import { pickImage, pickPdf, PickedFile } from "@/src/utils/upload";
 import { colors, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const confirmDelete = (ok: () => void) => {
   const body = "Delete this lab report and its saved values?";
@@ -30,7 +33,7 @@ function ResultLine({ r, onChange, onRemove, i }: { r: any; onChange: (r: any) =
       ) : null}
       <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center" }}>
         <TextInput style={[hs.input, { flex: 1, minHeight: 40 }]} value={r.test_name} onChangeText={(v) => set("test_name", v)} placeholder="Test name" placeholderTextColor={colors.onSurfaceTertiary} testID={`lab-line-name-${i}`} />
-        <Pressable onPress={onRemove} hitSlop={8} accessibilityLabel="Remove line" testID={`lab-line-remove-${i}`}><Ionicons name="close" size={18} color={colors.onSurfaceSecondary} /></Pressable>
+        <Tap onPress={onRemove} hitSlop={8} accessibilityLabel="Remove line" testID={`lab-line-remove-${i}`}><Ionicons name="close" size={18} color={colors.onSurfaceSecondary} /></Tap>
       </View>
       <View style={{ flexDirection: "row", gap: spacing.sm }}>
         <TextInput style={[hs.input, { flex: 1, minHeight: 40 }]} value={String(r.value ?? "")} onChangeText={(v) => set("value", v)} placeholder="Value" placeholderTextColor={colors.onSurfaceTertiary} testID={`lab-line-value-${i}`} />
@@ -68,6 +71,7 @@ export default function LabsScreen() {
       setReports([]);
     }
   }, []);
+  const refresh = useRefresh(load);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const read = async (file: PickedFile | null) => {
@@ -124,7 +128,7 @@ export default function LabsScreen() {
     <SafeAreaView style={hs.safe} edges={["top", "bottom"]} testID="labs-screen">
       <HealthHeader title="Lab reports" testID="labs" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView contentContainerStyle={hs.scroll} keyboardShouldPersistTaps="handled">
+        <ScrollView refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />} contentContainerStyle={hs.scroll} keyboardShouldPersistTaps="handled">
           <Text style={hs.body}>Optional. If you have a recent blood test, Hymn can read it so your check-ups and suggestions fit you better.</Text>
           {msg ? <Text style={[hs.body, { color: colors.onSurface }]} testID="labs-message">{msg}</Text> : null}
           {error ? <Text style={hs.error} testID="labs-error">{error}</Text> : null}
@@ -141,48 +145,48 @@ export default function LabsScreen() {
               {draft.results.map((r, i) => (
                 <ResultLine key={i} i={i} r={r} onChange={(nr) => setDraft({ ...draft, results: draft.results.map((x, j) => (j === i ? nr : x)) })} onRemove={() => setDraft({ ...draft, results: draft.results.filter((_, j) => j !== i) })} />
               ))}
-              <Pressable style={[hs.chip, { alignSelf: "flex-start", marginTop: spacing.sm }]} onPress={() => setDraft({ ...draft, results: [...draft.results, { ...BLANK }] })} testID="lab-add-line">
+              <Tap style={[hs.chip, { alignSelf: "flex-start", marginTop: spacing.sm }]} onPress={() => setDraft({ ...draft, results: [...draft.results, { ...BLANK }] })} testID="lab-add-line">
                 <Text style={hs.chipText}>+ Add a line</Text>
-              </Pressable>
-              <Pressable style={[hs.primary, { marginTop: spacing.md }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="lab-save">
-                {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Save</Text>}
-              </Pressable>
-              <Pressable style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }} onPress={() => setDraft(null)} testID="lab-cancel">
+              </Tap>
+              <Tap style={[hs.primary, { marginTop: spacing.md }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="lab-save">
+                {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Saving…</Text></View> : <Text style={hs.primaryText}>Save</Text>}
+              </Tap>
+              <Tap style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }} onPress={() => setDraft(null)} testID="lab-cancel">
                 <Text style={hs.body}>Cancel</Text>
-              </Pressable>
+              </Tap>
             </View>
           ) : (
             <View style={{ gap: spacing.sm }}>
               <View style={{ flexDirection: "row", gap: spacing.sm }}>
-                <Pressable style={[hs.secondary, { flex: 1 }, reading && { opacity: 0.5 }]} disabled={reading} onPress={async () => read(await pickPdf())} testID="lab-upload-pdf">
+                <Tap style={[hs.secondary, { flex: 1 }, reading && { opacity: 0.5 }]} disabled={reading} onPress={async () => read(await pickPdf())} testID="lab-upload-pdf">
                   <Ionicons name="document-outline" size={18} color={colors.onSurface} />
                   <Text style={hs.secondaryText}>PDF</Text>
-                </Pressable>
-                <Pressable style={[hs.secondary, { flex: 1 }, reading && { opacity: 0.5 }]} disabled={reading} onPress={async () => read(await pickImage())} testID="lab-upload-photo">
+                </Tap>
+                <Tap style={[hs.secondary, { flex: 1 }, reading && { opacity: 0.5 }]} disabled={reading} onPress={async () => read(await pickImage())} testID="lab-upload-photo">
                   <Ionicons name="image-outline" size={18} color={colors.onSurface} />
                   <Text style={hs.secondaryText}>Photo</Text>
-                </Pressable>
+                </Tap>
               </View>
-              <Pressable style={{ minHeight: 40, justifyContent: "center" }} onPress={() => setDraft({ report_date: "", lab: "", results: [{ ...BLANK }] })} testID="lab-type-in">
+              <Tap style={{ minHeight: 40, justifyContent: "center" }} onPress={() => setDraft({ report_date: "", lab: "", results: [{ ...BLANK }] })} testID="lab-type-in">
                 <Text style={[hs.body, { color: colors.brandPrimary, fontWeight: "600" }]}>Or type the values in</Text>
-              </Pressable>
+              </Tap>
               {reading ? <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center" }}><ActivityIndicator color={colors.onSurfaceTertiary} /><Text style={hs.muted}>Reading your report…</Text></View> : null}
             </View>
           )}
 
           <View style={{ gap: spacing.sm }}>
             <Text style={hs.section}>PAST REPORTS</Text>
-            {reports === null ? <ActivityIndicator color={colors.onSurfaceTertiary} /> : reports.length === 0 ? (
+            {reports === null ? <SkeletonScreen kind="list" header={false} /> : reports.length === 0 ? (
               <Text style={hs.muted} testID="labs-empty">None yet.</Text>
             ) : reports.map((rep) => (
               <View key={rep.id} style={hs.card} testID={`lab-report-${rep.id}`}>
-                <Pressable style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 44 }} onPress={() => setOpenId(openId === rep.id ? null : rep.id)} testID={`lab-report-open-${rep.id}`}>
+                <Tap style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 44 }} onPress={() => setOpenId(openId === rep.id ? null : rep.id)} testID={`lab-report-open-${rep.id}`}>
                   <View style={{ flex: 1 }}>
                     <Text style={[hs.h, { ...typography.small }]}>{niceDay(rep.report_date)}</Text>
                     <Text style={hs.muted}>{[rep.lab, `${(rep.results ?? []).length} tests`].filter(Boolean).join(" · ")}</Text>
                   </View>
                   <Ionicons name={openId === rep.id ? "chevron-up" : "chevron-down"} size={18} color={colors.onSurfaceSecondary} />
-                </Pressable>
+                </Tap>
                 {openId === rep.id ? (
                   <>
                     {(rep.results ?? []).map((r: any, i: number) => (
@@ -191,9 +195,9 @@ export default function LabsScreen() {
                         <Text style={hs.body}>{r.value} {r.unit}{r.flag ? ` ${r.flag}` : ""}</Text>
                       </View>
                     ))}
-                    <Pressable style={{ minHeight: 40, justifyContent: "center" }} onPress={() => remove(rep.id)} testID={`lab-report-delete-${rep.id}`}>
+                    <Tap style={{ minHeight: 40, justifyContent: "center" }} onPress={() => remove(rep.id)} testID={`lab-report-delete-${rep.id}`}>
                       <Text style={[hs.body, { color: colors.error, fontWeight: "600" }]}>Delete report</Text>
-                    </Pressable>
+                    </Tap>
                   </>
                 ) : null}
               </View>

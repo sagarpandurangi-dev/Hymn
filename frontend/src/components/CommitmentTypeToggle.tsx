@@ -1,7 +1,8 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Props = {
   value: "postponable" | "exclusive";
@@ -18,7 +19,7 @@ export default function CommitmentTypeToggle({ value, onChange, testID }: Props)
   return (
     <View>
       <View style={styles.row}>
-        <Pressable
+        <Tap
           onPress={() => onChange("postponable")}
           style={[styles.chip, value === "postponable" && styles.chipSelected]}
           testID={`${testID ?? "commitment-type"}-postponable`}
@@ -29,8 +30,8 @@ export default function CommitmentTypeToggle({ value, onChange, testID }: Props)
             color={value === "postponable" ? colors.onBrandPrimary : colors.onSurfaceSecondary}
           />
           <Text style={[styles.chipText, value === "postponable" && styles.chipTextSelected]}>Postponable</Text>
-        </Pressable>
-        <Pressable
+        </Tap>
+        <Tap
           onPress={() => onChange("exclusive")}
           style={[styles.chip, value === "exclusive" && styles.chipSelected]}
           testID={`${testID ?? "commitment-type"}-exclusive`}
@@ -41,7 +42,7 @@ export default function CommitmentTypeToggle({ value, onChange, testID }: Props)
             color={value === "exclusive" ? colors.onBrandPrimary : colors.onSurfaceSecondary}
           />
           <Text style={[styles.chipText, value === "exclusive" && styles.chipTextSelected]}>Exclusive</Text>
-        </Pressable>
+        </Tap>
       </View>
       <Text style={styles.help}>{HELP_COPY[value]}</Text>
     </View>

@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -8,6 +9,7 @@ import { api, ApiError } from "@/src/lib/api";
 import { HealthHeader, hs } from "@/src/components/health/ui";
 import { agoText, CIRCLES, dayLine, relLabel } from "@/src/lib/people";
 import { colors, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function FamilyHome() {
   const router = useRouter();
@@ -40,13 +42,13 @@ export default function FamilyHome() {
         testID="family-home"
         hidePerson
         right={
-          <Pressable onPress={() => router.push("/life/family/edit" as any)} hitSlop={8} style={[hs.chip, { minHeight: 36 }]} testID="family-add-person">
+          <Tap onPress={() => router.push("/life/family/edit" as any)} hitSlop={8} style={[hs.chip, { minHeight: 36 }]} testID="family-add-person">
             <Text style={hs.chipText}>+ Add</Text>
-          </Pressable>
+          </Tap>
         }
       />
-      <ScrollView contentContainerStyle={hs.scroll} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-        {people === null ? <ActivityIndicator color={colors.onSurfaceTertiary} /> : (
+      <ScrollView contentContainerStyle={hs.scroll} refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
+        {people === null ? <SkeletonScreen kind="list" header={false} /> : (
           <>
             {error ? <Text style={hs.error}>{error}</Text> : null}
             {people.length === 0 ? (
@@ -54,9 +56,9 @@ export default function FamilyHome() {
                 <Ionicons name="heart-outline" size={24} color={colors.brandPrimary} />
                 <Text style={hs.h}>The people who matter</Text>
                 <Text style={hs.body}>Add family and friends, their birthdays and the days that matter. Hymn gently reminds you when someone might like to hear from you.</Text>
-                <Pressable style={[hs.primary, { marginTop: spacing.sm }]} onPress={() => router.push("/life/family/edit" as any)} testID="family-empty-add">
+                <Tap style={[hs.primary, { marginTop: spacing.sm }]} onPress={() => router.push("/life/family/edit" as any)} testID="family-empty-add">
                   <Text style={hs.primaryText}>Add someone</Text>
-                </Pressable>
+                </Tap>
               </View>
             ) : (
               <>
@@ -76,10 +78,10 @@ export default function FamilyHome() {
                     <View style={{ gap: 6, marginTop: spacing.sm }} testID="family-hear">
                       <Text style={[hs.body, { fontWeight: "700", color: colors.onSurface }]}>Might like to hear from you</Text>
                       {hear.map((h) => (
-                        <Pressable key={h.person_id} style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 40 }} onPress={() => router.push(`/life/family/${h.person_id}` as any)} testID={`family-hear-${h.person_id}`}>
+                        <Tap key={h.person_id} style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 40 }} onPress={() => router.push(`/life/family/${h.person_id}` as any)} testID={`family-hear-${h.person_id}`}>
                           <Text style={[hs.body, { flex: 1, color: colors.onSurface }]}>{h.name}</Text>
                           <Text style={hs.muted}>{h.days_since != null ? `It's been ${h.days_since} days` : "Not logged yet"}</Text>
-                        </Pressable>
+                        </Tap>
                       ))}
                     </View>
                   ) : null}
@@ -93,9 +95,9 @@ export default function FamilyHome() {
                   ) : null}
                 </View>
 
-                <Pressable style={hs.primary} onPress={() => router.push("/life/family/moment" as any)} testID="family-log-moment">
+                <Tap style={hs.primary} onPress={() => router.push("/life/family/moment" as any)} testID="family-log-moment">
                   <Text style={hs.primaryText}>Log a moment</Text>
-                </Pressable>
+                </Tap>
 
                 {CIRCLES.map((c) => {
                   const group = people.filter((p) => (p.circle ?? "wider") === c.code);
@@ -105,7 +107,7 @@ export default function FamilyHome() {
                       <Text style={hs.section}>{c.label.toUpperCase()}</Text>
                       <View style={hs.card}>
                         {group.map((p, i) => (
-                          <Pressable key={p.id} style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 56, borderTopWidth: i ? 1 : 0, borderTopColor: colors.divider }} onPress={() => router.push(`/life/family/${p.id}` as any)} testID={`family-person-${p.id}`}>
+                          <Tap key={p.id} style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 56, borderTopWidth: i ? 1 : 0, borderTopColor: colors.divider }} onPress={() => router.push(`/life/family/${p.id}` as any)} testID={`family-person-${p.id}`}>
                             <View style={{ flex: 1 }}>
                               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                                 <Text style={[hs.body, { color: colors.onSurface, fontWeight: "600" }]}>{p.name}</Text>
@@ -115,7 +117,7 @@ export default function FamilyHome() {
                               {p.next_day ? <Text style={hs.muted}>{dayLine(p.next_day, false)}</Text> : null}
                             </View>
                             <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceTertiary} />
-                          </Pressable>
+                          </Tap>
                         ))}
                       </View>
                     </View>

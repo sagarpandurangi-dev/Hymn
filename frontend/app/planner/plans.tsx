@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -7,6 +8,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import { api, ApiError } from "@/src/lib/api";
 import { niceDate, VerdictBadge } from "@/src/components/planner/PlanCard";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export const plansOf = (res: any): any[] => (Array.isArray(res) ? res : res?.items ?? res?.plans ?? []);
 
@@ -30,22 +32,22 @@ export default function MyPlansScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]} testID="my-plans-screen">
       <View style={styles.header}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace("/planner" as any))} hitSlop={12} style={styles.iconBtn} testID="my-plans-back">
+        <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace("/planner" as any))} hitSlop={12} style={styles.iconBtn} testID="my-plans-back">
           <Ionicons name="chevron-back" size={24} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         <Text style={styles.title}>My plans</Text>
       </View>
-      <ScrollView contentContainerStyle={styles.scroll} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
+      <ScrollView contentContainerStyle={styles.scroll} refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         {error ? <Text style={styles.error}>{error}</Text> : null}
-        {plans === null ? <ActivityIndicator color={colors.onSurfaceTertiary} /> : plans.length === 0 ? (
+        {plans === null ? <SkeletonScreen kind="list" header={false} /> : plans.length === 0 ? (
           <View style={styles.empty} testID="my-plans-empty">
             <Text style={styles.emptyText}>No active plans yet. Talk it through in the planner and pick one with “Go with this”.</Text>
-            <Pressable style={styles.btn} onPress={() => router.replace("/planner" as any)} testID="my-plans-open-planner">
+            <Tap style={styles.btn} onPress={() => router.replace("/planner" as any)} testID="my-plans-open-planner">
               <Text style={styles.btnText}>Open the planner</Text>
-            </Pressable>
+            </Tap>
           </View>
         ) : plans.map((p) => (
-          <Pressable key={p.id} style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]} onPress={() => router.push(`/planner/${p.id}` as any)} testID={`my-plan-${p.id}`}>
+          <Tap key={p.id} style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]} onPress={() => router.push(`/planner/${p.id}` as any)} testID={`my-plan-${p.id}`}>
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={styles.name}>{p.title}</Text>
               <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" }}>
@@ -54,7 +56,7 @@ export default function MyPlansScreen() {
               </View>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceTertiary} />
-          </Pressable>
+          </Tap>
         ))}
       </ScrollView>
     </SafeAreaView>

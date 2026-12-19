@@ -3,6 +3,7 @@ import { useState } from "react";
 import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 
@@ -66,9 +67,9 @@ export default function DateTimeField({ mode, value, onChange, placeholder, clea
           }}
         />
         {clearable && hasValue ? (
-          <Pressable onPress={() => onChange("")} hitSlop={8} testID={testID ? `${testID}-clear` : undefined}>
+          <Tap onPress={() => onChange("")} hitSlop={8} testID={testID ? `${testID}-clear` : undefined}>
             <Ionicons name="close-circle" size={18} color={colors.onSurfaceTertiary} />
-          </Pressable>
+          </Tap>
         ) : (
           <Ionicons name={iconName} size={18} color={colors.onSurfaceTertiary} />
         )}
@@ -93,7 +94,7 @@ export default function DateTimeField({ mode, value, onChange, placeholder, clea
 
   return (
     <>
-      <Pressable style={styles.wrap} onPress={() => setShowPicker(true)} testID={testID}>
+      <Tap style={styles.wrap} onPress={() => setShowPicker(true)} testID={testID}>
         <Text style={[styles.text, !hasValue && styles.placeholder]}>{label}</Text>
         {clearable && hasValue ? (
           <Pressable
@@ -106,7 +107,7 @@ export default function DateTimeField({ mode, value, onChange, placeholder, clea
         ) : (
           <Ionicons name={iconName} size={18} color={colors.onSurfaceTertiary} />
         )}
-      </Pressable>
+      </Tap>
 
       {showPicker && (
         <View testID={testID ? `${testID}-native-picker` : undefined}>
@@ -118,9 +119,9 @@ export default function DateTimeField({ mode, value, onChange, placeholder, clea
           />
           {Platform.OS === "ios" && (
             <View style={styles.iosDoneRow}>
-              <Pressable onPress={() => setShowPicker(false)} style={styles.iosDoneBtn} testID={testID ? `${testID}-done` : undefined}>
+              <Tap onPress={() => setShowPicker(false)} style={styles.iosDoneBtn} testID={testID ? `${testID}-done` : undefined}>
                 <Text style={styles.iosDoneText}>Done</Text>
-              </Pressable>
+              </Tap>
             </View>
           )}
         </View>

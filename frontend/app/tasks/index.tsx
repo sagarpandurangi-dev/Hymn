@@ -1,23 +1,14 @@
 import { useCallback, useMemo, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { formatDay } from "@/src/lib/format";
-import {
-  ActivityIndicator,
-  Alert,
-  Modal,
-  Platform,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Alert, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import DateTimeField from "@/src/components/DateTimeField";
+import Tap from "@/src/components/ui/Tap";
 
 type Task = {
   id: string;
@@ -152,7 +143,7 @@ export default function TasksScreen() {
   const canDeferMore = (t: Task) => (t.defer_count || 0) < MAX_DEFERS && t.status !== "done" && t.status !== "cancelled";
 
   const renderTaskRow = (t: Task, inDeferredList: boolean) => (
-    <Pressable
+    <Tap
       key={t.id}
       onPress={() => router.push(`/tasks/${t.id}`)}
       style={styles.card}
@@ -199,39 +190,38 @@ export default function TasksScreen() {
           <Ionicons name="time-outline" size={22} color={colors.warning} />
         </Pressable>
       )}
-    </Pressable>
+    </Tap>
   );
 
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]} testID="tasks-screen">
       <View style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} testID="tasks-back" hitSlop={12}>
+        <Tap onPress={() => router.back()} testID="tasks-back" hitSlop={12}>
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         <Text style={styles.headerTitle}>Tasks</Text>
-        <Pressable onPress={() => router.push("/tasks/add")} testID="tasks-add-button" hitSlop={12}>
+        <Tap onPress={() => router.push("/tasks/add")} testID="tasks-add-button" hitSlop={12}>
           <Ionicons name="add" size={24} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={styles.center}><SkeletonScreen kind="list" header={false} /></View>
       ) : due.length === 0 && deferred.length === 0 ? (
         <View style={styles.emptyWrap}>
           <Ionicons name="list-outline" size={40} color={colors.onSurfaceTertiary} />
           <Text style={styles.emptyTitle}>No open tasks.</Text>
-          <Pressable onPress={() => router.push("/tasks/add")} style={styles.emptyCta} testID="tasks-empty-add-button">
+          <Tap onPress={() => router.push("/tasks/add")} style={styles.emptyCta} testID="tasks-empty-add-button">
             <Text style={styles.emptyCtaText}>Add task</Text>
-          </Pressable>
+          </Tap>
         </View>
       ) : (
         <ScrollView
           contentContainerStyle={styles.scroll}
           refreshControl={
-            <RefreshControl
+            <RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]}
               refreshing={refreshing}
               onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }}
-              tintColor={colors.brandPrimary}
             />
           }
         >
@@ -256,9 +246,9 @@ export default function TasksScreen() {
           <View style={styles.modalCard}>
             <View style={styles.modalHead}>
               <Text style={styles.modalTitle}>Defer task</Text>
-              <Pressable onPress={() => setDeferTarget(null)} hitSlop={12} testID="task-defer-close">
+              <Tap onPress={() => setDeferTarget(null)} hitSlop={12} testID="task-defer-close">
                 <Ionicons name="close" size={22} color={colors.onSurface} />
-              </Pressable>
+              </Tap>
             </View>
             {deferTarget && (
               <>
@@ -275,14 +265,14 @@ export default function TasksScreen() {
                   testID="task-defer-date"
                 />
                 {deferError && <Text style={styles.errorText} testID="task-defer-error">{deferError}</Text>}
-                <Pressable
+                <Tap
                   style={[styles.cta, deferring && { opacity: 0.5 }]}
                   disabled={deferring}
                   onPress={submitDefer}
                   testID="task-defer-submit"
                 >
                   <Text style={styles.ctaText}>{deferring ? "Deferring…" : "Defer"}</Text>
-                </Pressable>
+                </Tap>
               </>
             )}
           </View>

@@ -1,12 +1,13 @@
 /** "Me" or one of the people I look after — sets whose Health data is shown. */
 import { useCallback, useState } from "react";
-import { Pressable, ScrollView, Text } from "react-native";
+import { ScrollView, Text } from "react-native";
 import { useFocusEffect } from "expo-router";
 
 import { api } from "@/src/lib/api";
 import { hs } from "@/src/components/health/ui";
 import { CarePerson, setHealthPerson, useHealthPerson } from "@/src/lib/healthPerson";
 import { spacing } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function PersonSwitcher() {
   const person = useHealthPerson();
@@ -32,9 +33,9 @@ export default function PersonSwitcher() {
       {chips.map((p) => {
         const on = (person?.id ?? "") === p.id;
         return (
-          <Pressable key={p.id || "me"} style={[hs.chip, on && hs.chipOn]} onPress={() => setHealthPerson(p.id ? (p as CarePerson) : null)} testID={`health-person-${p.id || "me"}`}>
+          <Tap key={p.id || "me"} style={[hs.chip, on && hs.chipOn]} onPress={() => setHealthPerson(p.id ? (p as CarePerson) : null)} testID={`health-person-${p.id || "me"}`}>
             <Text style={[hs.chipText, on && hs.chipTextOn]}>{p.name}</Text>
-          </Pressable>
+          </Tap>
         );
       })}
     </ScrollView>

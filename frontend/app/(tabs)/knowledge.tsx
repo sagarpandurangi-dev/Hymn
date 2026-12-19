@@ -1,12 +1,14 @@
 import { useCallback, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { statusWords } from "@/src/lib/format";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import HeaderAvatar from "@/src/components/HeaderAvatar";
+import Tap from "@/src/components/ui/Tap";
 type Goal = {
   id: string;
   title: string;
@@ -121,7 +123,7 @@ export default function KnowledgeScreen() {
         <View style={styles.headerActions}>
           {selectMode ? (
             <>
-              <Pressable
+              <Tap
                 onPress={startMerge}
                 disabled={selected.size < 2}
                 style={[styles.mergeBtn, selected.size < 2 && { opacity: 0.5 }]}
@@ -130,21 +132,21 @@ export default function KnowledgeScreen() {
               >
                 <Ionicons name="git-merge-outline" size={16} color={colors.onBrandPrimary} />
                 <Text style={styles.mergeBtnText}>Merge</Text>
-              </Pressable>
-              <Pressable onPress={exitSelect} testID="knowledge-exit-select" hitSlop={12}>
+              </Tap>
+              <Tap onPress={exitSelect} testID="knowledge-exit-select" hitSlop={12}>
                 <Ionicons name="close" size={22} color={colors.onSurface} />
-              </Pressable>
+              </Tap>
             </>
           ) : (
             <>
-              <Pressable
+              <Tap
                 onPress={() => router.push("/goals/add?domain=Knowledge")}
                 testID="knowledge-add-button"
                 hitSlop={12}
                 style={styles.addBtn}
               >
                 <Ionicons name="add" size={22} color={colors.onSurface} />
-              </Pressable>
+              </Tap>
               <HeaderAvatar />
             </>
           )}
@@ -152,36 +154,36 @@ export default function KnowledgeScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={styles.center}><SkeletonScreen kind="cards" header={false} /></View>
       ) : error ? (
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
-          <Pressable onPress={load} style={styles.retry} testID="knowledge-retry">
+          <Tap onPress={load} style={styles.retry} testID="knowledge-retry">
             <Text style={styles.retryText}>Retry</Text>
-          </Pressable>
+          </Tap>
         </View>
       ) : goals.length === 0 ? (
         <View style={styles.emptyWrap}>
           <Ionicons name="school-outline" size={44} color={colors.onSurfaceTertiary} />
           <Text style={styles.emptyTitle}>No journeys yet.</Text>
           <Text style={styles.emptyText}>What do you want to learn?</Text>
-          <Pressable
+          <Tap
             onPress={() => router.push("/goals/add?domain=Knowledge")}
             style={styles.emptyCta}
             testID="knowledge-empty-add-button"
           >
             <Text style={styles.emptyCtaText}>Start a journey</Text>
-          </Pressable>
+          </Tap>
         </View>
       ) : (
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brandPrimary} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={onRefresh} />}
         >
           {goals.map((g) => {
             const isSelected = selected.has(g.id);
             return (
-              <Pressable
+              <Tap
                 key={g.id}
                 onPress={() => (selectMode ? toggleSelect(g.id) : router.push(`/goals/${g.id}`))}
                 onLongPress={() => enterSelect(g.id)}
@@ -229,7 +231,7 @@ export default function KnowledgeScreen() {
                     </>
                   ) : null}
                 </View>
-              </Pressable>
+              </Tap>
             );
           })}
         </ScrollView>

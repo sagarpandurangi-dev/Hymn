@@ -2,11 +2,12 @@
  * Swipe between the plans a conversation produced; "Go with this" accepts one.
  */
 import { useState } from "react";
-import { ActivityIndicator, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { api, ApiError } from "@/src/lib/api";
 import PlanCard from "@/src/components/planner/PlanCard";
 import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function PlanPager({ plans, width, onChanged }: { plans: any[]; width: number; onChanged: (p: any) => void }) {
   const [index, setIndex] = useState(0);
@@ -34,9 +35,9 @@ export default function PlanPager({ plans, width, onChanged }: { plans: any[]; w
 
   const footer = (p: any) =>
     p.status === "draft" || !p.status ? (
-      <Pressable style={styles.go} disabled={!!busy} onPress={() => accept(p.id)} testID={`plan-accept-${p.id}`}>
+      <Tap style={styles.go} disabled={!!busy} onPress={() => accept(p.id)} testID={`plan-accept-${p.id}`}>
         {busy === p.id ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.goText}>Go with this</Text>}
-      </Pressable>
+      </Tap>
     ) : (
       <Text style={styles.chosen} testID={`plan-chosen-${p.id}`}>You&apos;re going with this plan.</Text>
     );

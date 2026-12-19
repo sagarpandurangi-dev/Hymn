@@ -1,22 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { formatDay } from "@/src/lib/format";
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api, type PlanningPlanDraft } from "@/src/lib/api";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import PlanDraftEditor from "@/src/components/PlanDraftEditor";
+import Tap from "@/src/components/ui/Tap";
 
 type Proposal = {
   summary?: string;
@@ -186,20 +178,20 @@ export default function PlanningChatScreen() {
         style={styles.flex}
       >
         <View style={styles.headerRow}>
-          <Pressable onPress={() => router.back()} testID="planning-back" hitSlop={12}>
+          <Tap onPress={() => router.back()} testID="planning-back" hitSlop={12}>
             <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-          </Pressable>
+          </Tap>
           <View style={{ flex: 1, marginLeft: spacing.sm }}>
             <Text style={styles.headerLabel}>PLAN WITH HYMN</Text>
             <Text style={styles.headerTitle} numberOfLines={1}>{targetTitle || "…"}</Text>
           </View>
-          <Pressable onPress={reset} testID="planning-reset" hitSlop={12} disabled={sending}>
+          <Tap onPress={reset} testID="planning-reset" hitSlop={12} disabled={sending}>
             <Ionicons name="refresh" size={20} color={colors.onSurfaceSecondary} />
-          </Pressable>
+          </Tap>
         </View>
 
         {loading ? (
-          <View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+          <View style={styles.center}><SkeletonScreen kind="list" header={false} /></View>
         ) : (
           <ScrollView
             ref={scrollRef}
@@ -248,9 +240,9 @@ export default function PlanningChatScreen() {
         {showOpeners ? (
           <View style={styles.openersRow}>
             {OPENER_HINTS.map((h) => (
-              <Pressable key={h} onPress={() => send(h)} style={styles.opener} testID={`planning-opener-${h.slice(0, 12)}`}>
+              <Tap key={h} onPress={() => send(h)} style={styles.opener} testID={`planning-opener-${h.slice(0, 12)}`}>
                 <Text style={styles.openerText}>{h}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </View>
         ) : null}
@@ -268,14 +260,14 @@ export default function PlanningChatScreen() {
             onSubmitEditing={() => send(input)}
             blurOnSubmit={false}
           />
-          <Pressable
+          <Tap
             onPress={() => send(input)}
             style={[styles.sendBtn, (!input.trim() || sending) && { opacity: 0.4 }]}
             disabled={!input.trim() || sending}
             testID="planning-send"
           >
             <Ionicons name="arrow-up" size={20} color={colors.onBrandPrimary} />
-          </Pressable>
+          </Tap>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -461,7 +453,7 @@ function MessageBubble({
               <Text style={styles.appliedText}>{message.materialized_summary || "Applied."}</Text>
             </View>
           ) : (
-            <Pressable
+            <Tap
               onPress={() => onApply(message)}
               disabled={applying}
               style={[styles.applyBtn, applying && { opacity: 0.5 }]}
@@ -475,7 +467,7 @@ function MessageBubble({
                   <Text style={styles.applyBtnText}>Apply these changes</Text>
                 </>
               )}
-            </Pressable>
+            </Tap>
           )}
         </View>
       ) : null}

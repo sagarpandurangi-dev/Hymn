@@ -5,12 +5,13 @@
  */
 import { useState } from "react";
 import { statusWords } from "@/src/lib/format";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { api, ApiError } from "@/src/lib/api";
 import { formatINR } from "@/src/lib/finance/format";
 import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export const VERDICTS: Record<string, { label: string; bg: string; fg: string }> = {
   fits_now: { label: "Fits now", bg: colors.brandTertiary, fg: colors.success },
@@ -102,9 +103,9 @@ function Requirement({ plan, r, onChanged }: { plan: any; r: any; onChanged: (p:
             <View key={i} style={styles.slot} testID={`plan-slot-${r.id}-${i}`}>
               <Text style={styles.slotText}>{niceDate(s.date)} · {s.start}{s.end ? `–${s.end}` : ""} · {mins(minutes)}</Text>
               {s.booked ? <Text style={styles.sub}>Booked</Text> : (
-                <Pressable style={styles.smallBtn} disabled={!!busy} onPress={() => act(tag, () => api.bookLifePlanSlot(plan.id, { requirement_id: r.id, date: s.date, start: s.start, minutes }))} testID={`plan-book-${r.id}-${i}`}>
+                <Tap style={styles.smallBtn} disabled={!!busy} onPress={() => act(tag, () => api.bookLifePlanSlot(plan.id, { requirement_id: r.id, date: s.date, start: s.start, minutes }))} testID={`plan-book-${r.id}-${i}`}>
                   {busy === tag ? <ActivityIndicator size="small" color={colors.onBrandPrimary} /> : <Text style={styles.smallBtnText}>Book</Text>}
-                </Pressable>
+                </Tap>
               )}
             </View>
           );
@@ -118,9 +119,9 @@ function Requirement({ plan, r, onChanged }: { plan: any; r: any; onChanged: (p:
         {opts.map((o) => {
           const on = r.answer === o.code;
           return (
-            <Pressable key={o.code} style={[styles.answer, on && styles.answerOn]} disabled={!!busy} onPress={() => act(o.code, () => api.answerLifePlanRequirement(plan.id, r.id, o.code))} testID={`plan-answer-${o.code}-${r.id}`}>
+            <Tap key={o.code} style={[styles.answer, on && styles.answerOn]} disabled={!!busy} onPress={() => act(o.code, () => api.answerLifePlanRequirement(plan.id, r.id, o.code))} testID={`plan-answer-${o.code}-${r.id}`}>
               {busy === o.code ? <ActivityIndicator size="small" color={colors.onSurface} /> : <Text style={[styles.answerText, on && styles.answerTextOn]}>{o.label}</Text>}
-            </Pressable>
+            </Tap>
           );
         })}
       </View>

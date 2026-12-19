@@ -1,11 +1,13 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api, ApiError, InboxDecision, InboxItem } from "@/src/lib/api";
 import { colors, radius, spacing, typography } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
 import InboxItemRow from "@/src/components/InboxItemRow";
+import Tap from "@/src/components/ui/Tap";
 
 const CHOICES: { decision: InboxDecision; label: string }[] = [
   { decision: "done", label: "Done" },
@@ -76,18 +78,18 @@ export default function DailyReviewScreen() {
   return (
     <SafeAreaView style={s.safe} edges={["top"]}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="review-back"><Text style={s.cancel}>Back</Text></Pressable>
+        <Tap onPress={() => router.back()} hitSlop={12} testID="review-back"><Text style={s.cancel}>Back</Text></Tap>
         <Text style={s.headerTitle}>Daily review</Text>
-        <Pressable onPress={() => router.push("/inbox/nuggets")} hitSlop={12} testID="review-open-nuggets">
+        <Tap onPress={() => router.push("/inbox/nuggets")} hitSlop={12} testID="review-open-nuggets">
           <Text style={s.cancel}>Nuggets</Text>
-        </Pressable>
+        </Tap>
       </View>
       {loading ? (
-        <View style={s.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={s.center}><SkeletonScreen kind="detail" header={false} /></View>
       ) : (
         <ScrollView
           contentContainerStyle={[s.scroll, { gap: spacing.sm }]}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.brandPrimary} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
         >
           {prompt ? <Text style={styles.prompt} testID="review-prompt">{prompt}</Text> : null}
           {notice ? <Text style={styles.notice} testID="review-notice">{notice}</Text> : null}
@@ -100,14 +102,14 @@ export default function DailyReviewScreen() {
                   {CHOICES.map((c) => {
                     const sel = current === c.decision;
                     return (
-                      <Pressable
+                      <Tap
                         key={c.decision}
                         onPress={() => toggle(it.id, c.decision)}
                         style={[s.chip, styles.choice, sel && s.chipSelected]}
                         testID={`review-${c.decision}-${it.id}`}
                       >
                         <Text style={[s.chipText, sel && s.chipTextSelected]}>{c.label}</Text>
-                      </Pressable>
+                      </Tap>
                     );
                   })}
                 </View>
@@ -116,14 +118,14 @@ export default function DailyReviewScreen() {
           })}
           {error ? <Text style={s.errorText} testID="review-error">{error}</Text> : null}
           {items.length > 0 ? (
-            <Pressable
+            <Tap
               style={[s.cta, { marginTop: spacing.lg }, submitting && s.ctaDisabled]}
               onPress={submit}
               disabled={submitting}
               testID="review-submit-button"
             >
-              {submitting ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={s.ctaText}>Submit</Text>}
-            </Pressable>
+              {submitting ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onSurfaceInverse} /><Text style={s.ctaText}>Submitting…</Text></View> : <Text style={s.ctaText}>Submit</Text>}
+            </Tap>
           ) : null}
         </ScrollView>
       )}

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, TextInput, View,
-} from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
+import Switch from "@/src/components/ui/Switch";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -13,6 +12,7 @@ import DurationPicker, { DURATION_REQUIRED } from "@/src/components/DurationPick
 import CurrencyPickerModal from "@/src/components/portfolio/CurrencyPickerModal";
 import AccountPickerModal from "@/src/components/AccountPickerModal";
 import { toLocalTimezoneIso } from "@/src/lib/finance/occurredAt";
+import Tap from "@/src/components/ui/Tap";
 
 const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 const nowDate = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -99,7 +99,7 @@ export default function LifeCheckinScreen() {
   return (
     <SafeAreaView style={s.safe} edges={["top", "bottom"]}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} testID="life-checkin-cancel" hitSlop={12}><Text style={s.cancel}>Cancel</Text></Pressable>
+        <Tap onPress={() => router.back()} testID="life-checkin-cancel" hitSlop={12}><Text style={s.cancel}>Cancel</Text></Tap>
         <Text style={s.headerTitle}>Life Check-in</Text>
         <View style={{ width: 56 }} />
       </View>
@@ -125,24 +125,24 @@ export default function LifeCheckinScreen() {
             <>
               <Text style={s.label}>Update a task (optional)</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipRow}>
-                <Pressable
+                <Tap
                   onPress={() => setTaskId("")}
                   style={[s.chip, taskId === "" && s.chipSelected]}
                   testID="life-checkin-task-chip-none"
                 >
                   <Text style={[s.chipText, taskId === "" && s.chipTextSelected]}>None</Text>
-                </Pressable>
+                </Tap>
                 {tasks.map((t) => {
                   const sel = taskId === t.id;
                   return (
-                    <Pressable
+                    <Tap
                       key={t.id}
                       onPress={() => setTaskId(t.id)}
                       style={[s.chip, sel && s.chipSelected]}
                       testID={`life-checkin-task-chip-${t.id}`}
                     >
                       <Text style={[s.chipText, sel && s.chipTextSelected]} numberOfLines={1}>{t.title}</Text>
-                    </Pressable>
+                    </Tap>
                   );
                 })}
               </ScrollView>
@@ -176,19 +176,19 @@ export default function LifeCheckinScreen() {
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Pressable
+              <Tap
                 onPress={() => setCurrencyPickerOpen(true)}
                 style={s.input}
                 testID="life-checkin-currency-select"
               >
                 <Text style={{ ...typography.small, color: colors.onSurface }}>{moneyCurrency}</Text>
-              </Pressable>
+              </Tap>
             </View>
           </View>
           {!!moneySpent.trim() && (
             <>
               <Text style={s.label}>Account (optional)</Text>
-              <Pressable
+              <Tap
                 onPress={() => setAccountPickerOpen(true)}
                 style={s.input}
                 testID="life-checkin-account-select"
@@ -196,7 +196,7 @@ export default function LifeCheckinScreen() {
                 <Text style={{ ...typography.small, color: accountId ? colors.onSurface : colors.onSurfaceTertiary }}>
                   {accountLabel}
                 </Text>
-              </Pressable>
+              </Tap>
               {!accountId && (
                 <Text style={{ ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.xs }}>
                   We&apos;ll flag this as pending until you assign an account.
@@ -217,9 +217,9 @@ export default function LifeCheckinScreen() {
 
         <View style={s.footer}>
           {error ? <Text style={[s.errorText, { marginTop: 0, marginBottom: spacing.sm }]} testID="life-checkin-error">{error}</Text> : null}
-          <Pressable style={[s.cta, busy && s.ctaDisabled]} onPress={onSave} disabled={busy} testID="life-checkin-save-button">
-            {busy ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={s.ctaText}>Save check-in</Text>}
-          </Pressable>
+          <Tap style={[s.cta, busy && s.ctaDisabled]} onPress={onSave} disabled={busy} testID="life-checkin-save-button">
+            {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onSurfaceInverse} /><Text style={s.ctaText}>Saving…</Text></View> : <Text style={s.ctaText}>Save check-in</Text>}
+          </Tap>
         </View>
       </KeyboardAvoidingView>
 

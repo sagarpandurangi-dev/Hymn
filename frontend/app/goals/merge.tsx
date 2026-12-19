@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { formatDay } from "@/src/lib/format";
 import {
   ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
@@ -10,6 +11,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from "react-native-draggable-flatlist";
 import { api } from "@/src/lib/api";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 // ─────────────────────────────── Types ────────────────────────────────
 type GoalMeta = {
@@ -171,7 +173,7 @@ export default function GoalsMergeWizardScreen() {
     const dupBadge = preview?.duplicates.some((grp) => grp.includes(item.id)) ? "DUPLICATE?" : null;
     return (
       <ScaleDecorator>
-        <Pressable
+        <Tap
           onLongPress={drag}
           delayLongPress={150}
           disabled={isActive}
@@ -225,7 +227,7 @@ export default function GoalsMergeWizardScreen() {
               testID={`merge-action-delete-${item.id}`}
             />
           </View>
-        </Pressable>
+        </Tap>
       </ScaleDecorator>
     );
   };
@@ -235,16 +237,16 @@ export default function GoalsMergeWizardScreen() {
       <GestureHandlerRootView style={styles.flex}>
         {/* Header */}
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()} testID="merge-back" hitSlop={12}>
+          <Tap onPress={() => router.back()} testID="merge-back" hitSlop={12}>
             <Ionicons name="close" size={22} color={colors.onSurface} />
-          </Pressable>
+          </Tap>
           <View style={{ flex: 1, marginLeft: spacing.md }}>
             <Text style={styles.headerLabel}>MERGE GOALS</Text>
             <Text style={styles.headerTitle} numberOfLines={1}>
               {goalIds.length} goals · {preview?.outcomes.length || 0} outcomes
             </Text>
           </View>
-          <Pressable
+          <Tap
             onPress={apply}
             disabled={!canApply || applying}
             style={[styles.applyBtn, (!canApply || applying) && { opacity: 0.4 }]}
@@ -255,11 +257,11 @@ export default function GoalsMergeWizardScreen() {
             ) : (
               <Text style={styles.applyBtnText}>Apply</Text>
             )}
-          </Pressable>
+          </Tap>
         </View>
 
         {loading ? (
-          <View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+          <View style={styles.center}><SkeletonScreen kind="list" header={false} /></View>
         ) : error ? (
           <View style={styles.center}><Text style={styles.errorText}>{error}</Text></View>
         ) : preview ? (
@@ -270,7 +272,7 @@ export default function GoalsMergeWizardScreen() {
               <Text style={styles.sectionHint}>Hymn picked the richest by metadata; you can override.</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.survivorRow}>
                 {preview.goals.map((g) => (
-                  <Pressable
+                  <Tap
                     key={g.id}
                     onPress={() => setSurvivor(g.id)}
                     style={[styles.survivorCard, survivor === g.id && styles.survivorCardSelected]}
@@ -280,7 +282,7 @@ export default function GoalsMergeWizardScreen() {
                     <Text style={styles.survivorMeta}>
                       {g.outcome_count}o · {g.task_count}t · {g.checkins_count}ci · score {g.richness_score}
                     </Text>
-                  </Pressable>
+                  </Tap>
                 ))}
               </ScrollView>
             </View>
@@ -304,16 +306,16 @@ export default function GoalsMergeWizardScreen() {
                         {t.action === "postpone" ? "Postpone" : "Cancel"} · {t.title}
                         {t.new_due_date ? ` → ${formatDay(t.new_due_date)}` : ""}
                       </Text>
-                      <Pressable onPress={() => removeTradeoff(t.kind, t.id)} hitSlop={6}>
+                      <Tap onPress={() => removeTradeoff(t.kind, t.id)} hitSlop={6}>
                         <Ionicons name="close-circle" size={14} color={colors.onSurfaceSecondary} />
-                      </Pressable>
+                      </Tap>
                     </View>
                   ))}
                 </View>
-                <Pressable onPress={openTradeoffs} style={styles.addTradeoffBtn} testID="merge-add-tradeoff">
+                <Tap onPress={openTradeoffs} style={styles.addTradeoffBtn} testID="merge-add-tradeoff">
                   <Ionicons name="add-circle-outline" size={16} color={colors.brandPrimary} />
                   <Text style={styles.addTradeoffText}>Postpone or cancel something</Text>
-                </Pressable>
+                </Tap>
               </View>
             ) : null}
 
@@ -351,7 +353,7 @@ export default function GoalsMergeWizardScreen() {
                 {outcomes
                   .filter((o) => o.id !== nestPickerFor && (rules[o.id]?.action ?? "keep") !== "delete")
                   .map((o) => (
-                    <Pressable
+                    <Tap
                       key={o.id}
                       style={styles.pickerRow}
                       onPress={() => {
@@ -362,12 +364,12 @@ export default function GoalsMergeWizardScreen() {
                     >
                       <Text style={styles.pickerTitle} numberOfLines={2}>{o.title}</Text>
                       <Text style={styles.pickerMeta}>{o.source_goal_title}</Text>
-                    </Pressable>
+                    </Tap>
                   ))}
               </ScrollView>
-              <Pressable onPress={() => setNestPickerFor(null)} style={styles.modalCancel}>
+              <Tap onPress={() => setNestPickerFor(null)} style={styles.modalCancel}>
                 <Text style={styles.modalCancelText}>Cancel</Text>
-              </Pressable>
+              </Tap>
             </Pressable>
           </Pressable>
         </Modal>
@@ -392,7 +394,7 @@ function ActionChip({
   icon, label, active, onPress, danger, testID,
 }: { icon: any; label: string; active: boolean; onPress: () => void; danger?: boolean; testID?: string }) {
   return (
-    <Pressable
+    <Tap
       onPress={onPress}
       style={[
         styles.chip,
@@ -409,7 +411,7 @@ function ActionChip({
         styles.chipText,
         active && { color: danger ? colors.onError : colors.onBrandPrimary },
       ]}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -451,7 +453,7 @@ function TradeoffPickerModal({
             <>
               <ScrollView style={{ maxHeight: 260 }}>
                 {items.map((it) => (
-                  <Pressable
+                  <Tap
                     key={`${it.kind}-${it.id}`}
                     style={[styles.pickerRow, selected?.id === it.id && { backgroundColor: colors.brandPrimary + "20" }]}
                     onPress={() => setSelected(it)}
@@ -459,7 +461,7 @@ function TradeoffPickerModal({
                   >
                     <Text style={styles.pickerMeta}>{it.kind.toUpperCase()}</Text>
                     <Text style={styles.pickerTitle} numberOfLines={2}>{it.title}</Text>
-                  </Pressable>
+                  </Tap>
                 ))}
                 {items.length === 0 ? <Text style={styles.helpText}>No postponable items in your portfolio.</Text> : null}
               </ScrollView>
@@ -479,7 +481,7 @@ function TradeoffPickerModal({
                       testID="merge-tradeoff-date-input"
                     />
                   ) : null}
-                  <Pressable
+                  <Tap
                     onPress={() => {
                       if (!selected) return;
                       if (action === "postpone" && !/^\d{4}-\d{2}-\d{2}$/.test(customDate)) return;
@@ -490,14 +492,14 @@ function TradeoffPickerModal({
                     testID="merge-tradeoff-confirm"
                   >
                     <Text style={styles.modalConfirmText}>Add tradeoff</Text>
-                  </Pressable>
+                  </Tap>
                 </View>
               ) : null}
             </>
           )}
-          <Pressable onPress={onCancel} style={styles.modalCancel}>
+          <Tap onPress={onCancel} style={styles.modalCancel}>
             <Text style={styles.modalCancelText}>Done</Text>
-          </Pressable>
+          </Tap>
         </Pressable>
       </Pressable>
     </Modal>

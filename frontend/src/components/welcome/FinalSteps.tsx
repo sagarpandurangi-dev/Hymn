@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { formatMoney as fmtMoney } from "@/src/lib/format";
-import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, Platform, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import * as Notifications from "expo-notifications";
 
@@ -11,6 +12,7 @@ import { registerForPushNotifications } from "@/src/lib/push";
 import { ACCOUNT_PRESET_BY_CODE } from "@/src/lib/portfolio/constants";
 import { formatMoney } from "@/src/lib/finance/format";
 import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export function MoneyStep({ nav }: { nav: StepNav }) {
   const [open, setOpen] = useState(false);
@@ -90,9 +92,9 @@ export function NotifyStep({ nav }: { nav: StepNav }) {
       {blocked ? (
         <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
           <Text style={styles.note}>Notifications are turned off for Hymn. You can allow them in Settings.</Text>
-          <Pressable onPress={() => Linking.openSettings()} style={styles.settingsBtn} testID="welcome-notify-open-settings">
+          <Tap onPress={() => Linking.openSettings()} style={styles.settingsBtn} testID="welcome-notify-open-settings">
             <Text style={styles.settingsText}>Open Settings</Text>
-          </Pressable>
+          </Tap>
         </View>
       ) : note ? <Text style={[styles.note, { marginTop: spacing.lg }]}>{note}</Text> : null}
     </WelcomeShell>
@@ -137,7 +139,7 @@ export function PayoffStep({ nav, onFinish, onSignOut }: { nav: StepNav; onFinis
       error={error}
       secondary={{ label: "Tell Hymn one thing you want", onPress: () => finish("planner"), testID: "welcome-tell-hymn" }}
     >
-      {loading ? <ActivityIndicator color={colors.brandPrimary} /> : (
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
         <View testID="welcome-payoff">
           <Text style={styles.sectionTitle}>Your 3 things for today</Text>
           {things.length === 0 ? (
@@ -151,9 +153,9 @@ export function PayoffStep({ nav, onFinish, onSignOut }: { nav: StepNav; onFinis
         </View>
       )}
       {error ? (
-        <Pressable onPress={onSignOut} style={[styles.settingsBtn, { marginTop: spacing.xl }]} testID="welcome-sign-out">
+        <Tap onPress={onSignOut} style={[styles.settingsBtn, { marginTop: spacing.xl }]} testID="welcome-sign-out">
           <Text style={styles.settingsText}>Sign out</Text>
-        </Pressable>
+        </Tap>
       ) : null}
     </WelcomeShell>
   );

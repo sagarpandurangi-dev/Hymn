@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 
@@ -7,6 +7,7 @@ import { api, ApiError } from "@/src/lib/api";
 import { HealthHeader, hs } from "@/src/components/health/ui";
 import { showToast } from "@/src/lib/toast";
 import { colors, spacing } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function HealthDeleteScreen() {
   const router = useRouter();
@@ -38,12 +39,12 @@ export default function HealthDeleteScreen() {
         </View>
         {error ? <Text style={hs.error}>{error}</Text> : null}
         <View style={{ gap: spacing.sm }}>
-          <Pressable style={[hs.primary, { backgroundColor: colors.error }, busy && { opacity: 0.5 }]} onPress={remove} disabled={busy} testID="health-delete-confirm">
-            {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Delete all my health data</Text>}
-          </Pressable>
-          <Pressable style={hs.secondary} onPress={() => router.back()} disabled={busy} testID="health-delete-cancel">
+          <Tap style={[hs.primary, { backgroundColor: colors.error }, busy && { opacity: 0.5 }]} onPress={remove} disabled={busy} testID="health-delete-confirm">
+            {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Deleting…</Text></View> : <Text style={hs.primaryText}>Delete all my health data</Text>}
+          </Tap>
+          <Tap style={hs.secondary} onPress={() => router.back()} disabled={busy} testID="health-delete-cancel">
             <Text style={hs.secondaryText}>Keep my data</Text>
-          </Pressable>
+          </Tap>
         </View>
       </ScrollView>
     </SafeAreaView>

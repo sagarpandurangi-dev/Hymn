@@ -7,13 +7,15 @@
  * primitives and routes are unchanged.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api, PlannedItem, type FinanceHeadline } from "@/src/lib/api";
 import UIText from "@/src/components/ui/Text";
 import Card from "@/src/components/ui/Card";
+import CountUp from "@/src/components/ui/CountUp";
 import ListRow from "@/src/components/ui/ListRow";
 import SectionLabel from "@/src/components/ui/SectionLabel";
 import PlannedItemForm from "@/src/components/finance/PlannedItemForm";
@@ -37,6 +39,7 @@ import {
   monthLabel,
 } from "@/src/lib/finance/format";
 import { typography, fonts, colors, spacing } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function FinanceScreen() {
   const router = useRouter();
@@ -85,7 +88,7 @@ export default function FinanceScreen() {
     return (
       <SafeAreaView style={foldPageStyle} edges={["top"]} testID="finance-screen">
         <ScreenHeader />
-        <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} />
+        <SkeletonScreen kind="cards" header={false} />
       </SafeAreaView>
     );
   }
@@ -110,7 +113,7 @@ export default function FinanceScreen() {
             <Text style={styles.loadFailureDetail}>
               {error}
             </Text>
-            <Pressable
+            <Tap
               style={styles.loadFailureButton}
               onPress={retryInitialLoad}
               testID="finance-retry"
@@ -118,7 +121,7 @@ export default function FinanceScreen() {
               <Text style={styles.loadFailureButtonText}>
                 Try again
               </Text>
-            </Pressable>
+            </Tap>
           </FoldCard>
         </View>
       </SafeAreaView>
@@ -141,7 +144,7 @@ export default function FinanceScreen() {
       <ScreenHeader />
       <ScrollView
         contentContainerStyle={styles.scroll}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={financeColors.inkMuted} />}
+        refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={onRefresh} />}
       >
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
@@ -178,13 +181,13 @@ export default function FinanceScreen() {
             {headline.net_worth_label ? (
               <>
                 <UIText variant="label" color={colors.onSurfaceSecondary}>You&apos;re worth</UIText>
-                <UIText variant="display" style={{ marginTop: spacing.xs }} testID="finance-net-worth-label">{headline.net_worth_label}</UIText>
+                <CountUp variant="display" style={{ marginTop: spacing.xs }} testID="finance-net-worth-label" value={headline.net_worth_label} />
               </>
             ) : null}
             {headline.left_to_spend_label ? (
               <Card style={{ marginTop: spacing.xl }} testID="finance-left-to-spend">
                 <UIText color={colors.onSurfaceSecondary}>Free to spend this month</UIText>
-                <UIText variant="title" style={{ fontFamily: fonts.displayBold, marginTop: spacing.xs }}>{headline.left_to_spend_label}</UIText>
+                <CountUp variant="title" style={{ fontFamily: fonts.displayBold, marginTop: spacing.xs }} value={headline.left_to_spend_label} />
               </Card>
             ) : null}
             {(headline.coming_up ?? []).length > 0 ? (
@@ -198,6 +201,7 @@ export default function FinanceScreen() {
                     value={<UIText style={{ fontFamily: fonts.bodyBold }} color={c.direction === "in" ? colors.success : colors.onSurface}>{c.direction === "in" && c.amount_label && !c.amount_label.startsWith("+") ? `+ ${c.amount_label}` : c.amount_label ?? ""}</UIText>}
                     valueColor={c.direction === "in" ? colors.success : colors.onSurface}
                     last={i === arr.length - 1}
+                    index={i + 1}
                     testID={`finance-coming-up-${i}`}
                   />
                 ))}
@@ -213,14 +217,14 @@ export default function FinanceScreen() {
           <View key={`pos-${cur.currency}`} style={styles.blockGap} testID={`finance-position-${cur.currency}`}>
             <FoldSectionHeader label="Position" hint={cur.currency} />
             <FoldCard>
-              <Pressable
+              <Tap
                 style={styles.heroPress}
                 onPress={() => router.push(`/finance/position/net-worth?currency=${cur.currency}`)}
                 testID={`kpi-net-worth-${cur.currency}`}
               >
                 <Text style={styles.heroLabel}>Net worth</Text>
                 <FoldAmount currency={cur.currency} value={formatMoney(cur.net_worth)} size="xl" />
-              </Pressable>
+              </Tap>
               <FoldRow
                 label="Total assets"
                 right={<FoldAmount currency={cur.currency} value={formatMoney(cur.total_assets)} />}
@@ -371,10 +375,10 @@ export default function FinanceScreen() {
                 <PlannedRow key={it.id} item={it} first={idx === 0} onPress={() => { setPlannedEditing(it); setPlannedFormOpen(true); }} />
               ))
             )}
-            <Pressable onPress={() => router.push("/finance/planned")} style={styles.moreRow} testID="finance-planned-see-all">
+            <Tap onPress={() => router.push("/finance/planned")} style={styles.moreRow} testID="finance-planned-see-all">
               <Text style={styles.moreText}>See all</Text>
               <Ionicons name="chevron-forward" size={14} color={financeColors.accent} />
-            </Pressable>
+            </Tap>
           </FoldCard>
         </View>
 
@@ -536,9 +540,9 @@ function EmptyState({ onOpenPortfolio }: { onOpenPortfolio: () => void }) {
       <Ionicons name="wallet-outline" size={32} color={financeColors.inkFaint} />
       <Text style={styles.emptyTitle}>Set up your portfolio first</Text>
       <Text style={styles.emptyBody}>Finance mirrors your Portfolio in real time. Add accounts and monthly commitments in Portfolio to see this dashboard populate.</Text>
-      <Pressable style={styles.emptyCta} onPress={onOpenPortfolio} testID="finance-open-portfolio">
+      <Tap style={styles.emptyCta} onPress={onOpenPortfolio} testID="finance-open-portfolio">
         <Text style={styles.emptyCtaText}>Open portfolio</Text>
-      </Pressable>
+      </Tap>
     </FoldCard>
   );
 }

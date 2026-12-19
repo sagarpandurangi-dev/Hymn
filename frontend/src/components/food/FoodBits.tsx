@@ -2,12 +2,13 @@
  * Food bits: search with "My foods" mixed in, − / + amount in halves.
  */
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, TextInput, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { api } from "@/src/lib/api";
 import { hs } from "@/src/components/health/ui";
 import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export const MEALS = [
   { code: "breakfast", label: "Breakfast" },
@@ -24,13 +25,13 @@ export const unitText = (amount: number, unit?: string) => (unit ? `${amt(amount
 export function AmountStepper({ value, onChange, testID }: { value: number; onChange: (v: number) => void; testID: string }) {
   return (
     <View style={styles.stepper}>
-      <Pressable style={styles.stepBtn} onPress={() => onChange(Math.max(0.5, value - 0.5))} disabled={value <= 0.5} hitSlop={6} accessibilityLabel="Less" testID={`${testID}-minus`}>
+      <Tap style={styles.stepBtn} onPress={() => onChange(Math.max(0.5, value - 0.5))} disabled={value <= 0.5} hitSlop={6} accessibilityLabel="Less" testID={`${testID}-minus`}>
         <Ionicons name="remove" size={18} color={value <= 0.5 ? colors.onSurfaceTertiary : colors.onSurface} />
-      </Pressable>
+      </Tap>
       <Text style={styles.stepVal} testID={`${testID}-value`}>{amt(value)}</Text>
-      <Pressable style={styles.stepBtn} onPress={() => onChange(value + 0.5)} hitSlop={6} accessibilityLabel="More" testID={`${testID}-plus`}>
+      <Tap style={styles.stepBtn} onPress={() => onChange(value + 0.5)} hitSlop={6} accessibilityLabel="More" testID={`${testID}-plus`}>
         <Ionicons name="add" size={18} color={colors.onSurface} />
-      </Pressable>
+      </Tap>
     </View>
   );
 }
@@ -63,13 +64,13 @@ export function FoodSearch({ onPick, autoFocus, initialQuery = "" }: { onPick: (
       </View>
       {q.trim().length >= 2 && !loading && results.length === 0 ? <Text style={hs.muted}>Nothing found. Try another name, or use “Something else”.</Text> : null}
       {(q.trim().length >= 2 ? results : []).map((f) => (
-        <Pressable key={f.id} style={({ pressed }) => [styles.result, pressed && { opacity: 0.8 }]} onPress={() => onPick(f)} testID={`food-result-${f.id}`}>
+        <Tap key={f.id} style={({ pressed }) => [styles.result, pressed && { opacity: 0.8 }]} onPress={() => onPick(f)} testID={`food-result-${f.id}`}>
           <View style={{ flex: 1 }}>
             <Text style={styles.resultName}>{f.name}</Text>
             <Text style={hs.muted}>1 {f.unit}{f.custom ? " · My food" : ""}</Text>
           </View>
           <Ionicons name="add-circle-outline" size={22} color={colors.brandPrimary} />
-        </Pressable>
+        </Tap>
       ))}
     </View>
   );

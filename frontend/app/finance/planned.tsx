@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 import { api, ApiError, PlannedItem, PlannedMonth } from "@/src/lib/api";
@@ -11,7 +12,8 @@ import { confirmAction } from "@/src/lib/confirm";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/theme";
 import { currentMonthIso, monthLabel } from "@/src/lib/finance/format";
-import { typography, fonts } from "@/src/lib/theme";
+import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const num = (v: unknown) => {
   const n = Number(v ?? 0);
@@ -114,15 +116,15 @@ export default function PlannedMoneyScreen() {
         title="Planned money"
         subtitle="What's coming in and going out"
         right={
-          <Pressable onPress={openNew} hitSlop={8} style={styles.addBtn} testID="planned-add-button">
+          <Tap onPress={openNew} hitSlop={8} style={styles.addBtn} testID="planned-add-button">
             <Text style={styles.addText}>+ Add</Text>
-          </Pressable>
+          </Tap>
         }
       />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={financeColors.ink} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
         >
           {error ? <Text style={styles.error} testID="planned-error">{error}</Text> : null}
 

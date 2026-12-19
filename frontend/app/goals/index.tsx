@@ -1,11 +1,13 @@
 import { useCallback, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { statusWords } from "@/src/lib/format";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Goal = {
   id: string; title: string; domain_id: string; domain_name: string;
@@ -45,38 +47,38 @@ export default function GoalsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]} testID="goals-screen">
       <View style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} testID="goals-back" hitSlop={12}>
+        <Tap onPress={() => router.back()} testID="goals-back" hitSlop={12}>
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         <Text style={styles.headerTitle}>Goals</Text>
-        <Pressable onPress={() => router.push("/goals/add")} testID="goals-add-button" hitSlop={12}>
+        <Tap onPress={() => router.push("/goals/add")} testID="goals-add-button" hitSlop={12}>
           <Ionicons name="add" size={24} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={styles.center}><SkeletonScreen kind="list" header={false} /></View>
       ) : error ? (
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
-          <Pressable onPress={load} style={styles.retry}><Text>Retry</Text></Pressable>
+          <Tap onPress={load} style={styles.retry}><Text>Retry</Text></Tap>
         </View>
       ) : goals.length === 0 ? (
         <View style={styles.emptyWrap}>
           <Ionicons name="flag-outline" size={40} color={colors.onSurfaceTertiary} />
           <Text style={styles.emptyTitle}>No goals yet.</Text>
           <Text style={styles.emptyText}>What are you working towards?</Text>
-          <Pressable onPress={() => router.push("/goals/add")} style={styles.emptyCta} testID="goals-empty-add-button">
+          <Tap onPress={() => router.push("/goals/add")} style={styles.emptyCta} testID="goals-empty-add-button">
             <Text style={styles.emptyCtaText}>Add goal</Text>
-          </Pressable>
+          </Tap>
         </View>
       ) : (
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brandPrimary} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={onRefresh} />}
         >
           {goals.map((g) => (
-            <Pressable
+            <Tap
               key={g.id}
               onPress={() => router.push(`/goals/${g.id}`)}
               style={styles.card}
@@ -91,7 +93,7 @@ export default function GoalsScreen() {
               </View>
               <Text style={styles.title} numberOfLines={2}>{g.title}</Text>
               {g.deadline ? <Text style={styles.meta}>by {g.deadline}</Text> : null}
-            </Pressable>
+            </Tap>
           ))}
         </ScrollView>
       )}

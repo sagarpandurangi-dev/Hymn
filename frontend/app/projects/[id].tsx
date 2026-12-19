@@ -1,6 +1,8 @@
 import { useCallback, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { statusWords } from "@/src/lib/format";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, RefreshControl } from "react-native";
+import useRefresh from "@/src/components/ui/useRefresh";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -9,6 +11,7 @@ import { durationSuffix } from "@/src/components/DurationPicker";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import ConfirmModal from "@/src/components/ConfirmModal";
 import { TaskListWithGrouping } from "@/src/components/TaskListWithGrouping";
+import Tap from "@/src/components/ui/Tap";
 
 type Task = {
   id: string; title: string; due_date: string; priority: string; status: string;
@@ -50,6 +53,7 @@ export default function ProjectDetailScreen() {
       setCheckins(cs as Checkin[]);
     } finally { setLoading(false); }
   }, [id]);
+  const refresh = useRefresh(load);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -67,25 +71,25 @@ export default function ProjectDetailScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <View style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} testID="project-detail-back" hitSlop={12}>
+        <Tap onPress={() => router.back()} testID="project-detail-back" hitSlop={12}>
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         {p && (
           <View style={styles.headerActions}>
-            <Pressable onPress={() => router.push(`/projects/edit/${p.id}`)} testID="project-detail-edit-button" hitSlop={12}>
+            <Tap onPress={() => router.push(`/projects/edit/${p.id}`)} testID="project-detail-edit-button" hitSlop={12}>
               <Text style={styles.edit}>Edit</Text>
-            </Pressable>
-            <Pressable onPress={() => setConfirmOpen(true)} testID="project-detail-delete-button" hitSlop={12}>
+            </Tap>
+            <Tap onPress={() => setConfirmOpen(true)} testID="project-detail-delete-button" hitSlop={12}>
               <Ionicons name="trash-outline" size={20} color={colors.error} />
-            </Pressable>
+            </Tap>
           </View>
         )}
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={styles.center}><SkeletonScreen kind="detail" header={false} /></View>
       ) : p ? (
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollView refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />} contentContainerStyle={styles.scroll}>
           <Text style={styles.status}>{statusWords(p.status)}</Text>
           <Text style={styles.title} testID="project-detail-title">{p.title}</Text>
           {p.description ? <Text style={styles.desc}>{p.description}</Text> : null}
@@ -96,26 +100,26 @@ export default function ProjectDetailScreen() {
           ) : null}
           {p.notes ? <Text style={styles.notes} testID="project-detail-notes">{p.notes}</Text> : null}
 
-          <Pressable
+          <Tap
             onPress={() => router.push(`/planning/project/${p.id}`)}
             testID="project-detail-plan-btn"
             style={styles.planBtn}
           >
             <Ionicons name="git-network-outline" size={18} color={colors.onBrandPrimary} />
             <Text style={styles.planBtnText}>Plan with Hymn</Text>
-          </Pressable>
+          </Tap>
 
           {/* ── TASKS ── */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.blockLabel}>TASKS</Text>
-              <Pressable
+              <Tap
                 onPress={() => router.push(`/tasks/add?projectId=${p.id}`)}
                 testID="project-detail-add-task"
                 hitSlop={8}
               >
                 <Ionicons name="add-circle-outline" size={22} color={colors.brandPrimary} />
-              </Pressable>
+              </Tap>
             </View>
             <TaskListWithGrouping
               tasks={tasks}
@@ -130,19 +134,19 @@ export default function ProjectDetailScreen() {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.blockLabel}>CHECK-INS</Text>
-              <Pressable
+              <Tap
                 onPress={() => router.push("/checkin/project")}
                 testID="project-detail-add-checkin"
                 hitSlop={8}
               >
                 <Ionicons name="add-circle-outline" size={22} color={colors.brandPrimary} />
-              </Pressable>
+              </Tap>
             </View>
             {checkins.length === 0 ? (
               <Text style={styles.emptyLine}>No check-ins yet.</Text>
             ) : (
               checkins.slice(0, 20).map((c) => (
-                <Pressable
+                <Tap
                   key={c.id}
                   onPress={() => router.push(`/checkin/${c.id}`)}
                   style={styles.checkinRow}
@@ -154,7 +158,7 @@ export default function ProjectDetailScreen() {
                     <Text style={styles.rowMeta}>{formatDateShort(c.date)}{c.time ? ` · ${c.time}` : ""}{durationSuffix((c as any).duration_minutes)}</Text>
                   </View>
                   <Ionicons name="chevron-forward" size={16} color={colors.onSurfaceTertiary} />
-                </Pressable>
+                </Tap>
               ))
             )}
           </View>

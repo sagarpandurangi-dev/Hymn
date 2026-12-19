@@ -13,6 +13,7 @@ import {
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import { api } from "@/src/lib/api";
+import Tap from "@/src/components/ui/Tap";
 
 export type TaskLike = {
   id: string;
@@ -158,7 +159,7 @@ export function TaskListWithGrouping({
     const isSelected = selected.has(item.id);
     const done = item.status === "done" || item.status === "cancelled";
     return (
-      <Pressable
+      <Tap
         onPress={() => {
           if (selectMode) return toggleSelect(item.id);
           onOpenTask?.(item.id);
@@ -193,7 +194,7 @@ export function TaskListWithGrouping({
           </Text>
         </View>
         {!selectMode ? <Ionicons name="chevron-forward" size={16} color={colors.onSurfaceTertiary} /> : null}
-      </Pressable>
+      </Tap>
     );
   };
 
@@ -212,10 +213,10 @@ export function TaskListWithGrouping({
     <View style={{ flex: 1 }}>
       {selectMode ? (
         <View style={styles.actionBar} testID={`${testIDPrefix}-actionbar`}>
-          <Pressable onPress={exitSelect} hitSlop={8} style={styles.actionCancel}>
+          <Tap onPress={exitSelect} hitSlop={8} style={styles.actionCancel}>
             <Ionicons name="close" size={18} color={colors.onSurface} />
             <Text style={styles.actionCancelText}>{selected.size} selected</Text>
-          </Pressable>
+          </Tap>
           <View style={styles.actionButtons}>
             <ActionBtn icon="calendar-outline" label="Reschedule" onPress={() => setRescheduleOpen(true)} testID={`${testIDPrefix}-action-reschedule`} />
             <ActionBtn icon="checkmark-done" label="Complete" onPress={() => bulk("complete")} testID={`${testIDPrefix}-action-complete`} />
@@ -265,10 +266,10 @@ function ActionBtn({
   icon: any; label: string; onPress: () => void; danger?: boolean; testID?: string;
 }) {
   return (
-    <Pressable onPress={onPress} style={styles.actionBtn} testID={testID}>
+    <Tap onPress={onPress} style={styles.actionBtn} testID={testID}>
       <Ionicons name={icon} size={18} color={danger ? colors.error : colors.onSurface} />
       <Text style={[styles.actionLabel, danger && { color: colors.error }]}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -288,18 +289,18 @@ function RescheduleModal({
       <Pressable style={styles.modalBackdrop} onPress={onCancel}>
         <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
           <Text style={styles.modalTitle}>Reschedule selected</Text>
-          <Pressable style={styles.presetBtn} onPress={() => onPickPreset(addDaysISO(today, 1))} testID="reschedule-tomorrow">
+          <Tap style={styles.presetBtn} onPress={() => onPickPreset(addDaysISO(today, 1))} testID="reschedule-tomorrow">
             <Text style={styles.presetLabel}>Tomorrow</Text>
             <Text style={styles.presetDate}>{addDaysISO(today, 1)}</Text>
-          </Pressable>
-          <Pressable style={styles.presetBtn} onPress={() => onPickPreset(addDaysISO(today, 7))} testID="reschedule-week">
+          </Tap>
+          <Tap style={styles.presetBtn} onPress={() => onPickPreset(addDaysISO(today, 7))} testID="reschedule-week">
             <Text style={styles.presetLabel}>In 1 week</Text>
             <Text style={styles.presetDate}>{addDaysISO(today, 7)}</Text>
-          </Pressable>
-          <Pressable style={styles.presetBtn} onPress={() => onPickPreset(addDaysISO(today, 30))} testID="reschedule-month">
+          </Tap>
+          <Tap style={styles.presetBtn} onPress={() => onPickPreset(addDaysISO(today, 30))} testID="reschedule-month">
             <Text style={styles.presetLabel}>In 1 month</Text>
             <Text style={styles.presetDate}>{addDaysISO(today, 30)}</Text>
-          </Pressable>
+          </Tap>
           <Text style={styles.orLabel}>Or pick a date (YYYY-MM-DD)</Text>
           <TextInput
             value={rescheduleDate}
@@ -310,12 +311,12 @@ function RescheduleModal({
             testID="reschedule-custom-input"
           />
           <View style={styles.modalRow}>
-            <Pressable onPress={onCancel} style={styles.modalBtn} testID="reschedule-cancel">
+            <Tap onPress={onCancel} style={styles.modalBtn} testID="reschedule-cancel">
               <Text style={styles.modalBtnText}>Cancel</Text>
-            </Pressable>
-            <Pressable onPress={onConfirmCustom} style={[styles.modalBtn, styles.modalBtnPrimary]} testID="reschedule-confirm">
+            </Tap>
+            <Tap onPress={onConfirmCustom} style={[styles.modalBtn, styles.modalBtnPrimary]} testID="reschedule-confirm">
               <Text style={[styles.modalBtnText, { color: colors.onBrandPrimary }]}>Reschedule</Text>
-            </Pressable>
+            </Tap>
           </View>
         </Pressable>
       </Pressable>

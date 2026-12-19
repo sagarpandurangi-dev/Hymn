@@ -8,9 +8,11 @@
 // `pending_account_assignment` and shows up in the Finance dashboard as
 // a warning that the position isn't fully confident.
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { FlatList, Modal, StyleSheet, Text, View } from "react-native";
 import { api } from "@/src/lib/api";
 import { colors, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type AccountRow = {
   id: string;
@@ -72,12 +74,12 @@ export default function AccountPickerModal({ visible, currency, selectedId, onSe
         <View style={styles.sheet}>
           <View style={styles.header}>
             <Text style={styles.title}>Which account?</Text>
-            <Pressable onPress={onClose} hitSlop={12} testID="account-picker-close">
+            <Tap onPress={onClose} hitSlop={12} testID="account-picker-close">
               <Text style={styles.close}>Done</Text>
-            </Pressable>
+            </Tap>
           </View>
           {loading && !accounts ? (
-            <View style={styles.loading}><ActivityIndicator color={colors.onSurface} /></View>
+            <View style={styles.loading}><SkeletonScreen kind="list" header={false} /></View>
           ) : filtered.length === 0 ? (
             <View style={styles.empty}>
               <Text style={styles.emptyTitle}>No {currency} asset accounts</Text>
@@ -94,7 +96,7 @@ export default function AccountPickerModal({ visible, currency, selectedId, onSe
               renderItem={({ item }) => {
                 const active = item.id === selectedId;
                 return (
-                  <Pressable
+                  <Tap
                     onPress={() => { onSelect(item.id); onClose(); }}
                     style={[styles.row, active && styles.rowActive]}
                     testID={`account-picker-option-${item.id}`}
@@ -104,19 +106,19 @@ export default function AccountPickerModal({ visible, currency, selectedId, onSe
                       <Text style={styles.rowMeta}>{item.account_type} · {item.liquidity_type}</Text>
                     </View>
                     <Text style={styles.rowValue}>{item.currency} {item.current_value}</Text>
-                  </Pressable>
+                  </Tap>
                 );
               }}
               ItemSeparatorComponent={() => <View style={styles.sep} />}
             />
           )}
-          <Pressable
+          <Tap
             onPress={() => { onSelect(null); onClose(); }}
             style={styles.pendingRow}
             testID="account-picker-skip"
           >
             <Text style={styles.pendingText}>Save without an account (assign later)</Text>
-          </Pressable>
+          </Tap>
         </View>
       </View>
     </Modal>

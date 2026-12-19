@@ -2,12 +2,13 @@
  * Shared health UI: screen header, red-flag panel, status helpers.
  * Tone: calm and plain — never scary, never guilt.
  */
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import { useHealthPerson } from "@/src/lib/healthPerson";
+import Tap from "@/src/components/ui/Tap";
 
 export function HealthHeader({ title, right, testID, hidePerson }: { title: string; right?: React.ReactNode; testID?: string; hidePerson?: boolean }) {
   const router = useRouter();
@@ -15,9 +16,9 @@ export function HealthHeader({ title, right, testID, hidePerson }: { title: stri
   return (
     <View>
       <View style={hs.header}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/life" as any))} hitSlop={12} style={hs.iconBtn} testID={`${testID ?? "health"}-back`}>
+        <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/life" as any))} hitSlop={12} style={hs.iconBtn} testID={`${testID ?? "health"}-back`}>
           <Ionicons name="chevron-back" size={24} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         <Text style={hs.title} numberOfLines={1}>{title}</Text>
         {right}
       </View>
@@ -82,10 +83,10 @@ export function RedFlags({ flags }: { flags: any[] }) {
           </View>
           <PhoneText text={f.action} />
           {String(f.action || "").match(PHONE) ? null : (
-            <Pressable style={hs.callBtn} onPress={() => Linking.openURL("tel:112")} testID={`red-flag-call-default-${i}`}>
+            <Tap style={hs.callBtn} onPress={() => Linking.openURL("tel:112")} testID={`red-flag-call-default-${i}`}>
               <Ionicons name="call" size={18} color={colors.onBrandPrimary} />
               <Text style={hs.callText}>Call 112</Text>
-            </Pressable>
+            </Tap>
           )}
         </View>
       ))}

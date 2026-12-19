@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -25,13 +26,13 @@ const LOOKS: Record<string, Look> = {
 
 const FALLBACK: LifeScreenCard[] = ["health", "family", "learning", "work", "plans"].map((key) => ({ key, title: LOOKS[key].name }));
 
-function AreaCard({ card, wide }: { card: LifeScreenCard; wide?: boolean }) {
+function AreaCard({ card, wide, index = 0 }: { card: LifeScreenCard; wide?: boolean; index?: number }) {
   const router = useRouter();
   const key = card.key === "people" ? "family" : card.key;
   const look = LOOKS[key] ?? LOOKS.plans;
   const path = LOOKS[key]?.path ?? routeFor(card.screen) ?? "/planner";
   return (
-    <Card style={wide ? styles.wide : styles.half} onPress={() => router.push(path as any)} testID={`life-card-${key}`}>
+    <Card index={index} style={wide ? styles.wide : styles.half} onPress={() => router.push(path as any)} testID={`life-card-${key}`}>
       <View style={styles.top}>
         <View style={[styles.tile, { backgroundColor: look.tint }]}>
           <Ionicons name={look.icon} size={18} color={colors.onSurfaceSecondary} />
@@ -83,10 +84,10 @@ export default function LifeScreen() {
           </Text>
           <HeaderAvatar />
         </View>
-        {!cards ? <ActivityIndicator color={colors.brandPrimary} /> : (
+        {!cards ? <SkeletonScreen kind="grid" header={false} /> : (
           <View style={styles.grid}>
-            {grid.map((c) => <AreaCard key={c.key} card={c} />)}
-            {plans ? <AreaCard card={plans} wide /> : null}
+            {grid.map((c, i) => <AreaCard key={c.key} card={c} index={i} />)}
+            {plans ? <AreaCard card={plans} wide index={grid.length} /> : null}
           </View>
         )}
       </ScrollView>

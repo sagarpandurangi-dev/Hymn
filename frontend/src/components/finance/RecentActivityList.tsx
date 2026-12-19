@@ -7,6 +7,7 @@ import { FoldAmount, FoldRow } from "@/src/components/finance/foldUi";
 import { dateLabel, formatMoney } from "@/src/lib/finance/format";
 import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/theme";
 import { typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const KIND_LABEL: Record<string, string> = {
   expense: "Spent",
@@ -77,9 +78,9 @@ export default function RecentActivityList({ items }: { items: Activity[] }) {
               </View>
             ))}
             <Text style={styles.note}>This entry lives in your money book.</Text>
-            <Pressable style={styles.close} onPress={() => setSheet(null)} testID="ledger-sheet-close">
+            <Tap style={styles.close} onPress={() => setSheet(null)} testID="ledger-sheet-close">
               <Text style={styles.closeText}>Close</Text>
-            </Pressable>
+            </Tap>
           </View>
         ) : null}
       </Modal>

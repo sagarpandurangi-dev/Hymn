@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -11,6 +12,7 @@ import { HealthHeader, hs, RedFlags, statusColour } from "@/src/components/healt
 import PersonSwitcher from "@/src/components/health/PersonSwitcher";
 import { CarePerson, useHealthPerson } from "@/src/lib/healthPerson";
 import { colors, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 /** Metrics the 30-second daily log can fill in. */
 export const DAILY_METRICS = ["energy", "mood", "stress", "digestion", "bowel", "sleep_hours", "steps", "active_minutes", "strength_session", "veg_fruit_portions", "protein_servings", "sugary_items", "outside_meals", "water_glasses"];
@@ -42,10 +44,10 @@ function Consent({ options, onSaved, person }: { options: any; onSaved: (p: any)
             </View>
           ))}
         </View>
-        <Pressable style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 48 }} onPress={() => setAgreed(!agreed)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} testID="health-consent-checkbox">
+        <Tap style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 48 }} onPress={() => setAgreed(!agreed)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} testID="health-consent-checkbox">
           <Ionicons name={agreed ? "checkbox" : "square-outline"} size={24} color={agreed ? colors.brandPrimary : colors.onSurfaceSecondary} />
           <Text style={[hs.body, { flex: 1, color: colors.onSurface, fontWeight: "600" }]}>I agree to Hymn storing my health data</Text>
-        </Pressable>
+        </Tap>
       </View>
       {agreed ? (
         <View>
@@ -100,9 +102,9 @@ export default function HealthHome() {
         hidePerson
         testID="health-home"
         right={consent ? (
-          <Pressable onPress={() => router.push("/life/health/settings" as any)} hitSlop={8} style={hs.iconBtn} testID="health-open-settings">
+          <Tap onPress={() => router.push("/life/health/settings" as any)} hitSlop={8} style={hs.iconBtn} testID="health-open-settings">
             <Ionicons name="settings-outline" size={22} color={colors.onSurface} />
-          </Pressable>
+          </Tap>
         ) : undefined}
       />
       <PersonSwitcher />
@@ -110,10 +112,10 @@ export default function HealthHome() {
         <ScrollView
           contentContainerStyle={hs.scroll}
           keyboardShouldPersistTaps="handled"
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
         >
           {!profile ? (
-            error ? <Text style={hs.error}>{error}</Text> : <ActivityIndicator color={colors.onSurfaceTertiary} />
+            error ? <Text style={hs.error}>{error}</Text> : <SkeletonScreen kind="cards" header={false} />
           ) : !consent ? (
             <Consent options={options} onSaved={() => load()} person={person} />
           ) : (
@@ -122,19 +124,19 @@ export default function HealthHome() {
               {dash?.rules_reviewed === false ? <DraftNote /> : null}
               {error ? <Text style={hs.error}>{error}</Text> : null}
 
-              <Pressable style={hs.primary} onPress={() => router.push("/life/health/daily" as any)} testID="health-open-daily">
+              <Tap style={hs.primary} onPress={() => router.push("/life/health/daily" as any)} testID="health-open-daily">
                 <Text style={hs.primaryText}>Log today · 30 seconds</Text>
-              </Pressable>
+              </Tap>
               {!person ? (
                 <>
-                  <Pressable style={hs.secondary} onPress={() => router.push("/life/health/food" as any)} testID="health-open-food">
+                  <Tap style={hs.secondary} onPress={() => router.push("/life/health/food" as any)} testID="health-open-food">
                     <Ionicons name="restaurant-outline" size={18} color={colors.onSurface} />
                     <Text style={hs.secondaryText}>Food</Text>
-                  </Pressable>
-                  <Pressable style={hs.secondary} onPress={() => router.push("/life/health/habits" as any)} testID="health-open-habits">
+                  </Tap>
+                  <Tap style={hs.secondary} onPress={() => router.push("/life/health/habits" as any)} testID="health-open-habits">
                     <Ionicons name="leaf-outline" size={18} color={colors.onSurface} />
                     <Text style={hs.secondaryText}>Habits to change</Text>
-                  </Pressable>
+                  </Tap>
                 </>
               ) : null}
               <View style={hs.card} testID="health-more">
@@ -148,11 +150,11 @@ export default function HealthHome() {
                     ["watch-outline", "Connect a watch", "/life/health/watch", "health-open-watch"],
                   ]),
                 ].map(([icon, label, path, tid]) => (
-                  <Pressable key={path} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 48 }} onPress={() => router.push(path as any)} testID={tid}>
+                  <Tap key={path} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 48 }} onPress={() => router.push(path as any)} testID={tid}>
                     <Ionicons name={icon as any} size={20} color={colors.brandPrimary} />
                     <Text style={[hs.body, { flex: 1, color: colors.onSurface, fontWeight: "600" }]}>{label}</Text>
                     <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceTertiary} />
-                  </Pressable>
+                  </Tap>
                 ))}
               </View>
 
@@ -182,11 +184,11 @@ export default function HealthHome() {
                   <Text style={hs.section}>SIX AREAS</Text>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }} testID="health-domains">
                     {(dash.domains ?? []).map((d: any) => (
-                      <Pressable key={d.domain} style={({ pressed }) => [hs.card, { width: "48.5%", minHeight: 116 }, pressed && { opacity: 0.85 }]} onPress={() => router.push(`/life/health/domain?key=${d.domain}` as any)} testID={`health-domain-${d.domain}`}>
+                      <Tap key={d.domain} style={({ pressed }) => [hs.card, { width: "48.5%", minHeight: 116 }, pressed && { opacity: 0.85 }]} onPress={() => router.push(`/life/health/domain?key=${d.domain}` as any)} testID={`health-domain-${d.domain}`}>
                         <View style={[hs.dot, { backgroundColor: statusColour(d.colour) }]} testID={`health-domain-dot-${d.domain}-${d.colour}`} />
                         <Text style={[hs.h, { ...typography.small }]}>{d.label}</Text>
                         <Text style={{ ...typography.small, fontStyle: "italic", color: colors.onSurfaceTertiary }}>{d.lens}</Text>
-                      </Pressable>
+                      </Tap>
                     ))}
                   </View>
                 </View>
@@ -214,17 +216,17 @@ export default function HealthHome() {
                           <Text style={hs.muted}>{m.domain}</Text>
                         </View>
                         {daily ? (
-                          <Pressable style={[hs.chip, { minHeight: 36 }]} onPress={() => router.push("/life/health/daily" as any)} testID={`health-missing-add-${m.metric}`}>
+                          <Tap style={[hs.chip, { minHeight: 36 }]} onPress={() => router.push("/life/health/daily" as any)} testID={`health-missing-add-${m.metric}`}>
                             <Text style={hs.chipText}>Add</Text>
-                          </Pressable>
+                          </Tap>
                         ) : <Text style={hs.muted}>At a check-up</Text>}
                       </View>
                     );
                   })}
                   {missing.length > 6 ? (
-                    <Pressable onPress={() => setShowAllMissing(!showAllMissing)} style={{ minHeight: 40, justifyContent: "center" }} testID="health-missing-toggle">
+                    <Tap onPress={() => setShowAllMissing(!showAllMissing)} style={{ minHeight: 40, justifyContent: "center" }} testID="health-missing-toggle">
                       <Text style={[hs.body, { fontWeight: "600", color: colors.brandPrimary }]}>{showAllMissing ? "Show fewer" : `Show all ${missing.length}`}</Text>
-                    </Pressable>
+                    </Tap>
                   ) : null}
                 </View>
               ) : null}

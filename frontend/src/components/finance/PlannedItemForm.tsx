@@ -6,8 +6,10 @@
  * - editable === false: read-only summary with "Open in older screen"
  */
 import { useEffect, useState } from "react";
+import Shake from "@/src/components/ui/Shake";
 import { statusWords } from "@/src/lib/format";
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import Switch from "@/src/components/ui/Switch";
 import { useRouter } from "expo-router";
 import { api, ApiError, PlannedItem, PlannedItemInput, PlannedPurpose, PlannedRepeat } from "@/src/lib/api";
 import DateTimeField from "@/src/components/DateTimeField";
@@ -16,6 +18,7 @@ import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/th
 import { formatINR, formatMoney, monthLabel } from "@/src/lib/finance/format";
 import { confirmAction } from "@/src/lib/confirm";
 import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const OUT_TYPES: { value: PlannedPurpose; label: string }[] = [
   { value: "spend", label: "Spend" },
@@ -71,9 +74,9 @@ function olderScreen(it: PlannedItem): string | null {
 
 function Chip({ label, selected, onPress, testID }: { label: string; selected: boolean; onPress: () => void; testID?: string }) {
   return (
-    <Pressable onPress={onPress} style={[styles.chip, selected && styles.chipSel]} testID={testID}>
+    <Tap onPress={onPress} style={[styles.chip, selected && styles.chipSel]} testID={testID}>
       <Text style={[styles.chipText, selected && styles.chipTextSel]}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -217,13 +220,13 @@ export default function PlannedItemForm({ visible, item, defaultCurrency, onClos
                 <View style={styles.roRow}><Text style={styles.roLabel}>When</Text><Text style={styles.roValue}>{plannedWhen(item) || "—"}</Text></View>
                 {item.status ? <View style={styles.roRow}><Text style={styles.roLabel}>Status</Text><Text style={styles.roValue}>{statusWords(item.status)}</Text></View> : null}
                 {older ? (
-                  <Pressable style={styles.primary} onPress={() => { onClose(); router.push(older as any); }} testID="planned-open-older">
+                  <Tap style={styles.primary} onPress={() => { onClose(); router.push(older as any); }} testID="planned-open-older">
                     <Text style={styles.primaryText}>Open in older screen</Text>
-                  </Pressable>
+                  </Tap>
                 ) : null}
-                <Pressable style={styles.secondary} onPress={onClose} testID="planned-close">
+                <Tap style={styles.secondary} onPress={onClose} testID="planned-close">
                   <Text style={styles.secondaryText}>Close</Text>
-                </Pressable>
+                </Tap>
               </>
             ) : (
               <>
@@ -286,28 +289,28 @@ export default function PlannedItemForm({ visible, item, defaultCurrency, onClos
                   </View>
                 ) : null}
 
-                {error ? <Text style={styles.error} testID="planned-form-error">{error}</Text> : null}
+                <Shake error={error} testID="planned-form-error" />
 
                 <View style={styles.actions}>
-                  <Pressable style={styles.secondary} onPress={onClose} disabled={!!busy} testID="planned-cancel">
+                  <Tap style={styles.secondary} onPress={onClose} disabled={!!busy} testID="planned-cancel">
                     <Text style={styles.secondaryText}>Close</Text>
-                  </Pressable>
-                  <Pressable style={[styles.primary, styles.flex1, !!busy && styles.disabled]} onPress={save} disabled={!!busy} testID="planned-save">
+                  </Tap>
+                  <Tap style={[styles.primary, styles.flex1, !!busy && styles.disabled]} onPress={save} disabled={!!busy} testID="planned-save">
                     {busy === "save" ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.primaryText}>Save</Text>}
-                  </Pressable>
+                  </Tap>
                 </View>
 
                 {item ? (
                   <View style={styles.actions}>
-                    <Pressable style={[styles.secondary, styles.flex1, !!busy && styles.disabled]} onPress={markDone} disabled={!!busy || item.status === "done"} testID="planned-mark-done">
+                    <Tap style={[styles.secondary, styles.flex1, !!busy && styles.disabled]} onPress={markDone} disabled={!!busy || item.status === "done"} testID="planned-mark-done">
                       {busy === "done" ? <ActivityIndicator color={financeColors.ink} /> : <Text style={styles.secondaryText}>{item.status === "done" ? "Done" : "Mark done"}</Text>}
-                    </Pressable>
-                    <Pressable style={[styles.secondary, styles.flex1, !!busy && styles.disabled]} onPress={cancelItem} disabled={!!busy || item.status === "cancelled"} testID="planned-cancel-item">
+                    </Tap>
+                    <Tap style={[styles.secondary, styles.flex1, !!busy && styles.disabled]} onPress={cancelItem} disabled={!!busy || item.status === "cancelled"} testID="planned-cancel-item">
                       {busy === "cancel" ? <ActivityIndicator color={financeColors.ink} /> : <Text style={styles.secondaryText}>{item.status === "cancelled" ? "Cancelled" : "Cancel item"}</Text>}
-                    </Pressable>
-                    <Pressable style={[styles.danger, styles.flex1, !!busy && styles.disabled]} onPress={remove} disabled={!!busy} testID="planned-delete">
+                    </Tap>
+                    <Tap style={[styles.danger, styles.flex1, !!busy && styles.disabled]} onPress={remove} disabled={!!busy} testID="planned-delete">
                       {busy === "delete" ? <ActivityIndicator color={financeColors.negative} /> : <Text style={styles.dangerText}>Delete</Text>}
-                    </Pressable>
+                    </Tap>
                   </View>
                 ) : null}
               </>

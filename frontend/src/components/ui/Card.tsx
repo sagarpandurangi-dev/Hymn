@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
+import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
+import { View } from "react-native";
+import Appear from "./Appear";
+import Tap from "./Tap";
 
 import { colors, radius, spacing } from "@/src/lib/theme";
 
@@ -9,31 +11,33 @@ type Props = {
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** Position for the staggered arrival (50 ms apart). */
+  index?: number;
 };
 
 const BG = { default: colors.surfaceSecondary, highlight: colors.accentSoft, good: colors.successSoft };
 
-/** A card for things that stand apart. Fades in once on mount; reanimated skips it when reduce motion is on. */
-export default function Card({ children, variant = "default", onPress, style, testID }: Props) {
+/** A card for things that stand apart. Fades in and rises once on mount. */
+export default function Card({ children, variant = "default", onPress, style, testID, index = 0 }: Props) {
   const cardStyle = [styles.card, { backgroundColor: BG[variant] }, variant === "default" && styles.shadow];
   if (!onPress) {
     return (
-      <Animated.View entering={FadeIn.duration(250)} style={[cardStyle, style]} testID={testID}>
-        {children}
-      </Animated.View>
+      <Appear index={index} style={style}>
+        <View style={[cardStyle, styles.fill]} testID={testID}>{children}</View>
+      </Appear>
     );
   }
   return (
-    <Animated.View entering={FadeIn.duration(250)} style={style}>
-      <Pressable
+    <Appear index={index} style={style}>
+      <Tap
         onPress={onPress}
         testID={testID}
         accessibilityRole="button"
-        style={({ pressed }) => [cardStyle, styles.fill, pressed && { opacity: 0.85 }]}
+        style={[cardStyle, styles.fill]}
       >
         {children}
-      </Pressable>
-    </Animated.View>
+      </Tap>
+    </Appear>
   );
 }
 

@@ -1,9 +1,10 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { colors, fonts, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Props = {
   title: string;
@@ -17,9 +18,9 @@ export default function EmptyModuleScreen({ title, icon, message, testID }: Prop
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]} testID={testID}>
       <View style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} hitSlop={12}>
+        <Tap onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         <Text style={styles.headerTitle}>{title}</Text>
         <View style={{ width: 22 }} />
       </View>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { FoldCard, FoldPill } from "@/src/components/finance/foldUi";
@@ -7,6 +7,7 @@ import { reportMoney } from "@/src/components/finance/ReportBits";
 import { dateLabel } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
 import { typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 // Preview fields are read defensively; the server shape may use slightly different names.
 export const lineKey = (l: any, i: number): string => String(l?.key ?? l?.id ?? `${l?.folio ?? ""}:${l?.name ?? i}`);
@@ -47,7 +48,7 @@ function LineRow({ line, currency, testID }: { line: any; currency: string; test
 
   return (
     <View style={styles.line} testID={testID}>
-      <Pressable onPress={expandable ? () => setOpen(!open) : undefined} disabled={!expandable} style={styles.lineTop}>
+      <Tap onPress={expandable ? () => setOpen(!open) : undefined} disabled={!expandable} style={styles.lineTop}>
         <View style={{ flex: 1, gap: 2 }}>
           <View style={styles.titleRow}>
             {expandable ? <Ionicons name={open ? "chevron-down" : "chevron-forward"} size={12} color={financeColors.inkMuted} /> : null}
@@ -60,7 +61,7 @@ function LineRow({ line, currency, testID }: { line: any; currency: string; test
           </View>
         </View>
         <Text style={styles.value}>{reportMoney(currency, line?.value)}</Text>
-      </Pressable>
+      </Tap>
       {check ? (
         <View style={styles.warn} testID={`${testID}-check`}>
           <Ionicons name="alert-circle-outline" size={14} color={financeColors.pillWarnInk} />

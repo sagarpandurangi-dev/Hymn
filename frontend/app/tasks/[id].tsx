@@ -1,7 +1,10 @@
 import { useCallback, useState } from "react";
+import { showToast } from "@/src/lib/toast";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { formatMoney as fmtMoney } from "@/src/lib/format";
 import { formatDay } from "@/src/lib/format";
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Modal, ScrollView, StyleSheet, Text, View, RefreshControl } from "react-native";
+import useRefresh from "@/src/components/ui/useRefresh";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -10,6 +13,7 @@ import { colors, fonts, spacing, typography } from "@/src/lib/theme";
 import ConfirmModal from "@/src/components/ConfirmModal";
 import { formatMoney, stateLabel } from "@/src/lib/finance/format";
 import RecurrenceSheet, { recurrenceLabel } from "@/src/components/RecurrenceSheet";
+import Tap from "@/src/components/ui/Tap";
 
 export default function TaskDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -31,6 +35,7 @@ export default function TaskDetailScreen() {
     if (!id) return;
     try { setT(await api.getTask(id)); } finally { setLoading(false); }
   }, [id]);
+  const refresh = useRefresh(load);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -38,9 +43,21 @@ export default function TaskDetailScreen() {
     if (!id) return;
     setDeleteError(null); setDeleting(true);
     try {
+      const old = t;
       await api.deleteTask(id);
       setConfirmOpen(false);
       router.replace("/tasks");
+      // Undo re-creates the task with the same details.
+      showToast("Task deleted.", old ? {
+        label: "Undo",
+        onPress: () => {
+          api.createTask({
+            title: old.title, due_date: old.due_date || undefined, priority: old.priority, status: old.status,
+            notes: old.notes || undefined, origin: old.origin || "manual", expected_outcome_id: old.expected_outcome_id,
+            project_id: old.project_id, recurrence: old.recurrence,
+          }).then(() => showToast("Task is back.")).catch((e) => showToast(e?.message || "Couldn't bring it back."));
+        },
+      } : undefined);
     } catch (e: any) { setDeleteError(e?.message || "Could not delete"); }
     finally { setDeleting(false); }
   };
@@ -75,25 +92,25 @@ export default function TaskDetailScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <View style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} testID="task-detail-back" hitSlop={12}>
+        <Tap onPress={() => router.back()} testID="task-detail-back" hitSlop={12}>
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         {t && (
           <View style={styles.headerActions}>
-            <Pressable onPress={() => router.push(`/tasks/edit/${t.id}`)} testID="task-detail-edit-button" hitSlop={12}>
+            <Tap onPress={() => router.push(`/tasks/edit/${t.id}`)} testID="task-detail-edit-button" hitSlop={12}>
               <Text style={styles.edit}>Edit</Text>
-            </Pressable>
-            <Pressable onPress={() => setConfirmOpen(true)} testID="task-detail-delete-button" hitSlop={12}>
+            </Tap>
+            <Tap onPress={() => setConfirmOpen(true)} testID="task-detail-delete-button" hitSlop={12}>
               <Ionicons name="trash-outline" size={20} color={colors.error} />
-            </Pressable>
+            </Tap>
           </View>
         )}
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={styles.center}><SkeletonScreen kind="detail" header={false} /></View>
       ) : t ? (
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollView refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />} contentContainerStyle={styles.scroll}>
           <Text style={styles.meta}>{(t.status || "").toUpperCase()} · {(t.priority || "").toUpperCase()} · from {t.origin}</Text>
           <Text style={styles.title} testID="task-detail-title">{t.title}</Text>
           {t.due_date ? <Text style={styles.due}>due {formatDay(t.due_date)}</Text> : null}
@@ -127,13 +144,13 @@ export default function TaskDetailScreen() {
                   <Text style={recStyles.meta}>Not recurring. Tap “Make recurring” to schedule follow-up occurrences.</Text>
                 )}
               </View>
-              <Pressable onPress={() => setRecOpen(true)} style={recStyles.editBtn} testID="task-recurrence-edit">
+              <Tap onPress={() => setRecOpen(true)} style={recStyles.editBtn} testID="task-recurrence-edit">
                 <Ionicons name={t.recurrence?.cadence ? "settings-outline" : "repeat"} size={16} color={colors.brandPrimary} />
                 <Text style={recStyles.editText}>{t.recurrence?.cadence ? "Edit" : "Make recurring"}</Text>
-              </Pressable>
+              </Tap>
             </View>
             {t.recurrence?.cadence ? (
-              <Pressable
+              <Tap
                 onPress={async () => {
                   if (!id) return;
                   setGenBusy(true);
@@ -155,28 +172,28 @@ export default function TaskDetailScreen() {
               >
                 <Ionicons name="add-circle-outline" size={15} color={colors.onSurface} />
                 <Text style={recStyles.genBtnText}>{genBusy ? "Generating…" : "Generate next 4 upcoming"}</Text>
-              </Pressable>
+              </Tap>
             ) : null}
           </View>
 
           <View style={styles.actionsRow}>
             {t.status !== "done" && (
-              <Pressable onPress={onMarkDone} style={[styles.actionBtn, { backgroundColor: colors.success }]} testID="task-detail-done-button">
+              <Tap onPress={onMarkDone} style={[styles.actionBtn, { backgroundColor: colors.success }]} testID="task-detail-done-button">
                 <Ionicons name="checkmark" size={18} color="#fff" />
                 <Text style={styles.actionText}>Done</Text>
-              </Pressable>
+              </Tap>
             )}
             {t.status !== "deferred" && t.status !== "done" && (
-              <Pressable onPress={() => mark({ status: "deferred" })} style={[styles.actionBtn, { backgroundColor: colors.warning }]} testID="task-detail-defer-button">
+              <Tap onPress={() => mark({ status: "deferred" })} style={[styles.actionBtn, { backgroundColor: colors.warning }]} testID="task-detail-defer-button">
                 <Ionicons name="time-outline" size={18} color="#fff" />
                 <Text style={styles.actionText}>Defer</Text>
-              </Pressable>
+              </Tap>
             )}
             {t.status !== "todo" && (
-              <Pressable onPress={() => mark({ status: "todo" })} style={[styles.actionBtn, { backgroundColor: colors.brandPrimary }]} testID="task-detail-reopen-button">
+              <Tap onPress={() => mark({ status: "todo" })} style={[styles.actionBtn, { backgroundColor: colors.brandPrimary }]} testID="task-detail-reopen-button">
                 <Ionicons name="refresh" size={18} color="#fff" />
                 <Text style={styles.actionText}>Reopen</Text>
-              </Pressable>
+              </Tap>
             )}
           </View>
         </ScrollView>
@@ -208,19 +225,19 @@ export default function TaskDetailScreen() {
               unused reserved money, return the unused amount to the available pool, recalculate your forecasts and
               preserve the full history.
             </Text>
-            <Pressable
+            <Tap
               style={sheetStyles.primary}
               onPress={() => { setPromptOpen(false); router.push(`/finance/commitments/${linkedCommitment.id}`); }}
               testID="task-fc-complete"
             >
               <Text style={sheetStyles.primaryText}>Complete Financial Commitment</Text>
-            </Pressable>
-            <Pressable style={sheetStyles.secondary} onPress={() => setPromptOpen(false)} testID="task-fc-keep">
+            </Tap>
+            <Tap style={sheetStyles.secondary} onPress={() => setPromptOpen(false)} testID="task-fc-keep">
               <Text style={sheetStyles.secondaryText}>Keep Financial Commitment Active</Text>
-            </Pressable>
-            <Pressable style={sheetStyles.secondary} onPress={() => setPromptOpen(false)} testID="task-fc-remind">
+            </Tap>
+            <Tap style={sheetStyles.secondary} onPress={() => setPromptOpen(false)} testID="task-fc-remind">
               <Text style={sheetStyles.secondaryText}>Remind Me Later</Text>
-            </Pressable>
+            </Tap>
           </View>
         </View>
       </Modal>

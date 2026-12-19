@@ -9,6 +9,7 @@ import { formStyles as s } from "@/src/lib/formStyles";
 import DateTimeField from "@/src/components/DateTimeField";
 import CommitmentTypeToggle from "@/src/components/CommitmentTypeToggle";
 import RecurrenceSheet, { recurrenceLabel } from "@/src/components/RecurrenceSheet";
+import Tap from "@/src/components/ui/Tap";
 
 type Project = { id: string; title: string };
 type Goal = { id: string; title: string };
@@ -101,7 +102,7 @@ export function TaskForm({ initial, mode, headerTitle, submitLabel, testIDPrefix
   return (
     <SafeAreaView style={s.safe} edges={["top", "bottom"]}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} testID={`${testIDPrefix}-cancel`} hitSlop={12}><Text style={s.cancel}>Cancel</Text></Pressable>
+        <Tap onPress={() => router.back()} testID={`${testIDPrefix}-cancel`} hitSlop={12}><Text style={s.cancel}>Cancel</Text></Tap>
         <Text style={s.headerTitle}>{headerTitle}</Text>
         <View style={{ width: 56 }} />
       </View>
@@ -118,9 +119,9 @@ export function TaskForm({ initial, mode, headerTitle, submitLabel, testIDPrefix
                   const sel = origin === o;
                   const label = o === "expected_outcome" ? "Expected Outcome" : o.charAt(0).toUpperCase() + o.slice(1);
                   return (
-                    <Pressable key={o} onPress={() => setOrigin(o)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-origin-chip-${o}`}>
+                    <Tap key={o} onPress={() => setOrigin(o)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-origin-chip-${o}`}>
                       <Text style={[s.chipText, sel && s.chipTextSelected]}>{label}</Text>
-                    </Pressable>
+                    </Tap>
                   );
                 })}
               </ScrollView>
@@ -132,9 +133,9 @@ export function TaskForm({ initial, mode, headerTitle, submitLabel, testIDPrefix
                     {projects.map((p) => {
                       const sel = projectId === p.id;
                       return (
-                        <Pressable key={p.id} onPress={() => setProjectId(p.id)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-project-chip-${p.id}`}>
+                        <Tap key={p.id} onPress={() => setProjectId(p.id)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-project-chip-${p.id}`}>
                           <Text style={[s.chipText, sel && s.chipTextSelected]}>{p.title}</Text>
-                        </Pressable>
+                        </Tap>
                       );
                     })}
                   </ScrollView>
@@ -148,9 +149,9 @@ export function TaskForm({ initial, mode, headerTitle, submitLabel, testIDPrefix
                     {goals.map((g) => {
                       const sel = goalId === g.id;
                       return (
-                        <Pressable key={g.id} onPress={() => setGoalId(g.id)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-goal-chip-${g.id}`}>
+                        <Tap key={g.id} onPress={() => setGoalId(g.id)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-goal-chip-${g.id}`}>
                           <Text style={[s.chipText, sel && s.chipTextSelected]}>{g.title}</Text>
-                        </Pressable>
+                        </Tap>
                       );
                     })}
                   </ScrollView>
@@ -159,9 +160,9 @@ export function TaskForm({ initial, mode, headerTitle, submitLabel, testIDPrefix
                     {eos.map((e) => {
                       const sel = eoId === e.id;
                       return (
-                        <Pressable key={e.id} onPress={() => setEoId(e.id)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-eo-chip-${e.id}`}>
+                        <Tap key={e.id} onPress={() => setEoId(e.id)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-eo-chip-${e.id}`}>
                           <Text style={[s.chipText, sel && s.chipTextSelected]}>{e.title}</Text>
-                        </Pressable>
+                        </Tap>
                       );
                     })}
                   </ScrollView>
@@ -178,9 +179,9 @@ export function TaskForm({ initial, mode, headerTitle, submitLabel, testIDPrefix
             {TASK_PRIORITIES.map((p) => {
               const sel = priority === p;
               return (
-                <Pressable key={p} onPress={() => setPriority(p)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-priority-chip-${p}`}>
+                <Tap key={p} onPress={() => setPriority(p)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-priority-chip-${p}`}>
                   <Text style={[s.chipText, sel && s.chipTextSelected, { textTransform: "capitalize" }]}>{p}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </ScrollView>
@@ -190,9 +191,9 @@ export function TaskForm({ initial, mode, headerTitle, submitLabel, testIDPrefix
             {TASK_STATUSES.map((st) => {
               const sel = status === st;
               return (
-                <Pressable key={st} onPress={() => setStatus(st)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-status-chip-${st}`}>
+                <Tap key={st} onPress={() => setStatus(st)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-status-chip-${st}`}>
                   <Text style={[s.chipText, sel && s.chipTextSelected, { textTransform: "capitalize" }]}>{st}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </ScrollView>
@@ -208,9 +209,9 @@ export function TaskForm({ initial, mode, headerTitle, submitLabel, testIDPrefix
             {TASK_ASSIGNMENT_TYPES.map((a) => {
               const sel = assignedType === a;
               return (
-                <Pressable key={a} onPress={() => setAssignedType(a)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-assign-chip-${a}`}>
+                <Tap key={a} onPress={() => setAssignedType(a)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-assign-chip-${a}`}>
                   <Text style={[s.chipText, sel && s.chipTextSelected, { textTransform: "capitalize" }]}>{a === "self" ? "Self" : "External"}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </ScrollView>
@@ -232,7 +233,7 @@ export function TaskForm({ initial, mode, headerTitle, submitLabel, testIDPrefix
           {/* Recurrence — optional. When set, completing this task auto-spawns
               the next occurrence per the configured cadence. */}
           <Text style={s.label}>Recurrence</Text>
-          <Pressable
+          <Tap
             onPress={() => setRecOpen(true)}
             style={[s.input, { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 48 }]}
             testID={`${testIDPrefix}-recurrence-toggle`}
@@ -248,12 +249,12 @@ export function TaskForm({ initial, mode, headerTitle, submitLabel, testIDPrefix
             ) : (
               <Ionicons name="chevron-forward" size={14} color={colors.onSurfaceTertiary} />
             )}
-          </Pressable>
+          </Tap>
         </ScrollView>
         <View style={s.footer}>
-          <Pressable style={[s.cta, busy && s.ctaDisabled]} onPress={save} disabled={busy} testID={`${testIDPrefix}-save-button`}>
+          <Tap style={[s.cta, busy && s.ctaDisabled]} onPress={save} disabled={busy} testID={`${testIDPrefix}-save-button`}>
             {busy ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={s.ctaText}>{submitLabel}</Text>}
-          </Pressable>
+          </Tap>
         </View>
       </KeyboardAvoidingView>
 

@@ -1,5 +1,8 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, Switch, Text, TextInput, View } from "react-native";
+import { successHaptic } from "@/src/components/ui/haptics";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Share, Text, TextInput, View } from "react-native";
+import Switch from "@/src/components/ui/Switch";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -9,6 +12,7 @@ import DraftNote from "@/src/components/DraftNote";
 import { HealthHeader, hs, humanize, niceDay } from "@/src/components/health/ui";
 import { showToast } from "@/src/lib/toast";
 import { colors, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const MAX_Q = 10;
 const fmt = (v: any) => {
@@ -72,7 +76,7 @@ export default function DoctorSummaryScreen() {
       const { consented_at: _c, updated_at: _u, ...rest } = profile ?? {};
       await api.saveHealthProfile({ ...rest, consent: true, doctor_questions: questions.slice(0, MAX_Q) });
       setEditing(false);
-      showToast("Questions saved.");
+      showToast("Questions saved."); successHaptic();
       await load(includePrivate);
     } catch (e) {
       setError((e as ApiError).message || "Couldn't save your questions.");
@@ -96,14 +100,14 @@ export default function DoctorSummaryScreen() {
       <HealthHeader title="For my doctor" testID="doctor-summary" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={hs.scroll} keyboardShouldPersistTaps="handled">
-          {!data ? (error ? <Text style={hs.error}>{error}</Text> : <ActivityIndicator color={colors.onSurfaceTertiary} />) : (
+          {!data ? (error ? <Text style={hs.error}>{error}</Text> : <SkeletonScreen kind="cards" header={false} />) : (
             <>
               {d.rules_reviewed === false ? <DraftNote /> : null}
               {error ? <Text style={hs.error}>{error}</Text> : null}
               <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center" }}>
-                <Pressable style={[hs.primary, { flex: 1 }, sharing && { opacity: 0.5 }]} onPress={share} disabled={sharing} testID="doctor-share">
-                  {sharing ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Share as text</Text>}
-                </Pressable>
+                <Tap style={[hs.primary, { flex: 1 }, sharing && { opacity: 0.5 }]} onPress={share} disabled={sharing} testID="doctor-share">
+                  {sharing ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Sharing…</Text></View> : <Text style={hs.primaryText}>Share as text</Text>}
+                </Tap>
               </View>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 }}>
                 <Text style={[hs.body, { color: colors.onSurface }]}>Include private habits</Text>
@@ -166,25 +170,25 @@ export default function DoctorSummaryScreen() {
                       {questions.map((x, i) => (
                         <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
                           <Text style={[hs.body, { flex: 1, color: colors.onSurface }]}>{i + 1}. {x}</Text>
-                          <Pressable onPress={() => setQuestions(questions.filter((_, j) => j !== i))} hitSlop={8} testID={`doctor-question-remove-${i}`}><Ionicons name="close" size={18} color={colors.onSurfaceSecondary} /></Pressable>
+                          <Tap onPress={() => setQuestions(questions.filter((_, j) => j !== i))} hitSlop={8} testID={`doctor-question-remove-${i}`}><Ionicons name="close" size={18} color={colors.onSurfaceSecondary} /></Tap>
                         </View>
                       ))}
                       {questions.length < MAX_Q ? (
                         <View style={{ flexDirection: "row", gap: spacing.sm }}>
                           <TextInput style={[hs.input, { flex: 1 }]} value={q} onChangeText={setQ} placeholder="Something you want to ask" placeholderTextColor={colors.onSurfaceTertiary} onSubmitEditing={addQ} returnKeyType="done" testID="doctor-question-input" />
-                          <Pressable style={[hs.secondary, { paddingHorizontal: spacing.lg }]} onPress={addQ} testID="doctor-question-add"><Text style={hs.secondaryText}>Add</Text></Pressable>
+                          <Tap style={[hs.secondary, { paddingHorizontal: spacing.lg }]} onPress={addQ} testID="doctor-question-add"><Text style={hs.secondaryText}>Add</Text></Tap>
                         </View>
                       ) : <Text style={hs.muted}>Up to {MAX_Q} questions.</Text>}
-                      <Pressable style={[hs.primary, savingQ && { opacity: 0.5 }]} onPress={saveQuestions} disabled={savingQ} testID="doctor-questions-save">
-                        {savingQ ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Save questions</Text>}
-                      </Pressable>
+                      <Tap style={[hs.primary, savingQ && { opacity: 0.5 }]} onPress={saveQuestions} disabled={savingQ} testID="doctor-questions-save">
+                        {savingQ ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Saving…</Text></View> : <Text style={hs.primaryText}>Save questions</Text>}
+                      </Tap>
                     </View>
                   ) : (
                     <>
                       {questions.length ? questions.map((x, i) => <Line key={i}>{i + 1}. {x}</Line>) : <Text style={hs.muted}>No questions yet</Text>}
-                      <Pressable style={{ minHeight: 40, justifyContent: "center" }} onPress={() => setEditing(true)} testID="doctor-questions-edit">
+                      <Tap style={{ minHeight: 40, justifyContent: "center" }} onPress={() => setEditing(true)} testID="doctor-questions-edit">
                         <Text style={[hs.body, { color: colors.brandPrimary, fontWeight: "600" }]}>Edit my questions for the doctor</Text>
-                      </Pressable>
+                      </Tap>
                     </>
                   )}
                 </Section>

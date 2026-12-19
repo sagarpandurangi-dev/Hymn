@@ -1,18 +1,12 @@
 import { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type RequiredCheckin = {
   goal_id: string;
@@ -68,9 +62,9 @@ export default function CheckInsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="check-ins-back">
+        <Tap onPress={() => router.back()} hitSlop={12} testID="check-ins-back">
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         <Text style={styles.headerTitle}>Check-ins due</Text>
         <View style={{ width: 22 }} />
       </View>
@@ -78,13 +72,13 @@ export default function CheckInsScreen() {
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brandPrimary} />
+          <RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={onRefresh} />
         }
         testID="check-ins-screen"
       >
         {loading ? (
           <View style={styles.center} testID="check-ins-loading">
-            <ActivityIndicator color={colors.brandPrimary} />
+            <SkeletonScreen kind="list" header={false} />
           </View>
         ) : items.length === 0 ? (
           <View style={styles.center} testID="check-ins-empty">
@@ -95,7 +89,7 @@ export default function CheckInsScreen() {
         ) : (
           <View style={styles.list}>
             {items.map((r) => (
-              <Pressable
+              <Tap
                 key={r.goal_id}
                 style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
                 onPress={() =>
@@ -112,7 +106,7 @@ export default function CheckInsScreen() {
                   </View>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceTertiary} />
-              </Pressable>
+              </Tap>
             ))}
           </View>
         )}

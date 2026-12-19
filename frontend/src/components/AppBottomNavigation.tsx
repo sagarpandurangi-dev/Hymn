@@ -24,11 +24,15 @@
  */
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Sheet from "@/src/components/ui/Sheet";
+import { EASE_OUT } from "@/src/components/ui/motion";
 
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export type MainTabName =
   | "today"
@@ -103,47 +107,42 @@ function ChooserModal({ visible, onClose }: { visible: boolean; onClose: () => v
   // Tabs layout implementation.
   const go = (path: string) => { onClose(); setTimeout(() => router.push(path as any), 50); };
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.chooserBackdrop} onPress={onClose} testID="checkin-chooser-modal">
-        <Pressable style={styles.chooserSheet} onPress={(e) => e.stopPropagation()}>
+    <Sheet visible={visible} onClose={onClose} testID="checkin-chooser-sheet" backdropTestID="checkin-chooser-modal">
           <Text style={styles.chooserTitle}>Check in</Text>
           <Text style={styles.chooserSubtitle}>What are you recording?</Text>
-
-          <Pressable style={styles.chooserRow} onPress={() => go("/checkin/goal")} testID="chooser-goal">
+          <Tap style={styles.chooserRow} onPress={() => go("/checkin/goal")} testID="chooser-goal">
             <Ionicons name="flag-outline" size={22} color={colors.brandPrimary} />
             <View style={{ flex: 1 }}>
               <Text style={styles.chooserRowTitle}>Goal check-in</Text>
               <Text style={styles.chooserRowText}>Log progress on an expected outcome</Text>
             </View>
-          </Pressable>
-          <Pressable style={styles.chooserRow} onPress={() => go("/checkin/project")} testID="chooser-project">
+          </Tap>
+          <Tap style={styles.chooserRow} onPress={() => go("/checkin/project")} testID="chooser-project">
             <Ionicons name="briefcase-outline" size={22} color={colors.brandPrimary} />
             <View style={{ flex: 1 }}>
               <Text style={styles.chooserRowTitle}>Project check-in</Text>
               <Text style={styles.chooserRowText}>Progress on a project (optionally a task)</Text>
             </View>
-          </Pressable>
-          <Pressable style={styles.chooserRow} onPress={() => go("/checkin/life")} testID="chooser-life">
+          </Tap>
+          <Tap style={styles.chooserRow} onPress={() => go("/checkin/life")} testID="chooser-life">
             <Ionicons name="leaf-outline" size={22} color={colors.brandPrimary} />
             <View style={{ flex: 1 }}>
               <Text style={styles.chooserRowTitle}>Life check-in</Text>
               <Text style={styles.chooserRowText}>Standalone note about your day</Text>
             </View>
-          </Pressable>
-          <Pressable style={styles.chooserRow} onPress={() => go("/inbox/dump")} testID="chooser-brain-dump">
+          </Tap>
+          <Tap style={styles.chooserRow} onPress={() => go("/inbox/dump")} testID="chooser-brain-dump">
             <Ionicons name="cloud-outline" size={22} color={colors.brandPrimary} />
             <View style={{ flex: 1 }}>
               <Text style={styles.chooserRowTitle}>Brain dump</Text>
               <Text style={styles.chooserRowText}>Empty your head; Hymn sorts it</Text>
             </View>
-          </Pressable>
+          </Tap>
 
-          <Pressable style={styles.chooserCancel} onPress={onClose} testID="chooser-cancel">
+          <Tap style={styles.chooserCancel} onPress={onClose} testID="chooser-cancel">
             <Text style={styles.chooserCancelText}>Cancel</Text>
-          </Pressable>
-        </Pressable>
-      </Pressable>
-    </Modal>
+          </Tap>
+    </Sheet>
   );
 }
 
@@ -151,6 +150,12 @@ export default function AppBottomNavigation(props: AppBottomNavigationProps) {
   const { activeRouteName, onSelectTab } = props;
   const insets = useSafeAreaInsets();
   const [chooserOpen, setChooserOpen] = useState(false);
+  // The + turns into × while the add sheet is open.
+  const turn = useSharedValue(0);
+  useEffect(() => {
+    turn.value = withTiming(chooserOpen ? 1 : 0, { duration: 200, easing: EASE_OUT });
+  }, [chooserOpen, turn]);
+  const plusStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value * 45}deg` }] }));
 
   const barHeight = 62 + insets.bottom;
 
@@ -194,14 +199,16 @@ export default function AppBottomNavigation(props: AppBottomNavigationProps) {
         style={[styles.centerButtonContainer, { bottom: insets.bottom + 14 }]}
         pointerEvents="box-none"
       >
-        <Pressable
+        <Tap
           onPress={() => setChooserOpen(true)}
           style={({ pressed }) => [styles.centerButton, pressed && { transform: [{ scale: 0.96 }] }]}
           testID="tab-add-event-button"
           hitSlop={12}
         >
-          <Ionicons name="add" size={28} color={colors.onBrandPrimary} />
-        </Pressable>
+          <Animated.View style={plusStyle}>
+            <Ionicons name="add" size={28} color={colors.onBrandPrimary} />
+          </Animated.View>
+        </Tap>
       </View>
 
       <ChooserModal visible={chooserOpen} onClose={() => setChooserOpen(false)} />
@@ -219,7 +226,7 @@ function renderTabButton(
     activeRouteName === tab.name ||
     (tab.name === "life" && (activeRouteName === "knowledge" || activeRouteName === "planning-space"));
   return (
-    <Pressable
+    <Tap
       key={tab.name}
       onPress={() => selectTab(tab)}
       style={styles.tabItem}
@@ -228,7 +235,7 @@ function renderTabButton(
       accessibilityState={{ selected: focused }}
     >
       <TabLabel label={tab.label} focused={focused} />
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -240,7 +247,6 @@ const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
     shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 6,
   },
-  chooserBackdrop: { flex: 1, backgroundColor: "rgba(30,30,28,0.55)", justifyContent: "flex-end" },
   chooserSheet: {
     backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg,
     paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.xxl, gap: spacing.md,

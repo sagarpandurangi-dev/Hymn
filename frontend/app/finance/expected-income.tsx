@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { formatMoney as fmtMoney } from "@/src/lib/format";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View, RefreshControl } from "react-native";
+import useRefresh from "@/src/components/ui/useRefresh";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api, createAllocationIdempotencyKey } from "@/src/lib/api";
@@ -14,6 +16,7 @@ import { financeColors, financeRadius, financeSpace, financeType } from "@/src/l
 import { dateLabel, formatMoney } from "@/src/lib/finance/format";
 import { toLocalTimezoneIso } from "@/src/lib/finance/occurredAt";
 import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function ExpectedIncome() {
   const [rows, setRows] = useState<any[]>([]);
@@ -49,6 +52,7 @@ export default function ExpectedIncome() {
   const [allocateBusy, setAllocateBusy] = useState(false);
 
   const load = useCallback(async () => { setLoading(true); try { setRows(await api.listExpectedIncome()); } catch { /* ignore */ } setLoading(false); }, []);
+  const refresh = useRefresh(load);
   useEffect(() => { load(); }, [load]);
 
   useEffect(() => { (async () => { try { const st = await api.getPortfolioSetupStatus(); if (st?.reporting_currency) setCurrency(st.reporting_currency); } catch { /* ignore */ } })(); }, []);
@@ -165,13 +169,13 @@ export default function ExpectedIncome() {
         title="Expected income"
         subtitle="One-time future income"
         right={
-          <Pressable onPress={() => setAddOpen(true)} hitSlop={12} testID="ei-add" style={styles.iconBtn}>
+          <Tap onPress={() => setAddOpen(true)} hitSlop={12} testID="ei-add" style={styles.iconBtn}>
             <Ionicons name="add" size={20} color={financeColors.ink} />
-          </Pressable>
+          </Tap>
         }
       />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
-        <ScrollView contentContainerStyle={styles.scroll}>
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
+        <ScrollView refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />} contentContainerStyle={styles.scroll}>
           <Text style={styles.note}>Add future expenses when planned. Treat future income cautiously until earned or confirmed.</Text>
           {rows.length === 0 ? (
             <FoldCard><Text style={styles.empty}>No expected income yet.</Text></FoldCard>
@@ -200,17 +204,17 @@ export default function ExpectedIncome() {
                       <FoldAmount currency={r.currency} value={formatMoney(r.amount)} tone="positive" />
                       {!r.received ? (
                         <>
-                          <Pressable onPress={() => markReceived(r)} style={styles.smallBtn} testID={`ei-received-${r.id}`}>
+                          <Tap onPress={() => markReceived(r)} style={styles.smallBtn} testID={`ei-received-${r.id}`}>
                             <Text style={styles.smallBtnText}>Received</Text>
-                          </Pressable>
-                          <Pressable onPress={() => openAllocate(r)} style={[styles.smallBtn, { backgroundColor: financeColors.pillInk }]} testID={`ei-link-${r.id}`}>
+                          </Tap>
+                          <Tap onPress={() => openAllocate(r)} style={[styles.smallBtn, { backgroundColor: financeColors.pillInk }]} testID={`ei-link-${r.id}`}>
                             <Text style={styles.smallBtnText}>Link event</Text>
-                          </Pressable>
+                          </Tap>
                         </>
                       ) : null}
-                      <Pressable onPress={() => remove(r.id)} hitSlop={12} testID={`ei-remove-${r.id}`} style={styles.iconTrash}>
+                      <Tap onPress={() => remove(r.id)} hitSlop={12} testID={`ei-remove-${r.id}`} style={styles.iconTrash}>
                         <Ionicons name="trash-outline" size={14} color={financeColors.danger} />
-                      </Pressable>
+                      </Tap>
                     </View>
                   }
                 />
@@ -225,7 +229,7 @@ export default function ExpectedIncome() {
           <View style={styles.sheetCard}>
             <View style={styles.sheetHead}>
               <Text style={styles.sheetTitle}>Add expected income</Text>
-              <Pressable onPress={() => setAddOpen(false)} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Pressable>
+              <Tap onPress={() => setAddOpen(false)} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Tap>
             </View>
             <Text style={styles.label}>TITLE</Text>
             <TextInput style={styles.input} value={title} onChangeText={setTitle} testID="ei-title" />
@@ -236,9 +240,9 @@ export default function ExpectedIncome() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.label}>CURRENCY</Text>
-                <Pressable style={styles.input} onPress={() => setPickerOpen(true)} testID="ei-currency">
+                <Tap style={styles.input} onPress={() => setPickerOpen(true)} testID="ei-currency">
                   <Text style={{ color: financeColors.ink }}>{CURRENCY_LABEL(currency)}</Text>
-                </Pressable>
+                </Tap>
               </View>
             </View>
             <Text style={styles.label}>EXPECTED DATE</Text>
@@ -246,17 +250,17 @@ export default function ExpectedIncome() {
             <Text style={styles.label}>CLASSIFICATION</Text>
             <View style={{ flexDirection: "row", gap: financeSpace.sm }}>
               {["confirmed", "expected"].map((c) => (
-                <Pressable key={c} onPress={() => setClassification(c as any)} style={[styles.chip, classification === c && styles.chipSel]} testID={`ei-class-${c}`}>
+                <Tap key={c} onPress={() => setClassification(c as any)} style={[styles.chip, classification === c && styles.chipSel]} testID={`ei-class-${c}`}>
                   <Text style={[styles.chipText, classification === c && styles.chipTextSel]}>{c}</Text>
-                </Pressable>
+                </Tap>
               ))}
             </View>
             <Text style={styles.label}>DESCRIPTION (OPTIONAL)</Text>
             <TextInput style={styles.input} value={description} onChangeText={setDescription} multiline testID="ei-desc" />
             {error ? <Text style={styles.error}>{error}</Text> : null}
-            <Pressable style={[styles.primary, saving && { opacity: 0.5 }]} disabled={saving} onPress={save} testID="ei-save">
+            <Tap style={[styles.primary, saving && { opacity: 0.5 }]} disabled={saving} onPress={save} testID="ei-save">
               <Text style={styles.primaryText}>Save</Text>
-            </Pressable>
+            </Tap>
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -269,8 +273,8 @@ export default function ExpectedIncome() {
             <Text style={styles.sheetTitle}>Include in forecast?</Text>
             <Text style={styles.sheetBody}>Treat future income cautiously until it is earned or confirmed. Include this Expected income in the 12-month forecast? Months materially dependent on Expected income will show Low confidence.</Text>
             <View style={{ flexDirection: "row", gap: financeSpace.sm, marginTop: financeSpace.md }}>
-              <Pressable style={styles.primary} onPress={() => confirmInclude(true)} testID="ei-include"><Text style={styles.primaryText}>Yes, include</Text></Pressable>
-              <Pressable style={styles.secondary} onPress={() => confirmInclude(false)} testID="ei-exclude"><Text style={styles.secondaryText}>Keep excluded</Text></Pressable>
+              <Tap style={styles.primary} onPress={() => confirmInclude(true)} testID="ei-include"><Text style={styles.primaryText}>Yes, include</Text></Tap>
+              <Tap style={styles.secondary} onPress={() => confirmInclude(false)} testID="ei-exclude"><Text style={styles.secondaryText}>Keep excluded</Text></Tap>
             </View>
           </View>
         </View>
@@ -281,21 +285,21 @@ export default function ExpectedIncome() {
           <View style={styles.sheetCard}>
             <View style={styles.sheetHead}>
               <Text style={styles.sheetTitle}>Mark received</Text>
-              <Pressable onPress={() => setReceiveTarget(null)} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Pressable>
+              <Tap onPress={() => setReceiveTarget(null)} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Tap>
             </View>
             <Text style={styles.sheetBody}>Which asset account did this land in?</Text>
             <Text style={styles.label}>RECEIVING ACCOUNT</Text>
-            <Pressable style={styles.input} onPress={() => setReceiveAccountPickerOpen(true)} testID="ei-receive-account">
+            <Tap style={styles.input} onPress={() => setReceiveAccountPickerOpen(true)} testID="ei-receive-account">
               <Text style={{ color: receiveAccountId ? financeColors.ink : financeColors.inkFaint }}>{receiveAccountLabel}</Text>
-            </Pressable>
+            </Tap>
             <Text style={styles.label}>RECEIVED ON</Text>
             <DateTimeField mode="date" value={receiveDate} onChange={setReceiveDate} testID="ei-receive-date" />
             <Text style={styles.label}>AMOUNT</Text>
             <View style={{ flexDirection: "row", gap: financeSpace.sm }}>
               {(["full", "partial"] as const).map((m) => (
-                <Pressable key={m} onPress={() => setReceiveMode(m)} style={[styles.chip, receiveMode === m && styles.chipSel]} testID={`ei-receive-mode-${m}`}>
+                <Tap key={m} onPress={() => setReceiveMode(m)} style={[styles.chip, receiveMode === m && styles.chipSel]} testID={`ei-receive-mode-${m}`}>
                   <Text style={[styles.chipText, receiveMode === m && styles.chipTextSel]}>{m === "full" ? "Full amount" : "Partial"}</Text>
-                </Pressable>
+                </Tap>
               ))}
             </View>
             {receiveMode === "partial" ? (
@@ -304,9 +308,9 @@ export default function ExpectedIncome() {
                 <TextInput style={styles.input} value={receivePartialAmount} onChangeText={setReceivePartialAmount} keyboardType="decimal-pad" placeholder="0.00" placeholderTextColor={financeColors.inkFaint} testID="ei-receive-partial" />
               </>
             ) : null}
-            <Pressable style={[styles.primary, (!receiveAccountId || !receiveDate || (receiveMode === "partial" && !receivePartialAmount)) && { opacity: 0.5 }]} disabled={!receiveAccountId || !receiveDate || (receiveMode === "partial" && !receivePartialAmount)} onPress={submitReceived} testID="ei-receive-submit">
+            <Tap style={[styles.primary, (!receiveAccountId || !receiveDate || (receiveMode === "partial" && !receivePartialAmount)) && { opacity: 0.5 }]} disabled={!receiveAccountId || !receiveDate || (receiveMode === "partial" && !receivePartialAmount)} onPress={submitReceived} testID="ei-receive-submit">
               <Text style={styles.primaryText}>Confirm received</Text>
-            </Pressable>
+            </Tap>
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -332,7 +336,7 @@ export default function ExpectedIncome() {
           <View style={styles.sheetCard}>
             <View style={styles.sheetHead}>
               <Text style={styles.sheetTitle}>Link received event</Text>
-              <Pressable onPress={closeAllocateSheet} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Pressable>
+              <Tap onPress={closeAllocateSheet} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Tap>
             </View>
             <Text style={styles.sheetBody}>Pick an existing inflow event to classify against this expected income. Allocations only classify money — they never move an account balance.</Text>
             <Text style={styles.label}>EVENT</Text>
@@ -341,7 +345,7 @@ export default function ExpectedIncome() {
             ) : (
               <ScrollView style={{ maxHeight: 220 }}>
                 {allocateEvents.map((e) => (
-                  <Pressable
+                  <Tap
                     key={e.id}
                     onPress={() => { allocateIdemKeyRef.current = null; setAllocateSelectedEventId(e.id); }}
                     style={[styles.eventRow, allocateSelectedEventId === e.id && styles.eventRowSel]}
@@ -349,15 +353,15 @@ export default function ExpectedIncome() {
                   >
                     <Text style={styles.eventPrimary} numberOfLines={1}>{e.description || "Untitled event"}</Text>
                     <Text style={styles.eventMeta}>{dateLabel(e.event_date)} · {allocateSheet?.currency} {formatMoney(e.amount)} · unallocated {formatMoney(e.unallocated_amount || "0")}</Text>
-                  </Pressable>
+                  </Tap>
                 ))}
               </ScrollView>
             )}
             <Text style={styles.label}>AMOUNT ({allocateSheet?.currency})</Text>
             <TextInput style={styles.input} value={allocateAmount} onChangeText={(v) => { allocateIdemKeyRef.current = null; setAllocateAmount(v); }} keyboardType="decimal-pad" placeholder="0.00" placeholderTextColor={financeColors.inkFaint} testID="ei-allocate-amount" />
-            <Pressable style={[styles.primary, (!allocateSelectedEventId || !allocateAmount || allocateBusy) && { opacity: 0.5 }]} disabled={!allocateSelectedEventId || !allocateAmount || allocateBusy} onPress={submitAllocate} testID="ei-allocate-submit">
+            <Tap style={[styles.primary, (!allocateSelectedEventId || !allocateAmount || allocateBusy) && { opacity: 0.5 }]} disabled={!allocateSelectedEventId || !allocateAmount || allocateBusy} onPress={submitAllocate} testID="ei-allocate-submit">
               <Text style={styles.primaryText}>{allocateBusy ? "Saving…" : "Apply to this expected income"}</Text>
-            </Pressable>
+            </Tap>
           </View>
         </KeyboardAvoidingView>
       </Modal>

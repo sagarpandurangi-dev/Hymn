@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Text, TextInput, View } from "react-native";
 
 import { ApiError, api } from "@/src/lib/api";
 import { FAMILY_RELATIONS } from "@/src/lib/family";
 import { lifeStyles as s } from "@/src/components/finance/lifeObjects";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import Tap from "@/src/components/ui/Tap";
 
 /** Bottom sheet for "Invite by Pamphlet ID" or "Add someone without the app". */
 export default function FamilyMemberSheet({ mode, onClose, onDone }: { mode: "invite" | "add" | null; onClose: () => void; onDone: (msg: string) => void }) {
@@ -39,7 +40,7 @@ export default function FamilyMemberSheet({ mode, onClose, onDone }: { mode: "in
   return (
     <Modal visible={!!mode} transparent animationType="slide" onRequestClose={close}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.35)" }}>
-        <Pressable style={{ flex: 1 }} onPress={close} />
+        <Tap style={{ flex: 1 }} onPress={close} />
         <View style={{ backgroundColor: financeColors.page, padding: financeSpace.xl, borderTopLeftRadius: 16, borderTopRightRadius: 16, gap: financeSpace.sm }} testID="family-member-sheet">
           <Text style={s.h}>{mode === "invite" ? "Invite by Pamphlet ID" : "Add someone without the app"}</Text>
           <Text style={s.label}>{mode === "invite" ? "Pamphlet ID" : "Name"}</Text>
@@ -58,16 +59,16 @@ export default function FamilyMemberSheet({ mode, onClose, onDone }: { mode: "in
             {FAMILY_RELATIONS.map((r) => {
               const on = r.code === relation;
               return (
-                <Pressable key={r.code} style={[s.chip, on && s.chipOn]} onPress={() => setRelation(r.code)} testID={`family-relation-${r.code}`}>
+                <Tap key={r.code} style={[s.chip, on && s.chipOn]} onPress={() => setRelation(r.code)} testID={`family-relation-${r.code}`}>
                   <Text style={[s.chipText, on && s.chipTextOn]}>{r.label}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </View>
           {error ? <Text style={s.error} testID="family-member-error">{error}</Text> : null}
-          <Pressable style={[s.primary, { marginTop: 12 }, busy && { opacity: 0.5 }]} onPress={submit} disabled={busy} testID="family-member-submit">
+          <Tap style={[s.primary, { marginTop: 12 }, busy && { opacity: 0.5 }]} onPress={submit} disabled={busy} testID="family-member-submit">
             {busy ? <ActivityIndicator color={financeColors.card} /> : <Text style={s.primaryText}>{mode === "invite" ? "Send invite" : "Add"}</Text>}
-          </Pressable>
+          </Tap>
         </View>
       </KeyboardAvoidingView>
     </Modal>

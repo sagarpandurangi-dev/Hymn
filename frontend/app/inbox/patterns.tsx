@@ -1,10 +1,12 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api, ApiError, InboxPatternsResponse } from "@/src/lib/api";
 import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
+import Tap from "@/src/components/ui/Tap";
 
 const asText = (v: any): string =>
   typeof v === "string" ? v : v?.text ?? v?.title ?? v?.summary ?? JSON.stringify(v);
@@ -84,16 +86,16 @@ export default function WeeklySummaryScreen() {
   return (
     <SafeAreaView style={s.safe} edges={["top"]}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="patterns-back"><Text style={s.cancel}>Back</Text></Pressable>
+        <Tap onPress={() => router.back()} hitSlop={12} testID="patterns-back"><Text style={s.cancel}>Back</Text></Tap>
         <Text style={s.headerTitle}>Weekly summary</Text>
         <View style={{ width: 56 }} />
       </View>
       {loading ? (
-        <View style={s.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={s.center}><SkeletonScreen kind="list" header={false} /></View>
       ) : (
         <ScrollView
           contentContainerStyle={[s.scroll, { gap: spacing.md }]}
-          refreshControl={<RefreshControl refreshing={pulling} onRefresh={async () => { setPulling(true); await load(); setPulling(false); }} tintColor={colors.brandPrimary} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={pulling} onRefresh={async () => { setPulling(true); await load(); setPulling(false); }} />}
         >
           {notFound ? (
             <Text style={styles.empty} testID="patterns-empty">Your first weekly summary arrives on your chosen day.</Text>
@@ -135,14 +137,14 @@ export default function WeeklySummaryScreen() {
 
           {error ? <Text style={s.errorText} testID="patterns-error">{error}</Text> : null}
 
-          <Pressable
+          <Tap
             style={[s.cta, { marginTop: spacing.md }, refreshingNow && s.ctaDisabled]}
             onPress={refreshNow}
             disabled={refreshingNow}
             testID="patterns-refresh-button"
           >
-            {refreshingNow ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={s.ctaText}>Refresh now</Text>}
-          </Pressable>
+            {refreshingNow ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onSurfaceInverse} /><Text style={s.ctaText}>Refreshing…</Text></View> : <Text style={s.ctaText}>Refresh now</Text>}
+          </Tap>
         </ScrollView>
       )}
     </SafeAreaView>

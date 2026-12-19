@@ -1,5 +1,8 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { showToast } from "@/src/lib/toast";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { Alert, Platform, ScrollView, Text, View, RefreshControl } from "react-native";
+import useRefresh from "@/src/components/ui/useRefresh";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -9,6 +12,7 @@ import { HealthHeader, hs } from "@/src/components/health/ui";
 import { formatINR } from "@/src/lib/finance/format";
 import { agoText, CIRCLES, dayLine, kindLabel, niceDate, relLabel } from "@/src/lib/people";
 import { colors, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const md = (s?: string) => { if (!s) return ""; const p = s.split("-").map(Number); const [m, d] = p.length === 3 ? [p[1], p[2]] : [p[0], p[1]]; return `${d} ${MONTHS[m - 1]}${p.length === 3 ? ` ${p[0]}` : ""}`; };
@@ -23,11 +27,22 @@ export default function PersonScreen() {
   const load = useCallback(async () => {
     try { setP(await api.getPerson(String(id))); } catch (e) { setError((e as ApiError).message || "Couldn't load."); }
   }, [id]);
+  const refresh = useRefresh(load);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const removeMoment = (m: any) => {
     const run = async () => {
-      try { await api.deleteMoment(m.id); await load(); } catch (e) { setError((e as ApiError).message || "Couldn't delete."); }
+      try {
+        await api.deleteMoment(m.id);
+        await load();
+        showToast("Moment deleted.", {
+          label: "Undo",
+          onPress: () => {
+            api.logMoment({ person_ids: m.person_ids ?? (id ? [String(id)] : []), date: m.date, kind: m.kind, minutes: m.minutes ?? undefined, note: m.note ?? undefined })
+              .then(() => load()).catch((e) => showToast(e?.message || "Couldn't bring it back."));
+          },
+        });
+      } catch (e) { setError((e as ApiError).message || "Couldn't delete."); }
     };
     if (Platform.OS === "web") { if (window.confirm("Delete this moment?")) run(); return; }
     Alert.alert("Delete moment", "Delete this moment?", [{ text: "Cancel", style: "cancel" }, { text: "Delete", style: "destructive", onPress: run }]);
@@ -37,7 +52,7 @@ export default function PersonScreen() {
     return (
       <SafeAreaView style={hs.safe} edges={["top", "bottom"]}>
         <HealthHeader title="Person" testID="person" hidePerson />
-        <View style={{ padding: spacing.lg }}>{error ? <Text style={hs.error}>{error}</Text> : <ActivityIndicator color={colors.onSurfaceTertiary} />}</View>
+        <View style={{ padding: spacing.lg }}>{error ? <Text style={hs.error}>{error}</Text> : <SkeletonScreen kind="detail" header={false} />}</View>
       </SafeAreaView>
     );
   }
@@ -50,12 +65,12 @@ export default function PersonScreen() {
         testID="person"
         hidePerson
         right={
-          <Pressable onPress={() => router.push(`/life/family/edit?id=${p.id}` as any)} hitSlop={8} style={hs.iconBtn} testID="person-edit-open">
+          <Tap onPress={() => router.push(`/life/family/edit?id=${p.id}` as any)} hitSlop={8} style={hs.iconBtn} testID="person-edit-open">
             <Ionicons name="create-outline" size={22} color={colors.onSurface} />
-          </Pressable>
+          </Tap>
         }
       />
-      <ScrollView contentContainerStyle={hs.scroll}>
+      <ScrollView refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />} contentContainerStyle={hs.scroll}>
         {error ? <Text style={hs.error}>{error}</Text> : null}
         <View style={hs.card} testID="person-details">
           <Text style={hs.muted}>{[relLabel(p.relation), CIRCLES.find((c) => c.code === p.circle)?.label].filter(Boolean).join(" · ")}</Text>
@@ -69,9 +84,9 @@ export default function PersonScreen() {
           {p.notes ? <Text style={[hs.body, { color: colors.onSurface }]}>{p.notes}</Text> : null}
         </View>
 
-        <Pressable style={hs.primary} onPress={() => router.push(`/life/family/moment?ids=${p.id}` as any)} testID="person-log-moment">
+        <Tap style={hs.primary} onPress={() => router.push(`/life/family/moment?ids=${p.id}` as any)} testID="person-log-moment">
           <Text style={hs.primaryText}>Log a moment with {p.name}</Text>
-        </Pressable>
+        </Tap>
 
         <View style={{ gap: spacing.sm }}>
           <Text style={hs.section}>MOMENTS</Text>
@@ -83,9 +98,9 @@ export default function PersonScreen() {
                     <Text style={[hs.body, { color: colors.onSurface, fontWeight: "600" }]}>{kindLabel(m.kind)}{m.minutes ? ` · ${mins(m.minutes)}` : ""}</Text>
                     <Text style={hs.muted}>{[niceDate(m.date), m.note, (m.person_ids ?? []).length > 1 ? `with ${(m.person_ids.length - 1)} more` : ""].filter(Boolean).join(" · ")}</Text>
                   </View>
-                  <Pressable onPress={() => removeMoment(m)} hitSlop={10} style={hs.iconBtn} accessibilityLabel="Delete moment" testID={`person-moment-delete-${m.id}`}>
+                  <Tap onPress={() => removeMoment(m)} hitSlop={10} style={hs.iconBtn} accessibilityLabel="Delete moment" testID={`person-moment-delete-${m.id}`}>
                     <Ionicons name="trash-outline" size={18} color={colors.onSurfaceSecondary} />
-                  </Pressable>
+                  </Tap>
                 </View>
               ))}
             </View>

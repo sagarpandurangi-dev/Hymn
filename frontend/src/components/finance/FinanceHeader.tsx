@@ -1,18 +1,19 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
 import { financeColors, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function FinanceHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: React.ReactNode }) {
   const router = useRouter();
   return (
     <SafeAreaView edges={["top"]} style={styles.safe}>
       <View style={styles.row}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="finance-back" style={styles.back}>
+        <Tap onPress={() => router.back()} hitSlop={12} testID="finance-back" style={styles.back}>
           <Ionicons name="chevron-back" size={20} color={financeColors.ink} />
-        </Pressable>
+        </Tap>
         <View style={{ flex: 1 }}>
           <Text style={styles.title} numberOfLines={1}>{title}</Text>
           {subtitle ? <Text style={styles.sub} numberOfLines={1}>{subtitle}</Text> : null}

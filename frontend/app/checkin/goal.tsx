@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, TextInput, View,
-} from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
+import Switch from "@/src/components/ui/Switch";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -13,6 +12,7 @@ import DurationPicker, { DURATION_REQUIRED } from "@/src/components/DurationPick
 import CurrencyPickerModal from "@/src/components/portfolio/CurrencyPickerModal";
 import AccountPickerModal from "@/src/components/AccountPickerModal";
 import { toLocalTimezoneIso } from "@/src/lib/finance/occurredAt";
+import Tap from "@/src/components/ui/Tap";
 
 const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 const nowDate = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -189,7 +189,7 @@ export default function GoalCheckinScreen() {
   return (
     <SafeAreaView style={s.safe} edges={["top", "bottom"]}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} testID="goal-checkin-cancel" hitSlop={12}><Text style={s.cancel}>Cancel</Text></Pressable>
+        <Tap onPress={() => router.back()} testID="goal-checkin-cancel" hitSlop={12}><Text style={s.cancel}>Cancel</Text></Tap>
         <Text style={s.headerTitle}>Goal Check-in</Text>
         <View style={{ width: 56 }} />
       </View>
@@ -207,9 +207,9 @@ export default function GoalCheckinScreen() {
               {goals.map((g) => {
                 const sel = goalId === g.id;
                 return (
-                  <Pressable key={g.id} onPress={() => setGoalId(g.id)} style={[s.chip, sel && s.chipSelected]} testID={`goal-checkin-goal-chip-${g.id}`}>
+                  <Tap key={g.id} onPress={() => setGoalId(g.id)} style={[s.chip, sel && s.chipSelected]} testID={`goal-checkin-goal-chip-${g.id}`}>
                     <Text style={[s.chipText, sel && s.chipTextSelected]}>{g.title}</Text>
-                  </Pressable>
+                  </Tap>
                 );
               })}
             </ScrollView>
@@ -229,9 +229,9 @@ export default function GoalCheckinScreen() {
               {eos.map((e) => {
                 const sel = eoId === e.id;
                 return (
-                  <Pressable key={e.id} onPress={() => setEoId(e.id)} style={[s.chip, sel && s.chipSelected]} testID={`goal-checkin-eo-chip-${e.id}`}>
+                  <Tap key={e.id} onPress={() => setEoId(e.id)} style={[s.chip, sel && s.chipSelected]} testID={`goal-checkin-eo-chip-${e.id}`}>
                     <Text style={[s.chipText, sel && s.chipTextSelected]}>{e.title}</Text>
-                  </Pressable>
+                  </Tap>
                 );
               })}
             </ScrollView>
@@ -255,9 +255,9 @@ export default function GoalCheckinScreen() {
                   {f.options.map((opt) => {
                     const sel = dynamicData[f.key] === opt;
                     return (
-                      <Pressable key={opt} onPress={() => setField(f.key, opt)} style={[s.chip, sel && s.chipSelected]} testID={`dyn-field-${f.key}-opt-${opt}`}>
+                      <Tap key={opt} onPress={() => setField(f.key, opt)} style={[s.chip, sel && s.chipSelected]} testID={`dyn-field-${f.key}-opt-${opt}`}>
                         <Text style={[s.chipText, sel && s.chipTextSelected]}>{opt}</Text>
-                      </Pressable>
+                      </Tap>
                     );
                   })}
                 </ScrollView>
@@ -310,24 +310,24 @@ export default function GoalCheckinScreen() {
             <>
               <Text style={s.label}>Update a task under this outcome (optional)</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chipRow}>
-                <Pressable
+                <Tap
                   onPress={() => setTaskId("")}
                   style={[s.chip, taskId === "" && s.chipSelected]}
                   testID="goal-checkin-task-chip-none"
                 >
                   <Text style={[s.chipText, taskId === "" && s.chipTextSelected]}>None</Text>
-                </Pressable>
+                </Tap>
                 {tasksForEo.map((t) => {
                   const sel = taskId === t.id;
                   return (
-                    <Pressable
+                    <Tap
                       key={t.id}
                       onPress={() => setTaskId(t.id)}
                       style={[s.chip, sel && s.chipSelected]}
                       testID={`goal-checkin-task-chip-${t.id}`}
                     >
                       <Text style={[s.chipText, sel && s.chipTextSelected]} numberOfLines={1}>{t.title}</Text>
-                    </Pressable>
+                    </Tap>
                   );
                 })}
               </ScrollView>
@@ -355,19 +355,19 @@ export default function GoalCheckinScreen() {
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Pressable
+              <Tap
                 onPress={() => setCurrencyPickerOpen(true)}
                 style={s.input}
                 testID="goal-checkin-currency-select"
               >
                 <Text style={{ ...typography.small, color: colors.onSurface }}>{moneyCurrency}</Text>
-              </Pressable>
+              </Tap>
             </View>
           </View>
           {!!moneySpent.trim() && (
             <>
               <Text style={s.label}>Account (optional)</Text>
-              <Pressable
+              <Tap
                 onPress={() => setAccountPickerOpen(true)}
                 style={s.input}
                 testID="goal-checkin-account-select"
@@ -375,7 +375,7 @@ export default function GoalCheckinScreen() {
                 <Text style={{ ...typography.small, color: accountId ? colors.onSurface : colors.onSurfaceTertiary }}>
                   {accountLabel}
                 </Text>
-              </Pressable>
+              </Tap>
               {!accountId && (
                 <Text style={{ ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.xs }}>
                   We&apos;ll flag this as pending until you assign an account.
@@ -396,9 +396,9 @@ export default function GoalCheckinScreen() {
 
         <View style={s.footer}>
           {error ? <Text style={[s.errorText, { marginTop: 0, marginBottom: spacing.sm }]} testID="goal-checkin-error">{error}</Text> : null}
-          <Pressable style={[s.cta, busy && s.ctaDisabled]} onPress={onSave} disabled={busy} testID="goal-checkin-save-button">
-            {busy ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={s.ctaText}>Save check-in</Text>}
-          </Pressable>
+          <Tap style={[s.cta, busy && s.ctaDisabled]} onPress={onSave} disabled={busy} testID="goal-checkin-save-button">
+            {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onSurfaceInverse} /><Text style={s.ctaText}>Saving…</Text></View> : <Text style={s.ctaText}>Save check-in</Text>}
+          </Tap>
         </View>
       </KeyboardAvoidingView>
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -8,6 +8,7 @@ import { formStyles as s } from "@/src/lib/formStyles";
 import DateTimeField from "@/src/components/DateTimeField";
 import { usePostCreationDecomposition } from "@/src/lib/usePostCreationDecomposition";
 import CommitmentTypeToggle from "@/src/components/CommitmentTypeToggle";
+import Tap from "@/src/components/ui/Tap";
 
 type Props = {
   initial?: { title: string; description: string; status: string; start_date: string; target_end_date: string; notes: string; commitment_type?: "postponable" | "exclusive" } | null;
@@ -42,7 +43,7 @@ export function ProjectForm({ initial, headerTitle, submitLabel, testIDPrefix, o
   return (
     <SafeAreaView style={s.safe} edges={["top", "bottom"]}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} testID={`${testIDPrefix}-cancel`} hitSlop={12}><Text style={s.cancel}>Cancel</Text></Pressable>
+        <Tap onPress={() => router.back()} testID={`${testIDPrefix}-cancel`} hitSlop={12}><Text style={s.cancel}>Cancel</Text></Tap>
         <Text style={s.headerTitle}>{headerTitle}</Text>
         <View style={{ width: 56 }} />
       </View>
@@ -59,9 +60,9 @@ export function ProjectForm({ initial, headerTitle, submitLabel, testIDPrefix, o
             {PROJECT_STATUSES.map((st) => {
               const sel = status === st;
               return (
-                <Pressable key={st} onPress={() => setStatus(st)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-status-chip-${st}`}>
+                <Tap key={st} onPress={() => setStatus(st)} style={[s.chip, sel && s.chipSelected]} testID={`${testIDPrefix}-status-chip-${st}`}>
                   <Text style={[s.chipText, sel && s.chipTextSelected, { textTransform: "capitalize" }]}>{st}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </ScrollView>
@@ -86,9 +87,9 @@ export function ProjectForm({ initial, headerTitle, submitLabel, testIDPrefix, o
           {error ? <Text style={s.errorText} testID={`${testIDPrefix}-error`}>{error}</Text> : null}
         </ScrollView>
         <View style={s.footer}>
-          <Pressable style={[s.cta, busy && s.ctaDisabled]} onPress={save} disabled={busy} testID={`${testIDPrefix}-save-button`}>
+          <Tap style={[s.cta, busy && s.ctaDisabled]} onPress={save} disabled={busy} testID={`${testIDPrefix}-save-button`}>
             {busy ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={s.ctaText}>{submitLabel}</Text>}
-          </Pressable>
+          </Tap>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

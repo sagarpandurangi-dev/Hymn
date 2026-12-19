@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 
@@ -10,7 +11,7 @@ import { FoldCard, foldPageStyle } from "@/src/components/finance/foldUi";
 import { StatementHeading, StatementLine, amountOf, firstBlock, labelOf, linesOf, reportMoney } from "@/src/components/finance/ReportBits";
 import { currentMonthIso } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
-import { typography } from "@/src/lib/theme";
+import { colors, typography } from "@/src/lib/theme";
 
 const PERIODS = ["this_month", "last_month", "year_to_date"] as const;
 const COLS = ["This month", "Last month", "Year to date"];
@@ -124,10 +125,10 @@ export default function IncomeExpenditure() {
       <View style={styles.picker}>
         <MonthPickerField value={month} onChange={(v) => { if (v) { setLoading(true); setOpen({}); setMonth(v); } }} testID="ie-month" />
       </View>
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(month); setRefreshing(false); }} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(month); setRefreshing(false); }} />}
         >
           {error ? <Text style={styles.error} testID="ie-error">{error}</Text> : null}
           {data ? (

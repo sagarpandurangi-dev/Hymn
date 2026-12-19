@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 
@@ -49,7 +50,7 @@ export default function FamilyNetWorthScreen() {
       <FinanceHeader title="Family net worth" subtitle={data?.as_of ? `As of ${dateLabel(data.as_of)}` : undefined} />
       <ScrollView contentContainerStyle={s.scroll}>
         {!data ? (
-          error ? <Text style={s.error} testID="family-nw-error">{error}</Text> : <ActivityIndicator color={financeColors.inkMuted} />
+          error ? <Text style={s.error} testID="family-nw-error">{error}</Text> : <SkeletonScreen kind="cards" header={false} />
         ) : (
           <>
             <FoldCard>

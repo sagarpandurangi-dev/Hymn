@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Platform, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, Alert, Platform, RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -13,7 +14,8 @@ import { reportMoney } from "@/src/components/finance/ReportBits";
 import { lifeStyles as s } from "@/src/components/finance/lifeObjects";
 import { findMe, groupLabel, loadFamilyItems, loadMyMemberId, relationLabel, saveFamilyItems, saveMyMemberId, SavedFamilyItem } from "@/src/lib/family";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
-import { typography, fonts } from "@/src/lib/theme";
+import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const SHARE_OPTIONS = [
   { code: "total" as const, label: "Share my total" },
@@ -89,10 +91,10 @@ export default function FamilyScreen() {
       <FinanceHeader title="Family net worth" subtitle="What your family owns and owes together" />
       <ScrollView
         contentContainerStyle={s.scroll}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
+        refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
       >
         {!data ? (
-          error ? <Text style={s.error}>{error}</Text> : <ActivityIndicator color={financeColors.inkMuted} />
+          error ? <Text style={s.error}>{error}</Text> : <SkeletonScreen kind="list" header={false} />
         ) : (
           <>
             {notice ? <Text style={[s.body, { color: financeColors.positive }]} testID="family-notice">{notice}</Text> : null}
@@ -109,22 +111,22 @@ export default function FamilyScreen() {
                         <>
                           <Text style={s.body}>What can the family see?</Text>
                           {SHARE_OPTIONS.map((o) => (
-                            <Pressable key={o.code} style={s.secondary} disabled={!!busy} onPress={() => run(`acc-${inv.id}`, async () => { await api.acceptFamilyInvite(inv.id, o.code); if (inv.household_id) await saveMyMemberId(inv.household_id, inv.id); }, "You've joined the family.")} testID={`family-accept-${o.code}-${inv.id}`}>
+                            <Tap key={o.code} style={s.secondary} disabled={!!busy} onPress={() => run(`acc-${inv.id}`, async () => { await api.acceptFamilyInvite(inv.id, o.code); if (inv.household_id) await saveMyMemberId(inv.household_id, inv.id); }, "You've joined the family.")} testID={`family-accept-${o.code}-${inv.id}`}>
                               <Text style={s.secondaryText}>{o.label}</Text>
-                            </Pressable>
+                            </Tap>
                           ))}
-                          <Pressable onPress={() => setChoosing(null)} style={{ minHeight: 40, alignItems: "center", justifyContent: "center" }}>
+                          <Tap onPress={() => setChoosing(null)} style={{ minHeight: 40, alignItems: "center", justifyContent: "center" }}>
                             <Text style={s.body}>Back</Text>
-                          </Pressable>
+                          </Tap>
                         </>
                       ) : (
                         <View style={{ flexDirection: "row", gap: financeSpace.sm }}>
-                          <Pressable style={[s.primary, { flex: 1 }]} onPress={() => setChoosing(inv.id)} disabled={!!busy} testID={`family-accept-${inv.id}`}>
+                          <Tap style={[s.primary, { flex: 1 }]} onPress={() => setChoosing(inv.id)} disabled={!!busy} testID={`family-accept-${inv.id}`}>
                             <Text style={s.primaryText}>Accept</Text>
-                          </Pressable>
-                          <Pressable style={[s.secondary, { flex: 1 }]} onPress={() => run(`dec-${inv.id}`, () => api.declineFamilyInvite(inv.id), "Invite declined.")} disabled={!!busy} testID={`family-decline-${inv.id}`}>
+                          </Tap>
+                          <Tap style={[s.secondary, { flex: 1 }]} onPress={() => run(`dec-${inv.id}`, () => api.declineFamilyInvite(inv.id), "Invite declined.")} disabled={!!busy} testID={`family-decline-${inv.id}`}>
                             <Text style={s.secondaryText}>Decline</Text>
-                          </Pressable>
+                          </Tap>
                         </View>
                       )}
                     </View>
@@ -139,9 +141,9 @@ export default function FamilyScreen() {
                   <Ionicons name="people-outline" size={22} color={financeColors.ink} />
                   <Text style={s.h}>See your family&apos;s net worth together</Text>
                   <Text style={s.body}>Add your spouse, parents or children — with or without the app — and the homes, loans and savings you share.</Text>
-                  <Pressable style={[s.primary, { marginTop: 8 }, !!busy && { opacity: 0.5 }]} disabled={!!busy} onPress={() => run("create", () => api.createFamily(), "Your family is ready.")} testID="family-create">
+                  <Tap style={[s.primary, { marginTop: 8 }, !!busy && { opacity: 0.5 }]} disabled={!!busy} onPress={() => run("create", () => api.createFamily(), "Your family is ready.")} testID="family-create">
                     {busy === "create" ? <ActivityIndicator color={financeColors.card} /> : <Text style={s.primaryText}>Create my family</Text>}
-                  </Pressable>
+                  </Tap>
                 </View>
               </FoldCard>
             ) : (
@@ -165,14 +167,14 @@ export default function FamilyScreen() {
                     ))}
                   </FoldCard>
                   <View style={{ gap: financeSpace.sm, marginTop: financeSpace.md }}>
-                    <Pressable style={s.secondary} onPress={() => setSheet("invite")} testID="family-invite-open">
+                    <Tap style={s.secondary} onPress={() => setSheet("invite")} testID="family-invite-open">
                       <Ionicons name="paper-plane-outline" size={18} color={financeColors.ink} />
                       <Text style={s.secondaryText}>Invite by Pamphlet ID</Text>
-                    </Pressable>
-                    <Pressable style={s.secondary} onPress={() => setSheet("add")} testID="family-add-member-open">
+                    </Tap>
+                    <Tap style={s.secondary} onPress={() => setSheet("add")} testID="family-add-member-open">
                       <Ionicons name="person-add-outline" size={18} color={financeColors.ink} />
                       <Text style={s.secondaryText}>Add someone without the app</Text>
-                    </Pressable>
+                    </Tap>
                   </View>
                 </View>
 
@@ -194,9 +196,9 @@ export default function FamilyScreen() {
                         right={
                           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                             <Text style={{ ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink }}>{reportMoney("INR", it.amount)}</Text>
-                            <Pressable onPress={() => removeItem(it)} hitSlop={10} disabled={!!busy} testID={`family-item-delete-${it.id}`}>
+                            <Tap onPress={() => removeItem(it)} hitSlop={10} disabled={!!busy} testID={`family-item-delete-${it.id}`}>
                               <Ionicons name="trash-outline" size={18} color={financeColors.negative} />
-                            </Pressable>
+                            </Tap>
                           </View>
                         }
                         testID={`family-item-${it.id}`}
@@ -212,23 +214,23 @@ export default function FamilyScreen() {
                       {SHARE_OPTIONS.map((o) => {
                         const on = (me.share ?? "total") === o.code;
                         return (
-                          <Pressable key={o.code} style={[s.chip, on && s.chipOn]} disabled={!!busy || on} onPress={() => run("share", () => api.updateFamilyMe(o.code), "Sharing updated.")} testID={`family-share-${o.code}`}>
+                          <Tap key={o.code} style={[s.chip, on && s.chipOn]} disabled={!!busy || on} onPress={() => run("share", () => api.updateFamilyMe(o.code), "Sharing updated.")} testID={`family-share-${o.code}`}>
                             <Text style={[s.chipText, on && s.chipTextOn]}>{o.label}</Text>
-                          </Pressable>
+                          </Tap>
                         );
                       })}
                     </View>
                   </View>
                 ) : null}
 
-                <Pressable
+                <Tap
                   style={[s.secondary, { borderColor: financeColors.negative }]}
                   disabled={!!busy}
                   onPress={() => confirm("Leave", "Leave this family? Your own money stops showing in the family net worth.", () => run("leave", () => api.leaveFamily(), "You've left the family."))}
                   testID="family-leave"
                 >
                   <Text style={[s.secondaryText, { color: financeColors.negative }]}>Leave family</Text>
-                </Pressable>
+                </Tap>
               </>
             )}
           </>

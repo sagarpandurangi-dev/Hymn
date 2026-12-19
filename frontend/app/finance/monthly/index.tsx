@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -9,6 +10,7 @@ import { FoldAmount, FoldCard, FoldRow, foldPageStyle } from "@/src/components/f
 import { financeColors, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { currentMonthIso, formatMoney, monthLabel } from "@/src/lib/finance/format";
 import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 function addMonth(m: string, delta: number): string {
   const [y, mo] = m.split("-");
@@ -40,15 +42,15 @@ export default function MonthlyBrowse() {
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Monthly commitments" subtitle={currency} />
       <View style={styles.nav}>
-        <Pressable onPress={() => goto(addMonth(month, -1))} hitSlop={12} testID="month-prev" style={styles.navBtn}>
+        <Tap onPress={() => goto(addMonth(month, -1))} hitSlop={12} testID="month-prev" style={styles.navBtn}>
           <Ionicons name="chevron-back" size={18} color={financeColors.ink} />
-        </Pressable>
+        </Tap>
         <Text style={styles.monthLabel}>{monthLabel(month)}</Text>
-        <Pressable onPress={() => goto(addMonth(month, 1))} hitSlop={12} testID="month-next" style={styles.navBtn}>
+        <Tap onPress={() => goto(addMonth(month, 1))} hitSlop={12} testID="month-next" style={styles.navBtn}>
           <Ionicons name="chevron-forward" size={18} color={financeColors.ink} />
-        </Pressable>
+        </Tap>
       </View>
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
         <ScrollView contentContainerStyle={styles.scroll}>
           <FoldCard>
             {[

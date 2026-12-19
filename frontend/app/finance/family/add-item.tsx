@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 
@@ -9,6 +9,7 @@ import { foldPageStyle } from "@/src/components/finance/foldUi";
 import { lifeStyles as s } from "@/src/components/finance/lifeObjects";
 import { ASSET_GROUPS, LIABILITY_GROUPS, loadFamilyItems, relationLabel, saveFamilyItems } from "@/src/lib/family";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Opt = { code: string; label: string };
 function Chips({ options, value, onChange, testPrefix }: { options: Opt[]; value: string; onChange: (v: string) => void; testPrefix: string }) {
@@ -17,9 +18,9 @@ function Chips({ options, value, onChange, testPrefix }: { options: Opt[]; value
       {options.map((o) => {
         const on = o.code === value;
         return (
-          <Pressable key={o.code} style={[s.chip, on && s.chipOn]} onPress={() => onChange(o.code)} testID={`${testPrefix}-${o.code}`}>
+          <Tap key={o.code} style={[s.chip, on && s.chipOn]} onPress={() => onChange(o.code)} testID={`${testPrefix}-${o.code}`}>
             <Text style={[s.chipText, on && s.chipTextOn]}>{o.label}</Text>
-          </Pressable>
+          </Tap>
         );
       })}
     </View>
@@ -107,9 +108,9 @@ export default function AddFamilyItemScreen() {
               {members.map((m) => {
                 const on = pct[m.id] !== undefined;
                 return (
-                  <Pressable key={m.id} style={[s.chip, on && s.chipOn]} onPress={() => toggleOwner(m.id)} testID={`family-item-owner-${m.id}`}>
+                  <Tap key={m.id} style={[s.chip, on && s.chipOn]} onPress={() => toggleOwner(m.id)} testID={`family-item-owner-${m.id}`}>
                     <Text style={[s.chipText, on && s.chipTextOn]}>{m.relation === "self" ? m.name : `${m.name} · ${relationLabel(m.relation)}`}</Text>
-                  </Pressable>
+                  </Tap>
                 );
               })}
             </View>
@@ -133,9 +134,9 @@ export default function AddFamilyItemScreen() {
             ) : null}
 
             {error ? <Text style={[s.error, { marginTop: 12 }]} testID="family-item-error">{error}</Text> : null}
-            <Pressable style={[s.primary, { marginTop: 20 }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="family-item-save">
-              {busy ? <ActivityIndicator color={financeColors.card} /> : <Text style={s.primaryText}>Save</Text>}
-            </Pressable>
+            <Tap style={[s.primary, { marginTop: 20 }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="family-item-save">
+              {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={financeColors.card} /><Text style={s.primaryText}>Saving…</Text></View> : <Text style={s.primaryText}>Save</Text>}
+            </Tap>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

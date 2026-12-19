@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -10,6 +11,7 @@ import { freedLine, progressLine, reasonOf, todayIso, topTriggers, TRIGGERS, tri
 import { formatINR } from "@/src/lib/finance/format";
 import { showToast } from "@/src/lib/toast";
 import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const confirmDelete = (ok: () => void) => {
   const body = "Stop tracking this habit? Your logs for it will be removed.";
@@ -23,9 +25,9 @@ function TriggerChips({ value, onToggle, testPrefix }: { value: string[]; onTogg
       {TRIGGERS.map((t) => {
         const on = value.includes(t.code);
         return (
-          <Pressable key={t.code} style={[hs.chip, on && hs.chipOn]} onPress={() => onToggle(t.code)} testID={`${testPrefix}-${t.code}`}>
+          <Tap key={t.code} style={[hs.chip, on && hs.chipOn]} onPress={() => onToggle(t.code)} testID={`${testPrefix}-${t.code}`}>
             <Text style={[hs.chipText, on && hs.chipTextOn]}>{t.label}</Text>
-          </Pressable>
+          </Tap>
         );
       })}
     </View>
@@ -115,7 +117,7 @@ export default function HabitScreen() {
     return (
       <SafeAreaView style={hs.safe} edges={["top", "bottom"]}>
         <HealthHeader title="Habit" testID="habit" />
-        <View style={{ padding: spacing.lg }}>{error ? <Text style={hs.error}>{error}</Text> : <ActivityIndicator color={colors.onSurfaceTertiary} />}</View>
+        <View style={{ padding: spacing.lg }}>{error ? <Text style={hs.error}>{error}</Text> : <SkeletonScreen kind="detail" header={false} />}</View>
       </SafeAreaView>
     );
   }
@@ -155,23 +157,23 @@ export default function HabitScreen() {
                 </View>
               ) : null}
               {urge.note ? <Text style={hs.body}>{urge.note}</Text> : null}
-              <Pressable style={hs.secondary} onPress={() => { setUrge(null); setUrgeOpen(false); setUrgeTrigger(""); }} testID="habit-urge-done">
+              <Tap style={hs.secondary} onPress={() => { setUrge(null); setUrgeOpen(false); setUrgeTrigger(""); }} testID="habit-urge-done">
                 <Text style={hs.secondaryText}>It passed</Text>
-              </Pressable>
+              </Tap>
             </View>
           ) : urgeOpen ? (
             <View style={hs.card} testID="habit-urge-sheet">
               <Text style={hs.h}>What&apos;s going on? (optional)</Text>
               <TriggerChips value={[urgeTrigger]} onToggle={(c) => setUrgeTrigger(urgeTrigger === c ? "" : c)} testPrefix="habit-urge-trigger" />
-              <Pressable style={[hs.primary, { marginTop: spacing.sm }, urgeBusy && { opacity: 0.5 }]} onPress={sendUrge} disabled={urgeBusy} testID="habit-urge-send">
-                {urgeBusy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Help me through it</Text>}
-              </Pressable>
+              <Tap style={[hs.primary, { marginTop: spacing.sm }, urgeBusy && { opacity: 0.5 }]} onPress={sendUrge} disabled={urgeBusy} testID="habit-urge-send">
+                {urgeBusy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Working…</Text></View> : <Text style={hs.primaryText}>Help me through it</Text>}
+              </Tap>
             </View>
           ) : (
-            <Pressable style={{ minHeight: 88, borderRadius: radius.lg, backgroundColor: colors.brandPrimary, alignItems: "center", justifyContent: "center", gap: 4 }} onPress={() => setUrgeOpen(true)} testID="habit-urge">
+            <Tap style={{ minHeight: 88, borderRadius: radius.lg, backgroundColor: colors.brandPrimary, alignItems: "center", justifyContent: "center", gap: 4 }} onPress={() => setUrgeOpen(true)} testID="habit-urge">
               <Ionicons name="hand-left-outline" size={26} color={colors.onBrandPrimary} />
               <Text style={{ ...typography.heading, fontFamily: fonts.displayBold, color: colors.onBrandPrimary }}>I&apos;m having an urge</Text>
-            </Pressable>
+            </Tap>
           )}
 
           {/* Progress */}
@@ -189,9 +191,9 @@ export default function HabitScreen() {
             <Text style={hs.label}>Anything that set it off?</Text>
             <TriggerChips value={triggers} onToggle={(c) => setTriggers(triggers.includes(c) ? triggers.filter((x) => x !== c) : [...triggers, c])} testPrefix="habit-log-trigger" />
             {logMsg ? <Text style={[hs.body, { color: colors.onSurface }]} testID="habit-log-message">{logMsg}</Text> : null}
-            <Pressable style={[hs.primary, { marginTop: spacing.sm }, logBusy && { opacity: 0.5 }]} onPress={sendLog} disabled={logBusy} testID="habit-log-save">
-              {logBusy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Save today</Text>}
-            </Pressable>
+            <Tap style={[hs.primary, { marginTop: spacing.sm }, logBusy && { opacity: 0.5 }]} onPress={sendLog} disabled={logBusy} testID="habit-log-save">
+              {logBusy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Saving…</Text></View> : <Text style={hs.primaryText}>Save today</Text>}
+            </Tap>
           </View>
 
           {tips.length > 0 ? (
@@ -209,9 +211,9 @@ export default function HabitScreen() {
                 </Text>
               </View>
             ) : (
-              <Pressable style={[hs.secondary, dreamBusy && { opacity: 0.5 }]} onPress={sendToDream} disabled={dreamBusy} testID="habit-dream-fund">
+              <Tap style={[hs.secondary, dreamBusy && { opacity: 0.5 }]} onPress={sendToDream} disabled={dreamBusy} testID="habit-dream-fund">
                 {dreamBusy ? <ActivityIndicator color={colors.onSurface} /> : <><Ionicons name="sparkles-outline" size={18} color={colors.onSurface} /><Text style={hs.secondaryText}>Send what I save to my dream</Text></>}
-              </Pressable>
+              </Tap>
             )
           ) : null}
 
@@ -223,9 +225,9 @@ export default function HabitScreen() {
           ) : null}
 
           {error ? <Text style={hs.error}>{error}</Text> : null}
-          <Pressable style={{ minHeight: 48, alignItems: "center", justifyContent: "center" }} onPress={remove} testID="habit-delete">
+          <Tap style={{ minHeight: 48, alignItems: "center", justifyContent: "center" }} onPress={remove} testID="habit-delete">
             <Text style={[hs.body, { color: colors.error, fontWeight: "600" }]}>Delete this habit</Text>
-          </Pressable>
+          </Tap>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

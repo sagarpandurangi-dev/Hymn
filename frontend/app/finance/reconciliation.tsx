@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { Alert, ScrollView, StyleSheet, Text, View, RefreshControl } from "react-native";
+import useRefresh from "@/src/components/ui/useRefresh";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { api } from "@/src/lib/api";
 import FinanceHeader from "@/src/components/finance/FinanceHeader";
@@ -7,6 +9,7 @@ import { FoldAmount, FoldCard, foldPageStyle } from "@/src/components/finance/fo
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { dateLabel, formatMoney } from "@/src/lib/finance/format";
 import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function ReconciliationScreen() {
   const [items, setItems] = useState<any[]>([]);
@@ -18,6 +21,7 @@ export default function ReconciliationScreen() {
     try { setItems(await api.reconciliationSuggestions()); } catch { /* ignore */ }
     setLoading(false);
   }, []);
+  const refresh = useRefresh(load);
 
   useEffect(() => { load(); }, [load]);
 
@@ -31,8 +35,8 @@ export default function ReconciliationScreen() {
   return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Reconciliation" subtitle="Match confirmed events to commitments" />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
-        <ScrollView contentContainerStyle={styles.scroll}>
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
+        <ScrollView refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />} contentContainerStyle={styles.scroll}>
           {items.length === 0 ? (
             <FoldCard><Text style={styles.empty}>Nothing to reconcile right now.</Text></FoldCard>
           ) : (
@@ -49,12 +53,12 @@ export default function ReconciliationScreen() {
                     <Text style={styles.body}>Possible match with “{it.single_strong_match.commitment.title}”.</Text>
                     <Text style={styles.hint}>Confirming completes the commitment, records the actual amount, releases unused reservation and recalculates forecasts.</Text>
                     <View style={styles.actions}>
-                      <Pressable style={styles.primary} disabled={busy} onPress={() => confirm(it.event.id, it.single_strong_match.commitment.id)} testID={`recon-confirm-${it.event.id}`}>
+                      <Tap style={styles.primary} disabled={busy} onPress={() => confirm(it.event.id, it.single_strong_match.commitment.id)} testID={`recon-confirm-${it.event.id}`}>
                         <Text style={styles.primaryText}>Confirm match</Text>
-                      </Pressable>
-                      <Pressable style={styles.secondary} disabled={busy} onPress={() => reject(it.event.id)} testID={`recon-reject-${it.event.id}`}>
+                      </Tap>
+                      <Tap style={styles.secondary} disabled={busy} onPress={() => reject(it.event.id)} testID={`recon-reject-${it.event.id}`}>
                         <Text style={styles.secondaryText}>Reject</Text>
-                      </Pressable>
+                      </Tap>
                     </View>
                   </>
                 ) : it.matches.length > 0 ? (
@@ -62,7 +66,7 @@ export default function ReconciliationScreen() {
                     <Text style={styles.body}>Multiple possible matches. Select one, or reject.</Text>
                     <View style={styles.matchList}>
                       {it.matches.map((m: any, idx: number) => (
-                        <Pressable
+                        <Tap
                           key={m.commitment.id}
                           style={[styles.matchRow, idx > 0 && styles.rowDivider]}
                           disabled={busy}
@@ -74,19 +78,19 @@ export default function ReconciliationScreen() {
                             <Text style={styles.mMeta}>Due {dateLabel(m.commitment.due_date)} · {m.commitment.priority} · score {m.score}</Text>
                           </View>
                           <FoldAmount currency={m.commitment.currency} value={formatMoney(m.commitment.amount)} />
-                        </Pressable>
+                        </Tap>
                       ))}
                     </View>
-                    <Pressable style={styles.secondary} disabled={busy} onPress={() => reject(it.event.id)} testID={`recon-none-${it.event.id}`}>
+                    <Tap style={styles.secondary} disabled={busy} onPress={() => reject(it.event.id)} testID={`recon-none-${it.event.id}`}>
                       <Text style={styles.secondaryText}>None of these</Text>
-                    </Pressable>
+                    </Tap>
                   </>
                 ) : (
                   <>
                     <Text style={styles.body}>No suitable match. Treat as unplanned?</Text>
-                    <Pressable style={styles.secondary} disabled={busy} onPress={() => reject(it.event.id)} testID={`recon-unplanned-${it.event.id}`}>
+                    <Tap style={styles.secondary} disabled={busy} onPress={() => reject(it.event.id)} testID={`recon-unplanned-${it.event.id}`}>
                       <Text style={styles.secondaryText}>Yes, unplanned</Text>
-                    </Pressable>
+                    </Tap>
                   </>
                 )}
               </FoldCard>

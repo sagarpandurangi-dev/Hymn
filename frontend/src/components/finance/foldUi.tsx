@@ -8,16 +8,18 @@
 
 import React from "react";
 import { formatMoney } from "@/src/lib/format";
+import Appear from "@/src/components/ui/Appear";
 import { Pressable, StyleSheet, Text, TextStyle, View, ViewStyle } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 // ---------------------------------------------------------------------------
 // Card — white surface floated on the greyed page. Rows inside share hairlines.
 // ---------------------------------------------------------------------------
 export function FoldCard({ children, style, testID }: { children: React.ReactNode; style?: ViewStyle; testID?: string }) {
-  return <View style={[cardStyles.card, style]} testID={testID}>{children}</View>;
+  return <Appear style={[cardStyles.card, style]} testID={testID}>{children}</Appear>;
 }
 
 const cardStyles = StyleSheet.create({
@@ -48,9 +50,9 @@ export function FoldSectionHeader({
         {hint ? <Text style={sectionStyles.hint}>{hint}</Text> : null}
       </View>
       {action ? (
-        <Pressable onPress={action.onPress} hitSlop={12} testID={action.testID}>
+        <Tap onPress={action.onPress} hitSlop={12} testID={action.testID}>
           <Text style={sectionStyles.action}>{action.label}</Text>
-        </Pressable>
+        </Tap>
       ) : null}
     </View>
   );
@@ -299,11 +301,11 @@ export function FoldBanner({
       {icon ? <Ionicons name={icon} size={16} color={ink} /> : null}
       <Text style={{ ...typography.small, fontFamily: fonts.bodyMedium, flex: 1,  color: ink }}>{text}</Text>
       {action ? (
-        <Pressable onPress={action.onPress} hitSlop={10} testID={action.testID}>
+        <Tap onPress={action.onPress} hitSlop={10} testID={action.testID}>
           <Text style={{ ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.accent,  letterSpacing: 0.3 }}>
             {action.label}
           </Text>
-        </Pressable>
+        </Tap>
       ) : null}
     </View>
   );

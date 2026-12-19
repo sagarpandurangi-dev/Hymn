@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import Switch from "@/src/components/ui/Switch";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import {
@@ -11,6 +13,7 @@ import { FoldCard, FoldRow, foldPageStyle } from "@/src/components/finance/foldU
 import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/theme";
 import { formatMoney } from "@/src/lib/finance/format";
 import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Account = { id: string; name: string; currency: string };
 type Choice = StatementSuggestion & { always?: boolean; changed?: boolean };
@@ -62,9 +65,9 @@ const lineAmount = (l: StatementSuggestionLine) => {
 
 function Chip({ label, selected, onPress, testID }: { label: string; selected: boolean; onPress: () => void; testID?: string }) {
   return (
-    <Pressable onPress={onPress} style={[styles.chip, selected && styles.chipSel]} testID={testID}>
+    <Tap onPress={onPress} style={[styles.chip, selected && styles.chipSel]} testID={testID}>
       <Text style={[styles.chipText, selected && styles.chipTextSel]}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -296,7 +299,7 @@ export default function StatementReviewScreen() {
   return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Review & confirm" subtitle="Check each line, then confirm" />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="detail" header={false} /> : (
         <ScrollView contentContainerStyle={styles.scroll}>
           {error ? <Text style={styles.error} testID="statement-review-error">{error}</Text> : null}
 
@@ -318,17 +321,17 @@ export default function StatementReviewScreen() {
                   />
                 ))}
               </FoldCard>
-              <Pressable
+              <Tap
                 style={styles.secondary}
                 onPress={() => { setAccountError(""); setAddingAccount(true); }}
                 testID="statement-add-account-button"
               >
                 <Text style={styles.secondaryText}>+ Add account</Text>
-              </Pressable>
+              </Tap>
               {data.account_id ? (
-                <Pressable onPress={() => setPickingAccount(false)} hitSlop={8} testID="statement-change-account-cancel">
+                <Tap onPress={() => setPickingAccount(false)} hitSlop={8} testID="statement-change-account-cancel">
                   <Text style={styles.linkText}>Cancel</Text>
-                </Pressable>
+                </Tap>
               ) : null}
             </>
           ) : data ? (
@@ -337,41 +340,41 @@ export default function StatementReviewScreen() {
                 <Text style={styles.accountName} numberOfLines={1}>
                   {accountName(data.account_id) || "Linked account"}
                 </Text>
-                <Pressable onPress={() => { setError(""); setPickingAccount(true); }} hitSlop={8} testID="statement-change-account-link">
+                <Tap onPress={() => { setError(""); setPickingAccount(true); }} hitSlop={8} testID="statement-change-account-link">
                   <Text style={styles.linkText}>Change account</Text>
-                </Pressable>
+                </Tap>
               </View>
               {result ? renderResult(result) : null}
               {openLines.length > 0 ? (
                 <View style={styles.toolbar}>
                   {selectMode ? (
                     <>
-                      <Pressable onPress={exitSelect} hitSlop={8} testID="statement-select-cancel">
+                      <Tap onPress={exitSelect} hitSlop={8} testID="statement-select-cancel">
                         <Text style={styles.linkText}>Cancel</Text>
-                      </Pressable>
-                      <Pressable
+                      </Tap>
+                      <Tap
                         style={[styles.toolBtn, selected.size === 0 && styles.disabled]}
                         onPress={openBulkEdit}
                         disabled={selected.size === 0}
                         testID="statement-bulk-edit-button"
                       >
                         <Text style={styles.toolBtnText}>Set kind & category{selected.size ? ` (${selected.size})` : ""}</Text>
-                      </Pressable>
+                      </Tap>
                     </>
                   ) : (
                     <>
-                      <Pressable style={styles.toolBtn} onPress={() => setSelectMode(true)} testID="statement-select-button">
+                      <Tap style={styles.toolBtn} onPress={() => setSelectMode(true)} testID="statement-select-button">
                         <Text style={styles.toolBtnText}>Select</Text>
-                      </Pressable>
+                      </Tap>
                       {guessLines.length > 0 ? (
-                        <Pressable
+                        <Tap
                           style={[styles.toolBtn, (accepting || confirming) && styles.disabled]}
                           onPress={acceptAllGuesses}
                           disabled={accepting || confirming}
                           testID="statement-accept-guesses-button"
                         >
                           {accepting ? <ActivityIndicator color={financeColors.ink} /> : <Text style={styles.toolBtnText}>Accept all guesses ({guessLines.length})</Text>}
-                        </Pressable>
+                        </Tap>
                       ) : null}
                     </>
                   )}
@@ -385,7 +388,7 @@ export default function StatementReviewScreen() {
                   const done = confirmedNs.has(l.n);
                   const isSel = selected.has(l.n);
                   return (
-                    <Pressable
+                    <Tap
                       key={l.n}
                       onPress={() => { if (done) return; if (selectMode) toggleSelected(l.n); else openEdit(l); }}
                       style={[styles.line, i > 0 && styles.lineBorder, done && styles.lineDone]}
@@ -415,14 +418,14 @@ export default function StatementReviewScreen() {
                         ) : null}
                       </View>
                       {c?.why ? <Text style={styles.why}>{c.why}</Text> : null}
-                    </Pressable>
+                    </Tap>
                   );
                 })}
               </FoldCard>
               {openLines.length > 0 && !selectMode ? (
-                <Pressable style={[styles.primary, (confirming || accepting) && styles.disabled]} onPress={confirmAll} disabled={confirming || accepting} testID="statement-confirm-all-button">
-                  {confirming ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.primaryText}>Confirm all</Text>}
-                </Pressable>
+                <Tap style={[styles.primary, (confirming || accepting) && styles.disabled]} onPress={confirmAll} disabled={confirming || accepting} testID="statement-confirm-all-button">
+                  {confirming ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={styles.primaryText}>Confirming…</Text></View> : <Text style={styles.primaryText}>Confirm all</Text>}
+                </Tap>
               ) : null}
             </>
           ) : null}
@@ -461,12 +464,12 @@ export default function StatementReviewScreen() {
             />
             {accountError ? <Text style={styles.error} testID="statement-new-account-error">{accountError}</Text> : null}
             <View style={styles.sheetActions}>
-              <Pressable style={styles.secondary} onPress={() => setAddingAccount(false)} disabled={savingAccount} testID="statement-new-account-cancel">
+              <Tap style={styles.secondary} onPress={() => setAddingAccount(false)} disabled={savingAccount} testID="statement-new-account-cancel">
                 <Text style={styles.secondaryText}>Cancel</Text>
-              </Pressable>
-              <Pressable style={[styles.primary, styles.flex1, savingAccount && styles.disabled]} onPress={saveNewAccount} disabled={savingAccount} testID="statement-new-account-save">
-                {savingAccount ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.primaryText}>Save</Text>}
-              </Pressable>
+              </Tap>
+              <Tap style={[styles.primary, styles.flex1, savingAccount && styles.disabled]} onPress={saveNewAccount} disabled={savingAccount} testID="statement-new-account-save">
+                {savingAccount ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={styles.primaryText}>Saving…</Text></View> : <Text style={styles.primaryText}>Save</Text>}
+              </Tap>
             </View>
           </View>
         </View>
@@ -532,17 +535,17 @@ export default function StatementReviewScreen() {
               </View>
 
               <View style={styles.sheetActions}>
-                <Pressable style={styles.secondary} onPress={() => { setEditing(null); setDraft(null); }} testID="statement-edit-cancel">
+                <Tap style={styles.secondary} onPress={() => { setEditing(null); setDraft(null); }} testID="statement-edit-cancel">
                   <Text style={styles.secondaryText}>Cancel</Text>
-                </Pressable>
-                <Pressable
+                </Tap>
+                <Tap
                   style={[styles.primary, styles.flex1, editing?.bulk && !draft?.kind && styles.disabled]}
                   onPress={saveEdit}
                   disabled={!!editing?.bulk && !draft?.kind}
                   testID="statement-edit-save"
                 >
                   <Text style={styles.primaryText}>Done</Text>
-                </Pressable>
+                </Tap>
               </View>
             </ScrollView>
           </View>

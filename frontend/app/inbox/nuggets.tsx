@@ -1,11 +1,14 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View, RefreshControl } from "react-native";
+import useRefresh from "@/src/components/ui/useRefresh";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api, ApiError, InboxItem } from "@/src/lib/api";
 import { colors, spacing, typography, fonts } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
 import InboxItemRow from "@/src/components/InboxItemRow";
+import Tap from "@/src/components/ui/Tap";
 
 type Destination = "task" | "calendar" | "wishlist";
 type Project = { id: string; title: string };
@@ -68,14 +71,14 @@ function NuggetCard({
         {DESTINATIONS.map((d) => {
           const sel = destination === d.value;
           return (
-            <Pressable
+            <Tap
               key={d.value}
               onPress={() => { setDestination(d.value); setError(""); }}
               style={[s.chip, sel && s.chipSelected]}
               testID={`nugget-dest-${d.value}-${nugget.id}`}
             >
               <Text style={[s.chipText, sel && s.chipTextSelected]}>{d.label}</Text>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>
@@ -128,14 +131,14 @@ function NuggetCard({
                 {projects.map((p) => {
                   const sel = projectId === p.id;
                   return (
-                    <Pressable
+                    <Tap
                       key={p.id}
                       onPress={() => setProjectId(sel ? null : p.id)}
                       style={[s.chip, sel && s.chipSelected]}
                       testID={`nugget-project-${p.id}-${nugget.id}`}
                     >
                       <Text style={[s.chipText, sel && s.chipTextSelected]} numberOfLines={1}>{p.title}</Text>
-                    </Pressable>
+                    </Tap>
                   );
                 })}
               </ScrollView>
@@ -143,14 +146,14 @@ function NuggetCard({
           ) : null}
 
           {error ? <Text style={s.errorText} testID={`nugget-error-${nugget.id}`}>{error}</Text> : null}
-          <Pressable
+          <Tap
             style={[s.cta, saving && s.ctaDisabled]}
             onPress={move}
             disabled={saving}
             testID={`nugget-move-${nugget.id}`}
           >
-            {saving ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={s.ctaText}>Move</Text>}
-          </Pressable>
+            {saving ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onSurfaceInverse} /><Text style={s.ctaText}>Moving…</Text></View> : <Text style={s.ctaText}>Move</Text>}
+          </Tap>
         </>
       ) : null}
     </InboxItemRow>
@@ -179,6 +182,7 @@ export default function NuggetsScreen() {
       setError((e as ApiError).message);
     }
   }, []);
+  const refresh = useRefresh(load);
 
   useFocusEffect(
     useCallback(() => {
@@ -195,15 +199,15 @@ export default function NuggetsScreen() {
   return (
     <SafeAreaView style={s.safe} edges={["top"]}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="nuggets-back"><Text style={s.cancel}>Back</Text></Pressable>
+        <Tap onPress={() => router.back()} hitSlop={12} testID="nuggets-back"><Text style={s.cancel}>Back</Text></Tap>
         <Text style={s.headerTitle}>Nuggets</Text>
         <View style={{ width: 56 }} />
       </View>
       {loading ? (
-        <View style={s.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={s.center}><SkeletonScreen kind="list" header={false} /></View>
       ) : (
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={s.flex}>
-          <ScrollView contentContainerStyle={[s.scroll, { gap: spacing.sm }]} keyboardShouldPersistTaps="handled">
+          <ScrollView refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />} contentContainerStyle={[s.scroll, { gap: spacing.sm }]} keyboardShouldPersistTaps="handled">
             {prompt ? <Text style={styles.prompt}>{prompt}</Text> : null}
             {error ? <Text style={s.errorText} testID="nuggets-error">{error}</Text> : null}
             {nuggets.length === 0 && !error ? (

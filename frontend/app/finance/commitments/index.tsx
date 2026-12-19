@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { formatMoney as fmtMoney } from "@/src/lib/format";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, RefreshControl } from "react-native";
+import useRefresh from "@/src/components/ui/useRefresh";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -9,7 +11,8 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldAmount, FoldCard, FoldPill, FoldRow, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { dateLabel, formatMoney } from "@/src/lib/finance/format";
-import { typography } from "@/src/lib/theme";
+import { colors, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const STATE_TONE: Record<string, "neutral" | "info" | "ok" | "err" | "warn"> = {
   draft: "neutral", reserved: "info", partial: "warn", completed: "ok", cancelled: "neutral", expired: "err",
@@ -29,6 +32,7 @@ export default function CommitmentsList() {
     try { setRows(await api.listFinancialCommitments({ currency, state, include_terminal: true })); } catch { /* ignore */ }
     setLoading(false);
   }, [currency, state]);
+  const refresh = useRefresh(load);
 
   useEffect(() => { load(); }, [load]);
 
@@ -38,13 +42,13 @@ export default function CommitmentsList() {
         title="Commitments"
         subtitle={[currency, state].filter(Boolean).join(" · ") || undefined}
         right={
-          <Pressable onPress={() => router.push("/finance/commitments/new")} hitSlop={12} testID="commitments-new" style={styles.iconBtn}>
+          <Tap onPress={() => router.push("/finance/commitments/new")} hitSlop={12} testID="commitments-new" style={styles.iconBtn}>
             <Ionicons name="add" size={20} color={financeColors.ink} />
-          </Pressable>
+          </Tap>
         }
       />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
-        <ScrollView contentContainerStyle={styles.scroll}>
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
+        <ScrollView refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />} contentContainerStyle={styles.scroll}>
           {rows.length === 0 ? (
             <FoldCard><Text style={styles.empty}>No commitments yet. Tap + to create one.</Text></FoldCard>
           ) : (

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -22,7 +23,7 @@ export default function LiabilitiesDrill() {
   return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Total liabilities" subtitle={currency} />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
         <ScrollView contentContainerStyle={styles.scroll}>
           <FoldHero currency={currency} amount={formatMoney(cur?.total_liabilities || "0")} size="xl" />
 

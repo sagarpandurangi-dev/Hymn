@@ -114,37 +114,43 @@ function AuthenticatedAppShell() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.surface }}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
+      <Stack screenOptions={{ headerShown: false, animation: "slide_from_right", contentStyle: { backgroundColor: colors.surface } }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="checkin/goal" options={{ presentation: "modal" }} />
-        <Stack.Screen name="checkin/project" options={{ presentation: "modal" }} />
-        <Stack.Screen name="checkin/life" options={{ presentation: "modal" }} />
+        <Stack.Screen name="checkin/goal" options={SHEET} />
+        <Stack.Screen name="checkin/project" options={SHEET} />
+        <Stack.Screen name="checkin/life" options={SHEET} />
         <Stack.Screen name="checkin/[id]" />
         <Stack.Screen name="checkin/edit/[id]" />
         <Stack.Screen name="domains/index" />
-        <Stack.Screen name="domains/add" options={{ presentation: "modal" }} />
-        <Stack.Screen name="domains/edit/[id]" options={{ presentation: "modal" }} />
+        <Stack.Screen name="domains/add" options={SHEET} />
+        <Stack.Screen name="domains/edit/[id]" options={SHEET} />
         <Stack.Screen name="goals/index" />
-        <Stack.Screen name="goals/add" options={{ presentation: "modal" }} />
+        <Stack.Screen name="goals/add" options={SHEET} />
         <Stack.Screen name="goals/[id]" />
         <Stack.Screen name="goals/edit/[id]" />
         <Stack.Screen name="projects/index" />
-        <Stack.Screen name="projects/add" options={{ presentation: "modal" }} />
+        <Stack.Screen name="projects/add" options={SHEET} />
         <Stack.Screen name="projects/[id]" />
         <Stack.Screen name="projects/edit/[id]" />
         <Stack.Screen name="tasks/index" />
-        <Stack.Screen name="tasks/add" options={{ presentation: "modal" }} />
+        <Stack.Screen name="tasks/add" options={SHEET} />
         <Stack.Screen name="tasks/[id]" />
         <Stack.Screen name="tasks/edit/[id]" />
-        <Stack.Screen name="expected-outcomes/add" options={{ presentation: "modal" }} />
-        <Stack.Screen name="expected-outcomes/edit/[id]" options={{ presentation: "modal" }} />
+        <Stack.Screen name="expected-outcomes/add" options={SHEET} />
+        <Stack.Screen name="expected-outcomes/edit/[id]" options={SHEET} />
         <Stack.Screen name="settings/overlay" />
         <Stack.Screen name="settings/decomposition" />
         <Stack.Screen name="me" />
         <Stack.Screen name="portfolio/setup" options={{ gestureEnabled: false }} />
         <Stack.Screen name="portfolio/index" />
+        <Stack.Screen name="life/family/edit" options={SHEET} />
+        <Stack.Screen name="life/family/moment" options={SHEET} />
+        <Stack.Screen name="life/health/food/add" options={SHEET} />
+        <Stack.Screen name="life/health/habits/new" options={SHEET} />
+        <Stack.Screen name="finance/things/new" options={SHEET} />
+        <Stack.Screen name="finance/family/add-item" options={SHEET} />
         <Stack.Screen name="goals/merge" options={{ presentation: "modal", gestureEnabled: false }} />
       </Stack>
       <ToastHost />
@@ -158,6 +164,8 @@ function AuthenticatedAppShell() {
     </View>
   );
 }
+
+const SHEET = { presentation: "formSheet" as const, sheetAllowedDetents: [0.92], sheetCornerRadius: 18, sheetGrabberVisible: true, contentStyle: { backgroundColor: colors.surface } };
 
 export default function RootLayout() {
   const [iconsLoaded, iconsError] = useIconFonts();

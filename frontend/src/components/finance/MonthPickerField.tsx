@@ -4,10 +4,11 @@
  * inside sheets.
  */
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/theme";
 import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -37,41 +38,41 @@ export default function MonthPickerField({ value, onChange, placeholder = "Choos
 
   return (
     <View>
-      <Pressable style={styles.field} onPress={toggle} testID={testID}>
+      <Tap style={styles.field} onPress={toggle} testID={testID}>
         <Ionicons name="calendar-outline" size={16} color={financeColors.inkMuted} />
         <Text style={[styles.fieldText, !selected && styles.placeholder]} numberOfLines={1}>
           {selected ? label(selected) : placeholder}
         </Text>
         {clearable && selected ? (
-          <Pressable onPress={() => { onChange(""); setOpen(false); }} hitSlop={8} testID={testID ? `${testID}-clear` : undefined}>
+          <Tap onPress={() => { onChange(""); setOpen(false); }} hitSlop={8} testID={testID ? `${testID}-clear` : undefined}>
             <Ionicons name="close-circle" size={16} color={financeColors.inkFaint} />
-          </Pressable>
+          </Tap>
         ) : null}
-      </Pressable>
+      </Tap>
       {open ? (
         <View style={styles.panel}>
           <View style={styles.yearRow}>
-            <Pressable onPress={() => setYear((y) => y - 1)} hitSlop={8} style={styles.yearBtn} testID={testID ? `${testID}-prev-year` : undefined}>
+            <Tap onPress={() => setYear((y) => y - 1)} hitSlop={8} style={styles.yearBtn} testID={testID ? `${testID}-prev-year` : undefined}>
               <Ionicons name="chevron-back" size={18} color={financeColors.ink} />
-            </Pressable>
+            </Tap>
             <Text style={styles.year}>{year}</Text>
-            <Pressable onPress={() => setYear((y) => y + 1)} hitSlop={8} style={styles.yearBtn} testID={testID ? `${testID}-next-year` : undefined}>
+            <Tap onPress={() => setYear((y) => y + 1)} hitSlop={8} style={styles.yearBtn} testID={testID ? `${testID}-next-year` : undefined}>
               <Ionicons name="chevron-forward" size={18} color={financeColors.ink} />
-            </Pressable>
+            </Tap>
           </View>
           <View style={styles.grid}>
             {MONTHS.map((m, i) => {
               const v = `${year}-${String(i + 1).padStart(2, "0")}`;
               const sel = v === selected;
               return (
-                <Pressable
+                <Tap
                   key={m}
                   onPress={() => { onChange(v); setOpen(false); }}
                   style={[styles.cell, sel && styles.cellSel]}
                   testID={testID ? `${testID}-${v}` : undefined}
                 >
                   <Text style={[styles.cellText, sel && styles.cellTextSel]}>{m}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </View>

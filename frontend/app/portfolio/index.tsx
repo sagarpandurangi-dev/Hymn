@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -12,6 +13,7 @@ import {
   MonthlyMoneyPanel,
   WeeklyTimePortfolio,
 } from "@/src/components/portfolio/PortfolioPanels";
+import Tap from "@/src/components/ui/Tap";
 
 type Status = {
   completed: boolean;
@@ -46,7 +48,7 @@ export default function PortfolioScreen() {
   if (loading || !status) {
     return (
       <SafeAreaView style={styles.safe}>
-        <ActivityIndicator color={colors.brandPrimary} style={{ marginTop: spacing.xxxl }} />
+        <SkeletonScreen kind="cards" header={false} />
       </SafeAreaView>
     );
   }
@@ -54,21 +56,21 @@ export default function PortfolioScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="portfolio-back">
+        <Tap onPress={() => router.back()} hitSlop={12} testID="portfolio-back">
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         <Text style={styles.title}>Portfolio</Text>
         <View style={{ width: 22 }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.sectionHead}>Reporting Currency</Text>
-        <Pressable onPress={() => setPickerOpen(true)} style={styles.currencyRow} testID="portfolio-currency">
+        <Tap onPress={() => setPickerOpen(true)} style={styles.currencyRow} testID="portfolio-currency">
           <Text style={styles.currencyLabel}>
             {status.reporting_currency ? CURRENCY_LABEL(status.reporting_currency) : "Choose currency"}
           </Text>
           <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceTertiary} />
-        </Pressable>
+        </Tap>
 
         <Text style={styles.sectionHead}>Weekly Time Portfolio</Text>
         <WeeklyTimePortfolio />
@@ -80,7 +82,7 @@ export default function PortfolioScreen() {
         <MonthlyMoneyPanel defaultCurrency={status.reporting_currency || "USD"} />
 
         <Text style={styles.sectionHead}>Behavioural Calibration</Text>
-        <Pressable
+        <Tap
           onPress={() => router.push("/portfolio/calibration")}
           style={styles.currencyRow}
           testID="portfolio-calibration"
@@ -88,7 +90,7 @@ export default function PortfolioScreen() {
           <Ionicons name="pulse-outline" size={18} color={colors.onSurfaceSecondary} />
           <Text style={styles.currencyLabel}>Learn from my overrides</Text>
           <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceTertiary} />
-        </Pressable>
+        </Tap>
       </ScrollView>
 
       <CurrencyPickerModal

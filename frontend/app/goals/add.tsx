@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -7,6 +7,7 @@ import { colors, fonts, radius, spacing, GOAL_STATUSES, typography } from "@/src
 import DateTimeField from "@/src/components/DateTimeField";
 import { usePostCreationDecomposition } from "@/src/lib/usePostCreationDecomposition";
 import CommitmentTypeToggle from "@/src/components/CommitmentTypeToggle";
+import Tap from "@/src/components/ui/Tap";
 
 type Domain = { id: string; name: string };
 
@@ -93,9 +94,9 @@ export function GoalForm({ initial, onSubmit, headerTitle, submitLabel, testIDPr
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <View style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} testID={`${testIDPrefix}-cancel`} hitSlop={12}>
+        <Tap onPress={() => router.back()} testID={`${testIDPrefix}-cancel`} hitSlop={12}>
           <Text style={styles.cancel}>Cancel</Text>
-        </Pressable>
+        </Tap>
         <Text style={styles.headerTitle}>{headerTitle}</Text>
         <View style={{ width: 56 }} />
       </View>
@@ -117,14 +118,14 @@ export function GoalForm({ initial, onSubmit, headerTitle, submitLabel, testIDPr
             {domains.map((d) => {
               const sel = domainId === d.id;
               return (
-                <Pressable
+                <Tap
                   key={d.id}
                   onPress={() => setDomainId(d.id)}
                   style={[styles.chip, sel && styles.chipSelected]}
                   testID={`${testIDPrefix}-domain-chip-${d.name}`}
                 >
                   <Text style={[styles.chipText, sel && styles.chipTextSelected]}>{d.name}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </ScrollView>
@@ -154,14 +155,14 @@ export function GoalForm({ initial, onSubmit, headerTitle, submitLabel, testIDPr
             {GOAL_STATUSES.map((s) => {
               const sel = status === s;
               return (
-                <Pressable
+                <Tap
                   key={s}
                   onPress={() => setStatus(s)}
                   style={[styles.chip, sel && styles.chipSelected]}
                   testID={`${testIDPrefix}-status-chip-${s}`}
                 >
                   <Text style={[styles.chipText, sel && styles.chipTextSelected, { textTransform: "capitalize" }]}>{s}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </ScrollView>
@@ -179,14 +180,14 @@ export function GoalForm({ initial, onSubmit, headerTitle, submitLabel, testIDPr
             {CADENCE_OPTIONS.map((opt) => {
               const sel = cadence === opt.value;
               return (
-                <Pressable
+                <Tap
                   key={opt.value || "none"}
                   onPress={() => setCadence(opt.value)}
                   style={[styles.chip, sel && styles.chipSelected]}
                   testID={`${testIDPrefix}-cadence-${opt.value || "none"}`}
                 >
                   <Text style={[styles.chipText, sel && styles.chipTextSelected]}>{opt.label}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </ScrollView>
@@ -222,9 +223,9 @@ export function GoalForm({ initial, onSubmit, headerTitle, submitLabel, testIDPr
         </ScrollView>
 
         <View style={styles.footer}>
-          <Pressable style={[styles.cta, busy && styles.ctaDisabled]} onPress={save} disabled={busy} testID={`${testIDPrefix}-save-button`}>
+          <Tap style={[styles.cta, busy && styles.ctaDisabled]} onPress={save} disabled={busy} testID={`${testIDPrefix}-save-button`}>
             {busy ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={styles.ctaText}>{submitLabel}</Text>}
-          </Pressable>
+          </Tap>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

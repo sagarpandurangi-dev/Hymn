@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { api, ApiError, StatementDetail, StatementLine, StatementProblem } from "@/src/lib/api";
@@ -10,6 +11,7 @@ import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/th
 import { formatMoney } from "@/src/lib/finance/format";
 import { confirmAction } from "@/src/lib/confirm";
 import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const lineNo = (l: StatementLine, i: number) => l.line ?? l.line_number ?? i + 1;
 const problemLine = (p: StatementProblem) => p.line ?? p.line_number ?? null;
@@ -90,7 +92,7 @@ export default function StatementDetailScreen() {
   return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title={doc?.filename || "Statement"} subtitle={doc ? [doc.metadata?.institution, periodLabel(doc.metadata)].filter(Boolean).join(" · ") : undefined} />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="detail" header={false} /> : (
         <ScrollView contentContainerStyle={styles.scroll}>
           {reasons.length > 0 ? (
             <FoldCard style={styles.reasons} testID="statement-reasons">
@@ -167,18 +169,18 @@ export default function StatementDetailScreen() {
           ) : null}
 
           {doc ? (
-            <Pressable style={styles.reviewBtn} onPress={() => router.push(`/finance/statements/${doc.id}/review`)} testID="statement-review-button">
+            <Tap style={styles.reviewBtn} onPress={() => router.push(`/finance/statements/${doc.id}/review`)} testID="statement-review-button">
               <Text style={styles.primaryText}>Review & confirm</Text>
-            </Pressable>
+            </Tap>
           ) : null}
           {doc ? (
             <View style={styles.actions}>
-              <Pressable style={[styles.primary, downloading && styles.disabled]} onPress={download} disabled={downloading} testID="statement-download-button">
-                {downloading ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.primaryText}>Download PDF</Text>}
-              </Pressable>
-              <Pressable style={[styles.danger, deleting && styles.disabled]} onPress={remove} disabled={deleting} testID="statement-delete-button">
-                {deleting ? <ActivityIndicator color={financeColors.negative} /> : <Text style={styles.dangerText}>Delete</Text>}
-              </Pressable>
+              <Tap style={[styles.primary, downloading && styles.disabled]} onPress={download} disabled={downloading} testID="statement-download-button">
+                {downloading ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={styles.primaryText}>Downloading…</Text></View> : <Text style={styles.primaryText}>Download PDF</Text>}
+              </Tap>
+              <Tap style={[styles.danger, deleting && styles.disabled]} onPress={remove} disabled={deleting} testID="statement-delete-button">
+                {deleting ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={financeColors.negative} /><Text style={styles.dangerText}>Deleting…</Text></View> : <Text style={styles.dangerText}>Delete</Text>}
+              </Tap>
             </View>
           ) : null}
         </ScrollView>

@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "@/src/lib/AuthContext";
 import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Props = { testID?: string };
 
@@ -11,7 +12,7 @@ export default function HeaderAvatar({ testID = "header-avatar" }: Props) {
   const initial = ((user?.name?.trim() || user?.email || "?").charAt(0) || "?").toUpperCase();
 
   return (
-    <Pressable
+    <Tap
       onPress={() => router.push("/me")}
       style={({ pressed }) => [styles.wrap, pressed && { opacity: 0.75 }]}
       hitSlop={10}
@@ -22,7 +23,7 @@ export default function HeaderAvatar({ testID = "header-avatar" }: Props) {
       <View style={styles.circle}>
         <Text style={styles.text}>{initial}</Text>
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 

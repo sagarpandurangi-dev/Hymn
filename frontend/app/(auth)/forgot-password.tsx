@@ -1,19 +1,11 @@
 import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  ActivityIndicator,
-  ScrollView,
-} from "react-native";
+import Shake from "@/src/components/ui/Shake";
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View, ActivityIndicator, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -63,9 +55,9 @@ export default function ForgotPasswordScreen() {
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <Pressable onPress={() => router.back()} testID="forgot-back-button" hitSlop={12}>
+          <Tap onPress={() => router.back()} testID="forgot-back-button" hitSlop={12}>
             <Text style={styles.back}>← Back</Text>
-          </Pressable>
+          </Tap>
 
           <View style={styles.hero}>
             <Text style={styles.brand}>Reset password</Text>
@@ -121,24 +113,24 @@ export default function ForgotPasswordScreen() {
             </>
           )}
 
-          {error ? <Text style={styles.errorText} testID="forgot-error">{error}</Text> : null}
+          <Shake error={error} testID="forgot-error" />
         </ScrollView>
 
         <View style={styles.footer}>
           {step === 1 && (
-            <Pressable style={[styles.cta, busy && styles.ctaDisabled]} onPress={fetchQuestion} disabled={busy} testID="forgot-continue-button">
-              {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.ctaText}>Continue</Text>}
-            </Pressable>
+            <Tap style={[styles.cta, busy && styles.ctaDisabled]} onPress={fetchQuestion} disabled={busy} testID="forgot-continue-button">
+              {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={styles.ctaText}>Continuing…</Text></View> : <Text style={styles.ctaText}>Continue</Text>}
+            </Tap>
           )}
           {step === 2 && (
-            <Pressable style={[styles.cta, busy && styles.ctaDisabled]} onPress={submitReset} disabled={busy} testID="forgot-reset-button">
-              {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.ctaText}>Reset password</Text>}
-            </Pressable>
+            <Tap style={[styles.cta, busy && styles.ctaDisabled]} onPress={submitReset} disabled={busy} testID="forgot-reset-button">
+              {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={styles.ctaText}>Resetting…</Text></View> : <Text style={styles.ctaText}>Reset password</Text>}
+            </Tap>
           )}
           {step === 3 && (
-            <Pressable style={styles.cta} onPress={() => router.replace("/(auth)/sign-in")} testID="forgot-go-signin-button">
+            <Tap style={styles.cta} onPress={() => router.replace("/(auth)/sign-in")} testID="forgot-go-signin-button">
               <Text style={styles.ctaText}>Back to sign in</Text>
-            </Pressable>
+            </Tap>
           )}
         </View>
       </KeyboardAvoidingView>

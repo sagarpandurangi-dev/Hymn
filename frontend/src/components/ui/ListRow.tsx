@@ -1,4 +1,7 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+
+import Appear from "./Appear";
+import Tap from "./Tap";
 
 import Text from "./Text";
 import { colors, spacing } from "@/src/lib/theme";
@@ -12,10 +15,12 @@ type Props = {
   onPress?: () => void;
   last?: boolean;
   testID?: string;
+  /** Staggered arrival position. */
+  index?: number;
 };
 
 /** A plain row on the paper background with a hairline divider. */
-export default function ListRow({ title, subtitle, value, valueColor, left, onPress, last, testID }: Props) {
+export default function ListRow({ title, subtitle, value, valueColor, left, onPress, last, testID, index = 0 }: Props) {
   const content = (
     <>
       {left}
@@ -29,12 +34,16 @@ export default function ListRow({ title, subtitle, value, valueColor, left, onPr
     </>
   );
   const style = [styles.row, !last && styles.divider];
-  return onPress ? (
-    <Pressable onPress={onPress} style={({ pressed }) => [...style, pressed && { opacity: 0.6 }]} testID={testID} accessibilityRole="button">
-      {content}
-    </Pressable>
-  ) : (
-    <View style={style} testID={testID}>{content}</View>
+  return (
+    <Appear index={index}>
+      {onPress ? (
+        <Tap onPress={onPress} style={style} testID={testID} accessibilityRole="button">
+          {content}
+        </Tap>
+      ) : (
+        <View style={style} testID={testID}>{content}</View>
+      )}
+    </Appear>
   );
 }
 

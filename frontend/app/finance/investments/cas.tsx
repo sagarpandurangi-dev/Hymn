@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -14,6 +14,7 @@ import { reportMoney } from "@/src/components/finance/ReportBits";
 import { dateLabel } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
 import { typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const HOW_TO = [
   "Mutual funds: request a Consolidated Account Statement on the CAMS or KFintech website (detailed, with transactions); the password is the one you set.",
@@ -138,10 +139,10 @@ export default function CasImportScreen() {
                   </FoldCard>
                   <FoldCard style={{ marginTop: financeSpace.lg }}>
                     <View style={styles.pad}>
-                      <Pressable style={styles.secondary} onPress={choose} disabled={!!busy} testID="cas-pick-pdf">
+                      <Tap style={styles.secondary} onPress={choose} disabled={!!busy} testID="cas-pick-pdf">
                         <Ionicons name="document-attach-outline" size={18} color={financeColors.ink} />
                         <Text style={styles.secondaryText}>{file ? "PDF chosen — change" : "Choose PDF"}</Text>
-                      </Pressable>
+                      </Tap>
                       <TextInput
                         style={styles.input}
                         value={password}
@@ -153,9 +154,9 @@ export default function CasImportScreen() {
                         autoCorrect={false}
                         testID="cas-password"
                       />
-                      <Pressable style={[styles.primary, (!file || !password || !!busy) && { opacity: 0.45 }]} onPress={read} disabled={!file || !password || !!busy} testID="cas-read">
+                      <Tap style={[styles.primary, (!file || !password || !!busy) && { opacity: 0.45 }]} onPress={read} disabled={!file || !password || !!busy} testID="cas-read">
                         {busy === "reading" ? <ActivityIndicator color={financeColors.card} /> : <Text style={styles.primaryText}>Read statement</Text>}
-                      </Pressable>
+                      </Tap>
                       {busy === "reading" ? <Text style={styles.body} testID="cas-reading">Reading your statement… this can take a few seconds.</Text> : null}
                     </View>
                   </FoldCard>
@@ -177,12 +178,12 @@ export default function CasImportScreen() {
                       onChange={(id, c) => setChoices({ ...choices, [id]: c })}
                     />
                   ) : null}
-                  <Pressable style={[styles.primary, (!!busy || preview.already_applied) && { opacity: 0.45 }]} onPress={apply} disabled={!!busy || !!preview.already_applied} testID="cas-apply">
+                  <Tap style={[styles.primary, (!!busy || preview.already_applied) && { opacity: 0.45 }]} onPress={apply} disabled={!!busy || !!preview.already_applied} testID="cas-apply">
                     {busy === "applying" ? <ActivityIndicator color={financeColors.card} /> : <Text style={styles.primaryText}>Add to my money book</Text>}
-                  </Pressable>
-                  <Pressable style={styles.link} onPress={() => setPreview(null)} disabled={!!busy} testID="cas-back">
+                  </Tap>
+                  <Tap style={styles.link} onPress={() => setPreview(null)} disabled={!!busy} testID="cas-back">
                     <Text style={styles.linkText}>Choose a different statement</Text>
-                  </Pressable>
+                  </Tap>
                 </View>
               )}
               {error ? <Text style={styles.error} testID="cas-error">{error}</Text> : null}

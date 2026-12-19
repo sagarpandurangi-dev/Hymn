@@ -36,6 +36,7 @@ import {
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import ConfirmModal from "@/src/components/ConfirmModal";
 import DateTimeField from "@/src/components/DateTimeField";
+import Tap from "@/src/components/ui/Tap";
 
 /* -------------------------------------------------------------------- */
 /*  Props                                                                */
@@ -660,9 +661,9 @@ export default function PlanDraftEditor({
     return (
       <View style={styles.card} testID={`planning-draft-${messageId}`}>
         <Text style={styles.errorText}>{loadError}</Text>
-        <Pressable onPress={reloadHierarchy} style={styles.secondaryBtn}>
+        <Tap onPress={reloadHierarchy} style={styles.secondaryBtn}>
           <Text style={styles.secondaryBtnText}>Try again</Text>
-        </Pressable>
+        </Tap>
       </View>
     );
   }
@@ -675,7 +676,7 @@ export default function PlanDraftEditor({
           <Text style={styles.headerLabel}>PLAN</Text>
           <Text style={styles.headerTitle}>{plan.title || "Untitled plan"}</Text>
         </View>
-        <Pressable
+        <Tap
           onPress={() => openEditForm("plan", { id: plan.id, title: plan.title })}
           disabled={interactionLocked}
           hitSlop={8}
@@ -695,7 +696,7 @@ export default function PlanDraftEditor({
           >
             Edit plan
           </Text>
-        </Pressable>
+        </Tap>
       </View>
 
       {materializationState === "failed" ? (
@@ -710,13 +711,13 @@ export default function PlanDraftEditor({
           <View style={{ flex: 1 }}>
             <Text style={styles.errorText}>{loadError}</Text>
           </View>
-          <Pressable
+          <Tap
             onPress={reloadHierarchy}
             disabled={loading}
             style={styles.retryBtn}
           >
             <Text style={styles.retryBtnText}>Refresh plan</Text>
-          </Pressable>
+          </Tap>
         </View>
       ) : null}
 
@@ -753,7 +754,7 @@ export default function PlanDraftEditor({
         />
       ))}
 
-      <Pressable
+      <Tap
         onPress={() =>
           setAddForm(makeInitialAddForm("phase", plan.id, plan.phases.length))
         }
@@ -763,7 +764,7 @@ export default function PlanDraftEditor({
       >
         <Ionicons name="add-circle-outline" size={16} color={colors.brandPrimary} />
         <Text style={styles.addRowText}>Add phase</Text>
-      </Pressable>
+      </Tap>
 
       {pending ? (
         <View style={styles.pendingBanner} testID={`planning-draft-error-${messageId}`}>
@@ -771,23 +772,23 @@ export default function PlanDraftEditor({
           <View style={{ flex: 1 }}>
             <Text style={styles.errorText}>{pending.error}</Text>
           </View>
-          <Pressable
+          <Tap
             onPress={retryPending}
             disabled={busy}
             style={styles.retryBtn}
             testID={`planning-operation-retry-${messageId}`}
           >
             <Text style={styles.retryBtnText}>Retry</Text>
-          </Pressable>
-          <Pressable onPress={clearPending} disabled={busy} hitSlop={8}>
+          </Tap>
+          <Tap onPress={clearPending} disabled={busy} hitSlop={8}>
             <Ionicons name="close" size={16} color={colors.onSurfaceSecondary} />
-          </Pressable>
+          </Tap>
         </View>
       ) : null}
 
       {applyError ? <Text style={styles.inlineWarning}>{applyError}</Text> : null}
 
-      <Pressable
+      <Tap
         onPress={applyPlan}
         disabled={interactionLocked || !loaded}
         style={[styles.applyBtn, (interactionLocked || !loaded) && styles.disabled]}
@@ -801,7 +802,7 @@ export default function PlanDraftEditor({
             <Text style={styles.applyBtnText}>Add this plan to Hymn</Text>
           </>
         )}
-      </Pressable>
+      </Tap>
 
       {/* Edit modal */}
       <EditFormModal
@@ -1005,11 +1006,11 @@ function PhaseCard(props: PhaseCardProps) {
   return (
     <View style={styles.phaseCard} testID={`planning-node-${phase.id}`}>
       <View style={styles.phaseHeader}>
-        <Pressable onPress={onToggle} hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1 }}>
+        <Tap onPress={onToggle} hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 6, flex: 1 }}>
           <Ionicons name={collapsed ? "chevron-forward" : "chevron-down"} size={16} color={colors.onSurfaceSecondary} />
           <Text style={styles.phaseLabel}>Phase {phaseIndex + 1}</Text>
           <Text style={styles.phaseTitle} numberOfLines={2}>{phase.title}</Text>
-        </Pressable>
+        </Tap>
         <NodeActions
           disabled={disabled}
           nodeId={phase.id}
@@ -1045,14 +1046,14 @@ function PhaseCard(props: PhaseCardProps) {
               onAdd={onAdd}
             />
           ))}
-          <Pressable
+          <Tap
             onPress={() => onAdd("milestone", phase.id, phase.milestones.length)}
             disabled={disabled}
             style={[styles.addRow, disabled && styles.disabled]}
           >
             <Ionicons name="add-circle-outline" size={14} color={colors.brandPrimary} />
             <Text style={styles.addRowText}>Add milestone</Text>
-          </Pressable>
+          </Tap>
         </View>
       ) : null}
     </View>
@@ -1134,14 +1135,14 @@ function MilestoneCard(props: MilestoneCardProps) {
             onAdd={onAdd}
           />
         ))}
-        <Pressable
+        <Tap
           onPress={() => onAdd("task", milestone.id, milestone.tasks.length)}
           disabled={disabled}
           style={[styles.addRow, disabled && styles.disabled]}
         >
           <Ionicons name="add-circle-outline" size={14} color={colors.brandPrimary} />
           <Text style={styles.addRowText}>Add task</Text>
-        </Pressable>
+        </Tap>
       </View>
     </View>
   );
@@ -1235,14 +1236,14 @@ function TaskCard(props: TaskCardProps) {
             />
           </View>
         ))}
-        <Pressable
+        <Tap
           onPress={() => onAdd("required_checkin", task.id, task.required_checkins.length)}
           disabled={disabled}
           style={[styles.addRow, disabled && styles.disabled]}
         >
           <Ionicons name="add-circle-outline" size={14} color={colors.brandPrimary} />
           <Text style={styles.addRowText}>Add check-in</Text>
-        </Pressable>
+        </Tap>
       </View>
     </View>
   );
@@ -1275,7 +1276,7 @@ function NodeActions(props: NodeActionsProps) {
   }, []);
   return (
     <>
-      <Pressable
+      <Tap
         onPress={() => setOpen(true)}
         disabled={disabled}
         hitSlop={6}
@@ -1295,7 +1296,7 @@ function NodeActions(props: NodeActionsProps) {
         >
           Actions
         </Text>
-      </Pressable>
+      </Tap>
       <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
         <Pressable style={styles.backdrop} onPress={close}>
           <Pressable style={styles.menuCard} onPress={(e) => e.stopPropagation && e.stopPropagation()}>
@@ -1340,12 +1341,12 @@ function NodeActions(props: NodeActionsProps) {
               iconName="trash-outline"
               danger
             />
-            <Pressable
+            <Tap
               onPress={close}
               style={styles.menuCancelRow}
             >
               <Text style={styles.menuCancelText}>Cancel</Text>
-            </Pressable>
+            </Tap>
           </Pressable>
         </Pressable>
       </Modal>
@@ -1364,7 +1365,7 @@ function MenuOption({
   danger?: boolean;
 }) {
   return (
-    <Pressable
+    <Tap
       onPress={onPress}
       disabled={disabled}
       style={[styles.menuOptionRow, disabled && styles.disabled]}
@@ -1390,7 +1391,7 @@ function MenuOption({
       >
         {label}
       </Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -1522,16 +1523,16 @@ function EditFormModal({
             ) : null}
           </ScrollView>
           <View style={styles.modalRow}>
-            <Pressable onPress={onCancel} disabled={busy} style={[styles.btn, styles.btnSecondary]}>
+            <Tap onPress={onCancel} disabled={busy} style={[styles.btn, styles.btnSecondary]}>
               <Text style={styles.btnSecondaryText}>Cancel</Text>
-            </Pressable>
-            <Pressable
+            </Tap>
+            <Tap
               onPress={onSave}
               disabled={busy || !canSave}
               style={[styles.btn, styles.btnPrimary, (busy || !canSave) && styles.disabled]}
             >
-              {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.btnPrimaryText}>Save</Text>}
-            </Pressable>
+              {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={styles.btnPrimaryText}>Saving…</Text></View> : <Text style={styles.btnPrimaryText}>Save</Text>}
+            </Tap>
           </View>
         </View>
       </View>
@@ -1667,16 +1668,16 @@ function AddFormModal({
             </View>
           </ScrollView>
           <View style={styles.modalRow}>
-            <Pressable onPress={onCancel} disabled={busy} style={[styles.btn, styles.btnSecondary]}>
+            <Tap onPress={onCancel} disabled={busy} style={[styles.btn, styles.btnSecondary]}>
               <Text style={styles.btnSecondaryText}>Cancel</Text>
-            </Pressable>
-            <Pressable
+            </Tap>
+            <Tap
               onPress={onSave}
               disabled={busy || !canSave}
               style={[styles.btn, styles.btnPrimary, (busy || !canSave) && styles.disabled]}
             >
-              {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.btnPrimaryText}>Add</Text>}
-            </Pressable>
+              {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={styles.btnPrimaryText}>Adding…</Text></View> : <Text style={styles.btnPrimaryText}>Add</Text>}
+            </Tap>
           </View>
         </View>
       </View>
@@ -1703,7 +1704,7 @@ function MoveTargetModal({
               <Text style={styles.mutedText}>Nowhere else to move this yet.</Text>
             ) : (
               state.options.map((opt) => (
-                <Pressable
+                <Tap
                   key={opt.id}
                   onPress={() => onPick(opt.id)}
                   disabled={busy}
@@ -1711,14 +1712,14 @@ function MoveTargetModal({
                 >
                   <Ionicons name="chevron-forward" size={14} color={colors.onSurfaceSecondary} />
                   <Text style={styles.destText}>{opt.label}</Text>
-                </Pressable>
+                </Tap>
               ))
             )}
           </ScrollView>
           <View style={styles.modalRow}>
-            <Pressable onPress={onCancel} disabled={busy} style={[styles.btn, styles.btnSecondary]}>
+            <Tap onPress={onCancel} disabled={busy} style={[styles.btn, styles.btnSecondary]}>
               <Text style={styles.btnSecondaryText}>Close</Text>
-            </Pressable>
+            </Tap>
           </View>
         </View>
       </View>
@@ -1762,13 +1763,13 @@ function ChoiceChips<T extends string>({
   return (
     <View style={styles.chipsRow}>
       {choices.map((c) => (
-        <Pressable
+        <Tap
           key={c.value}
           onPress={() => onChange(c.value)}
           style={[styles.chip, value === c.value && styles.chipActive]}
         >
           <Text style={[styles.chipText, value === c.value && styles.chipTextActive]}>{c.label}</Text>
-        </Pressable>
+        </Tap>
       ))}
     </View>
   );

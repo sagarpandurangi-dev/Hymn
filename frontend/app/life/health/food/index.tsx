@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Platform, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { Alert, Platform, RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -9,6 +10,7 @@ import DraftNote from "@/src/components/DraftNote";
 import { HealthHeader, hs } from "@/src/components/health/ui";
 import { amt, MEALS, mealLabel, unitText } from "@/src/components/food/FoodBits";
 import { colors, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const shift = (s: string, days: number) => { const [y, m, d] = s.split("-").map(Number); return iso(new Date(y, m - 1, d + days)); };
@@ -77,26 +79,26 @@ export default function FoodDayScreen() {
         title="Food"
         testID="food-day"
         right={
-          <Pressable onPress={() => router.push("/life/health/food/my-foods" as any)} hitSlop={8} style={[hs.chip, { minHeight: 36 }]} testID="food-open-my-foods">
+          <Tap onPress={() => router.push("/life/health/food/my-foods" as any)} hitSlop={8} style={[hs.chip, { minHeight: 36 }]} testID="food-open-my-foods">
             <Text style={hs.chipText}>My foods</Text>
-          </Pressable>
+          </Tap>
         }
       />
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.lg }}>
-        <Pressable onPress={() => setDate(shift(date, -1))} style={hs.iconBtn} testID="food-prev-day"><Ionicons name="chevron-back" size={20} color={colors.onSurface} /></Pressable>
+        <Tap onPress={() => setDate(shift(date, -1))} style={hs.iconBtn} testID="food-prev-day"><Ionicons name="chevron-back" size={20} color={colors.onSurface} /></Tap>
         <Text style={[hs.h, { ...typography.body }]} testID="food-day-title">{dayTitle(date)}</Text>
-        <Pressable onPress={() => setDate(shift(date, 1))} disabled={isToday} style={[hs.iconBtn, isToday && { opacity: 0.3 }]} testID="food-next-day"><Ionicons name="chevron-forward" size={20} color={colors.onSurface} /></Pressable>
+        <Tap onPress={() => setDate(shift(date, 1))} disabled={isToday} style={[hs.iconBtn, isToday && { opacity: 0.3 }]} testID="food-next-day"><Ionicons name="chevron-forward" size={20} color={colors.onSurface} /></Tap>
       </View>
-      <ScrollView contentContainerStyle={hs.scroll} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(date); setRefreshing(false); }} />}>
+      <ScrollView contentContainerStyle={hs.scroll} refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(date); setRefreshing(false); }} />}>
         {noConsent ? (
           <View style={hs.card} testID="food-needs-consent">
             <Text style={hs.h}>Set up Health first</Text>
             <Text style={hs.body}>Food is part of Health. Once you agree to Hymn storing your health data, you can log meals here.</Text>
-            <Pressable style={hs.primary} onPress={() => router.replace("/life/health" as any)} testID="food-go-health">
+            <Tap style={hs.primary} onPress={() => router.replace("/life/health" as any)} testID="food-go-health">
               <Text style={hs.primaryText}>Set up Health</Text>
-            </Pressable>
+            </Tap>
           </View>
-        ) : !day ? (error ? <Text style={hs.error}>{error}</Text> : <ActivityIndicator color={colors.onSurfaceTertiary} />) : (
+        ) : !day ? (error ? <Text style={hs.error}>{error}</Text> : <SkeletonScreen kind="list" header={false} />) : (
           <>
             {day.values_reviewed === false ? <DraftNote text="Food values are typical, pending a nutritionist's review" /> : null}
             {error ? <Text style={hs.error}>{error}</Text> : null}
@@ -116,9 +118,9 @@ export default function FoodDayScreen() {
               ) : null}
             </View>
 
-            <Pressable style={hs.primary} onPress={() => router.push(`/life/health/food/add?date=${date}` as any)} testID="food-add-meal">
+            <Tap style={hs.primary} onPress={() => router.push(`/life/health/food/add?date=${date}` as any)} testID="food-add-meal">
               <Text style={hs.primaryText}>Add a meal</Text>
-            </Pressable>
+            </Tap>
 
             {meals.length === 0 ? (
               <Text style={hs.body} testID="food-empty">Nothing logged{isToday ? " yet today" : " for this day"}. A rough note is plenty — it doesn&apos;t need to be exact.</Text>
@@ -126,9 +128,9 @@ export default function FoodDayScreen() {
               <View key={m.id} style={hs.card} testID={`food-meal-${m.id}`}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
                   <Text style={[hs.h, { flex: 1 }]}>{mealLabel(m.meal)}{m.outside ? <Text style={hs.muted}>  · eaten out</Text> : null}</Text>
-                  <Pressable onPress={() => remove(m)} hitSlop={10} style={hs.iconBtn} accessibilityLabel="Delete meal" testID={`food-meal-delete-${m.id}`}>
+                  <Tap onPress={() => remove(m)} hitSlop={10} style={hs.iconBtn} accessibilityLabel="Delete meal" testID={`food-meal-delete-${m.id}`}>
                     <Ionicons name="trash-outline" size={18} color={colors.onSurfaceSecondary} />
-                  </Pressable>
+                  </Tap>
                 </View>
                 {(m.items ?? []).map((it: any, i: number) => (
                   <View key={i} style={{ flexDirection: "row", gap: spacing.sm }}>

@@ -1,5 +1,7 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import Switch from "@/src/components/ui/Switch";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api, ApiError, Nudge, NudgeSettingsResponse, NudgeSettingsUpdate } from "@/src/lib/api";
@@ -7,6 +9,7 @@ import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
 import DateTimeField from "@/src/components/DateTimeField";
 import { openNudgeScreen } from "@/src/lib/push";
+import Tap from "@/src/components/ui/Tap";
 
 type Timed = { enabled: boolean; time: string };
 type Draft = {
@@ -171,17 +174,17 @@ export default function NudgesScreen() {
   return (
     <SafeAreaView style={s.safe} edges={["top"]}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="nudges-back"><Text style={s.cancel}>Back</Text></Pressable>
+        <Tap onPress={() => router.back()} hitSlop={12} testID="nudges-back"><Text style={s.cancel}>Back</Text></Tap>
         <Text style={s.headerTitle}>Notifications</Text>
         <View style={{ width: 56 }} />
       </View>
       {loading ? (
-        <View style={s.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={s.center}><SkeletonScreen kind="list" header={false} /></View>
       ) : (
         <ScrollView
           contentContainerStyle={s.scroll}
           keyboardShouldPersistTaps="handled"
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.brandPrimary} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
         >
           {draft ? (
             <>
@@ -202,14 +205,14 @@ export default function NudgesScreen() {
                   {WEEKDAYS.map((label, i) => {
                     const sel = draft.weekly_patterns.weekday === i;
                     return (
-                      <Pressable
+                      <Tap
                         key={label}
                         onPress={() => update("weekly_patterns", { weekday: i })}
                         style={[styles.weekday, sel && s.chipSelected]}
                         testID={`nudges-weekday-${i}`}
                       >
                         <Text style={[s.chipText, sel && s.chipTextSelected]}>{label}</Text>
-                      </Pressable>
+                      </Tap>
                     );
                   })}
                 </View>
@@ -246,14 +249,14 @@ export default function NudgesScreen() {
               </View>
 
               {notice ? <Text style={styles.notice} testID="nudges-notice">{notice}</Text> : null}
-              <Pressable
+              <Tap
                 style={[s.cta, { marginTop: spacing.lg }, (!dirty || saving) && s.ctaDisabled]}
                 onPress={save}
                 disabled={!dirty || saving}
                 testID="nudges-save-button"
               >
-                {saving ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={s.ctaText}>Save</Text>}
-              </Pressable>
+                {saving ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onSurfaceInverse} /><Text style={s.ctaText}>Saving…</Text></View> : <Text style={s.ctaText}>Save</Text>}
+              </Tap>
             </>
           ) : null}
 
@@ -263,7 +266,7 @@ export default function NudgesScreen() {
           {nudges.length === 0 ? <Text style={styles.small}>No nudges yet.</Text> : null}
           <View style={{ gap: spacing.sm }}>
             {nudges.map((n) => (
-              <Pressable
+              <Tap
                 key={n.id}
                 style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}
                 onPress={() => openNudge(n)}
@@ -274,7 +277,7 @@ export default function NudgesScreen() {
                   <Text style={styles.small}>{formatWhen(n.sent_at || n.created_at)}</Text>
                 </View>
                 {n.body ? <Text style={styles.nudgeBody}>{n.body}</Text> : null}
-              </Pressable>
+              </Tap>
             ))}
           </View>
         </ScrollView>

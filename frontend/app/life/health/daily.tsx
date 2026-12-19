@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { successHaptic } from "@/src/components/ui/haptics";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -9,6 +10,7 @@ import DraftNote from "@/src/components/DraftNote";
 import { HealthHeader, hs, RedFlags } from "@/src/components/health/ui";
 import { showToast } from "@/src/lib/toast";
 import { colors, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const todayIso = () => {
   const d = new Date();
@@ -25,9 +27,9 @@ function Faces({ label, hint, value, onChange, testID }: { label: string; hint?:
           const n = i + 1;
           const on = value === n;
           return (
-            <Pressable key={n} onPress={() => onChange(on ? undefined : n)} style={[{ width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: on ? colors.brandPrimary : "transparent", backgroundColor: on ? colors.brandTertiary : colors.surfaceSecondary }]} accessibilityLabel={`${label} ${n} of 5`} testID={`${testID}-${n}`}>
+            <Tap key={n} onPress={() => onChange(on ? undefined : n)} style={[{ width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: on ? colors.brandPrimary : "transparent", backgroundColor: on ? colors.brandTertiary : colors.surfaceSecondary }]} accessibilityLabel={`${label} ${n} of 5`} testID={`${testID}-${n}`}>
               <Text style={{ ...typography.title }}>{f}</Text>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>
@@ -43,9 +45,9 @@ function Pick({ label, options, value, onChange, testID }: { label: string; opti
         {options.map((o) => {
           const on = value === o.v;
           return (
-            <Pressable key={o.v} style={[hs.chip, on && hs.chipOn]} onPress={() => onChange(on ? undefined : o.v)} testID={`${testID}-${o.v}`}>
+            <Tap key={o.v} style={[hs.chip, on && hs.chipOn]} onPress={() => onChange(on ? undefined : o.v)} testID={`${testID}-${o.v}`}>
               <Text style={[hs.chipText, on && hs.chipTextOn]}>{o.label}</Text>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>
@@ -95,7 +97,7 @@ export default function HealthDailyScreen() {
       const res = await api.logHealthDaily(payload);
       if (res?.red_flags?.length || res?.rules_reviewed === false) setResult(res);
       else {
-        showToast("Saved. Thanks for checking in.");
+        showToast("Saved. Thanks for checking in."); successHaptic();
         if (router.canGoBack()) router.back(); else router.replace("/life/health" as any);
       }
     } catch (e) {
@@ -113,9 +115,9 @@ export default function HealthDailyScreen() {
           <RedFlags flags={result.red_flags ?? []} />
           {result.rules_reviewed === false ? <DraftNote /> : null}
           <Text style={hs.body}>Your log for today is saved.</Text>
-          <Pressable style={hs.secondary} onPress={() => (router.canGoBack() ? router.back() : router.replace("/life/health" as any))} testID="health-daily-done">
+          <Tap style={hs.secondary} onPress={() => (router.canGoBack() ? router.back() : router.replace("/life/health" as any))} testID="health-daily-done">
             <Text style={hs.secondaryText}>Back to Health</Text>
-          </Pressable>
+          </Tap>
         </ScrollView>
       </SafeAreaView>
     );
@@ -154,25 +156,25 @@ export default function HealthDailyScreen() {
           </View>
 
           <View style={hs.card}>
-            <Pressable style={{ flexDirection: "row", alignItems: "center", minHeight: 44, gap: spacing.sm }} onPress={() => setShowSymptoms(!showSymptoms)} testID="daily-symptoms-toggle">
+            <Tap style={{ flexDirection: "row", alignItems: "center", minHeight: 44, gap: spacing.sm }} onPress={() => setShowSymptoms(!showSymptoms)} testID="daily-symptoms-toggle">
               <Text style={[hs.body, { flex: 1, color: colors.onSurface, fontWeight: "600" }]}>Anything unusual today?</Text>
               <Ionicons name={showSymptoms ? "chevron-up" : "chevron-down"} size={18} color={colors.onSurfaceSecondary} />
-            </Pressable>
+            </Tap>
             {showSymptoms ? Object.entries(symptomOptions).map(([code, label]) => {
               const on = symptoms.includes(code);
               return (
-                <Pressable key={code} style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 44 }} onPress={() => setSymptoms(on ? symptoms.filter((x) => x !== code) : [...symptoms, code])} accessibilityRole="checkbox" accessibilityState={{ checked: on }} testID={`daily-symptom-${code}`}>
+                <Tap key={code} style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 44 }} onPress={() => setSymptoms(on ? symptoms.filter((x) => x !== code) : [...symptoms, code])} accessibilityRole="checkbox" accessibilityState={{ checked: on }} testID={`daily-symptom-${code}`}>
                   <Ionicons name={on ? "checkbox" : "square-outline"} size={22} color={on ? colors.brandPrimary : colors.onSurfaceSecondary} />
                   <Text style={[hs.body, { flex: 1, color: colors.onSurface }]}>{label}</Text>
-                </Pressable>
+                </Tap>
               );
             }) : null}
           </View>
 
           {error ? <Text style={hs.error} testID="daily-error">{error}</Text> : null}
-          <Pressable style={[hs.primary, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="daily-save">
-            {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Save</Text>}
-          </Pressable>
+          <Tap style={[hs.primary, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="daily-save">
+            {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Saving…</Text></View> : <Text style={hs.primaryText}>Save</Text>}
+          </Tap>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

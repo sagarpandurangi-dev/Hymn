@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View, Pressable } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { colors, fonts, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const TITLES: Record<string, string> = {
   health: "Health",
@@ -19,9 +20,9 @@ export default function LifeAreaPlaceholder() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.header}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/life"))} hitSlop={12} style={styles.back} testID="life-area-back">
+        <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/life"))} hitSlop={12} style={styles.back} testID="life-area-back">
           <Ionicons name="chevron-back" size={24} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
       </View>
       <View style={styles.body}>
         <Text style={styles.title} testID="life-area-title">{title}</Text>

@@ -1,11 +1,12 @@
 import { useRef, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { api, ApiError, InboxDumpResponse } from "@/src/lib/api";
 import { colors, spacing } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
 import InboxItemRow from "@/src/components/InboxItemRow";
+import Tap from "@/src/components/ui/Tap";
 
 const newDumpId = () =>
   `dump-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
@@ -60,7 +61,7 @@ export default function BrainDumpScreen() {
   return (
     <SafeAreaView style={s.safe} edges={["top"]}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="dump-back"><Text style={s.cancel}>Back</Text></Pressable>
+        <Tap onPress={() => router.back()} hitSlop={12} testID="dump-back"><Text style={s.cancel}>Back</Text></Tap>
         <Text style={s.headerTitle}>Brain dump</Text>
         <View style={{ width: 56 }} />
       </View>
@@ -76,14 +77,14 @@ export default function BrainDumpScreen() {
             testID="dump-text-input"
           />
           {error ? <Text style={s.errorText} testID="dump-error">{error}</Text> : null}
-          <Pressable
+          <Tap
             style={[s.cta, { marginTop: spacing.lg }, (!text.trim() || saving) && s.ctaDisabled]}
             onPress={save}
             disabled={!text.trim() || saving}
             testID="dump-save-button"
           >
-            {saving ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={s.ctaText}>Save</Text>}
-          </Pressable>
+            {saving ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onSurfaceInverse} /><Text style={s.ctaText}>Saving…</Text></View> : <Text style={s.ctaText}>Save</Text>}
+          </Tap>
 
           {result ? (
             <View style={{ marginTop: spacing.xl, gap: spacing.sm }}>
@@ -92,14 +93,14 @@ export default function BrainDumpScreen() {
                 <InboxItemRow key={it.id} text={it.text} category={it.category} testID={`dump-item-${it.id}`} />
               ))}
               {result.dump.status === "unsorted" ? (
-                <Pressable
+                <Tap
                   style={[s.chip, { alignSelf: "flex-start", marginTop: spacing.sm }, sorting && s.ctaDisabled]}
                   onPress={sortAgain}
                   disabled={sorting}
                   testID="dump-sort-again-button"
                 >
-                  {sorting ? <ActivityIndicator color={colors.onBrandTertiary} /> : <Text style={s.chipText}>Sort again</Text>}
-                </Pressable>
+                  {sorting ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandTertiary} /><Text style={s.chipText}>Sorting…</Text></View> : <Text style={s.chipText}>Sort again</Text>}
+                </Tap>
               ) : null}
             </View>
           ) : null}

@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, FlatList, StyleSheet, Text } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { FlatList, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 
@@ -35,7 +36,7 @@ export default function ReportEntries() {
   return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title={label || category || "Entries"} subtitle={start && end ? `${dateLabel(start)} – ${dateLabel(end)}` : undefined} />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
         <FlatList
           contentContainerStyle={styles.scroll}
           data={rows}

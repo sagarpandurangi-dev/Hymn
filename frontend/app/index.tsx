@@ -1,12 +1,7 @@
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "@/src/lib/AuthContext";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function Index() {
   const { loading, startupError, retryStartup } = useAuth();
@@ -17,14 +12,14 @@ export default function Index() {
         <View style={styles.errorCard}>
           <Text style={styles.title}>Hymn couldn’t start</Text>
           <Text style={styles.message}>{startupError}</Text>
-          <Pressable
+          <Tap
             style={styles.retryButton}
             onPress={() => void retryStartup()}
             disabled={loading}
             testID="root-auth-retry"
           >
             <Text style={styles.retryButtonText}>Try again</Text>
-          </Pressable>
+          </Tap>
         </View>
       </View>
     );

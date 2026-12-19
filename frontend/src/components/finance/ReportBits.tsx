@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { formatINR, formatMoney } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
 import { typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 /** ₹ with Indian grouping for INR; "USD 1,234.00" style otherwise. Negatives in brackets, statement style. */
 export const reportMoney = (currency: string | undefined, v: unknown): string => {
@@ -68,7 +69,7 @@ export function StatementLine({ label, amounts, bold, indent, topRule, doubleRul
       {amountEls}
     </View>
   );
-  return onPress ? <Pressable onPress={onPress} accessibilityRole="button">{body}</Pressable> : body;
+  return onPress ? <Tap onPress={onPress} accessibilityRole="button">{body}</Tap> : body;
 }
 
 export function StatementHeading({ text, columns }: { text: string; columns?: string[] }) {

@@ -25,6 +25,7 @@ export const colors = {
   successSoft: "#E4ECE3",
   tintLearning: "#E6E8F3",
   tintWork: "#F1E9DE",
+  paperSoft: "#F7F3EC",
 };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48, gutter: 20 };

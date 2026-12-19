@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -31,7 +32,7 @@ export default function MonthlyDrill() {
   return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title={BUCKET_LABELS[bucket] || bucket} subtitle={`${currency} · ${monthLabel(month)}`} />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
         <ScrollView contentContainerStyle={styles.scroll}>
           {items.length === 0 ? (
             <FoldCard><Text style={styles.empty}>No commitments in this bucket for {monthLabel(month)}.</Text></FoldCard>

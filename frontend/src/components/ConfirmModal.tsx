@@ -1,5 +1,6 @@
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Modal, StyleSheet, Text, View } from "react-native";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Props = {
   visible: boolean;
@@ -27,10 +28,10 @@ export default function ConfirmModal({
           {message ? <Text style={styles.body}>{message}</Text> : null}
           {error ? <Text style={styles.err} testID={`${testID}-error`}>{error}</Text> : null}
           <View style={styles.row}>
-            <Pressable style={[styles.btn, styles.btnSecondary]} onPress={onCancel} disabled={busy} testID={`${testID}-cancel`}>
+            <Tap style={[styles.btn, styles.btnSecondary]} onPress={onCancel} disabled={busy} testID={`${testID}-cancel`}>
               <Text style={styles.btnSecondaryText}>{cancelLabel}</Text>
-            </Pressable>
-            <Pressable
+            </Tap>
+            <Tap
               style={[styles.btn, danger ? styles.btnDanger : styles.btnPrimary, busy && styles.btnDisabled]}
               onPress={onConfirm}
               disabled={busy}
@@ -41,7 +42,7 @@ export default function ConfirmModal({
               ) : (
                 <Text style={danger ? styles.btnDangerText : styles.btnPrimaryText}>{confirmLabel}</Text>
               )}
-            </Pressable>
+            </Tap>
           </View>
         </View>
       </View>

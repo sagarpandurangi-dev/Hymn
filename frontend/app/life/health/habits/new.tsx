@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
+import Switch from "@/src/components/ui/Switch";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -7,6 +9,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import { api, ApiError } from "@/src/lib/api";
 import { HealthHeader, hs, PhoneText } from "@/src/components/health/ui";
 import { colors, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Kinds = Record<string, { label: string; goals: string[]; unit: string }>;
 
@@ -77,9 +80,9 @@ export default function NewHabitScreen() {
               <PhoneText text={saved.support} style={[hs.body, { ...typography.body, color: colors.onSurface }]} />
             </View>
           ) : null}
-          <Pressable style={hs.primary} onPress={() => router.replace(`/life/health/habits/${saved.id}` as any)} testID="habit-saved-open">
+          <Tap style={hs.primary} onPress={() => router.replace(`/life/health/habits/${saved.id}` as any)} testID="habit-saved-open">
             <Text style={hs.primaryText}>Open my habit</Text>
-          </Pressable>
+          </Tap>
         </ScrollView>
       </SafeAreaView>
     );
@@ -90,14 +93,14 @@ export default function NewHabitScreen() {
       <HealthHeader title="Add a habit" testID="habit-new" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={hs.scroll} keyboardShouldPersistTaps="handled">
-          {!kinds ? (error ? <Text style={hs.error}>{error}</Text> : <ActivityIndicator color={colors.onSurfaceTertiary} />) : (
+          {!kinds ? (error ? <Text style={hs.error}>{error}</Text> : <SkeletonScreen kind="list" header={false} />) : (
             <View>
               <Text style={hs.label}>What would you like to change?</Text>
               <View style={hs.chipRow}>
                 {Object.entries(kinds).map(([code, v]) => (
-                  <Pressable key={code} style={[hs.chip, kind === code && hs.chipOn]} onPress={() => pickKind(code)} testID={`habit-kind-${code}`}>
+                  <Tap key={code} style={[hs.chip, kind === code && hs.chipOn]} onPress={() => pickKind(code)} testID={`habit-kind-${code}`}>
                     <Text style={[hs.chipText, kind === code && hs.chipTextOn]}>{v.label}</Text>
-                  </Pressable>
+                  </Tap>
                 ))}
               </View>
 
@@ -106,9 +109,9 @@ export default function NewHabitScreen() {
                   <Text style={hs.label}>Goal</Text>
                   <View style={hs.chipRow}>
                     {k.goals.map((g) => (
-                      <Pressable key={g} style={[hs.chip, goal === g && hs.chipOn]} onPress={() => setGoal(g)} testID={`habit-goal-${g}`}>
+                      <Tap key={g} style={[hs.chip, goal === g && hs.chipOn]} onPress={() => setGoal(g)} testID={`habit-goal-${g}`}>
                         <Text style={[hs.chipText, goal === g && hs.chipTextOn]}>{g === "quit" ? "Quit" : "Cut down"}</Text>
-                      </Pressable>
+                      </Tap>
                     ))}
                   </View>
 
@@ -130,9 +133,9 @@ export default function NewHabitScreen() {
                       <Text style={[hs.muted, { marginTop: spacing.sm }]}>Or tie it to one of your plans</Text>
                       <View style={[hs.chipRow, { marginTop: spacing.xs }]}>
                         {plans.map((p) => (
-                          <Pressable key={p.id} style={[hs.chip, planId === p.id && hs.chipOn]} onPress={() => setPlanId(planId === p.id ? "" : p.id)} testID={`habit-plan-${p.id}`}>
+                          <Tap key={p.id} style={[hs.chip, planId === p.id && hs.chipOn]} onPress={() => setPlanId(planId === p.id ? "" : p.id)} testID={`habit-plan-${p.id}`}>
                             <Text style={[hs.chipText, planId === p.id && hs.chipTextOn]} numberOfLines={1}>{p.title}</Text>
-                          </Pressable>
+                          </Tap>
                         ))}
                       </View>
                     </>
@@ -149,9 +152,9 @@ export default function NewHabitScreen() {
               ) : null}
 
               {error ? <Text style={[hs.error, { marginTop: spacing.md }]} testID="habit-new-error">{error}</Text> : null}
-              <Pressable style={[hs.primary, { marginTop: spacing.xl }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="habit-save">
-                {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Start</Text>}
-              </Pressable>
+              <Tap style={[hs.primary, { marginTop: spacing.xl }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="habit-save">
+                {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Starting…</Text></View> : <Text style={hs.primaryText}>Start</Text>}
+              </Tap>
             </View>
           )}
         </ScrollView>

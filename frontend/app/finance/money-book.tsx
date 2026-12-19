@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { formatMoney as fmtMoney } from "@/src/lib/format";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { api, ApiError, LedgerConversionPreview } from "@/src/lib/api";
 import FinanceHeader from "@/src/components/finance/FinanceHeader";
@@ -9,6 +10,7 @@ import { financeColors, financeRadius, financeSpace } from "@/src/lib/finance/th
 import { formatMoney } from "@/src/lib/finance/format";
 import { confirmAction } from "@/src/lib/confirm";
 import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function MoneyBookScreen() {
   const [preview, setPreview] = useState<LedgerConversionPreview | null>(null);
@@ -60,10 +62,10 @@ export default function MoneyBookScreen() {
   return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Money book" subtitle="Check, then approve" />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={financeColors.ink} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
         >
           {error ? <Text style={styles.error} testID="money-book-error">{error}</Text> : null}
 
@@ -99,14 +101,14 @@ export default function MoneyBookScreen() {
               {done ? (
                 <Text style={[styles.summaryLine, styles.ok]} testID="money-book-done">{done}</Text>
               ) : (
-                <Pressable
+                <Tap
                   style={[styles.primary, (!canApprove || applying) && styles.disabled]}
                   onPress={approve}
                   disabled={!canApprove || applying}
                   testID="money-book-approve-button"
                 >
-                  {applying ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.primaryText}>Approve and set up money book</Text>}
-                </Pressable>
+                  {applying ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={styles.primaryText}>Approving…</Text></View> : <Text style={styles.primaryText}>Approve and set up money book</Text>}
+                </Tap>
               )}
             </>
           ) : null}

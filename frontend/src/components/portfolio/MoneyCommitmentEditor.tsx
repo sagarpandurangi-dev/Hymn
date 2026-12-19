@@ -1,15 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import CurrencyPickerModal from "./CurrencyPickerModal";
@@ -19,6 +9,7 @@ import {
   MoneyCommitmentPreset,
   localMonthISO,
 } from "@/src/lib/portfolio/constants";
+import Tap from "@/src/components/ui/Tap";
 
 export type MoneyCommitmentDraft = {
   id?: string;
@@ -125,9 +116,9 @@ export default function MoneyCommitmentEditor({ visible, initial, defaultCurrenc
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={styles.wrap}>
         <View style={styles.header}>
-          <Pressable onPress={onClose} hitSlop={12} testID="money-editor-close">
+          <Tap onPress={onClose} hitSlop={12} testID="money-editor-close">
             <Ionicons name="close" size={22} color={colors.onSurface} />
-          </Pressable>
+          </Tap>
           <Text style={styles.title}>{initial ? "Edit commitment" : "Add commitment"}</Text>
           <View style={{ width: 22 }} />
         </View>
@@ -140,14 +131,14 @@ export default function MoneyCommitmentEditor({ visible, initial, defaultCurrenc
                   {grouped[groupName].map((p) => {
                     const sel = presetLabel === p.label;
                     return (
-                      <Pressable
+                      <Tap
                         key={p.label}
                         onPress={() => setPresetLabel(p.label)}
                         style={[styles.chip, sel && styles.chipSel]}
                         testID={`money-preset-${p.commitment_type}-${p.label.replace(/\W+/g, "-").toLowerCase()}`}
                       >
                         <Text style={[styles.chipText, sel && styles.chipTextSel]}>{p.label}</Text>
-                      </Pressable>
+                      </Tap>
                     );
                   })}
                 </View>
@@ -179,13 +170,13 @@ export default function MoneyCommitmentEditor({ visible, initial, defaultCurrenc
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.label}>Currency</Text>
-                <Pressable
+                <Tap
                   onPress={() => setPickerOpen(true)}
                   style={styles.input}
                   testID="money-editor-currency"
                 >
                   <Text style={{ ...typography.small, color: colors.onSurface }}>{currency}</Text>
-                </Pressable>
+                </Tap>
               </View>
             </View>
 
@@ -203,14 +194,14 @@ export default function MoneyCommitmentEditor({ visible, initial, defaultCurrenc
             {error && <Text style={styles.error} testID="money-editor-error">{error}</Text>}
           </ScrollView>
           <View style={styles.footer}>
-            <Pressable
+            <Tap
               style={[styles.cta, saving && { opacity: 0.5 }]}
               onPress={submit}
               disabled={saving}
               testID="money-editor-save"
             >
               <Text style={styles.ctaText}>{saving ? "Saving…" : "Save commitment"}</Text>
-            </Pressable>
+            </Tap>
           </View>
         </KeyboardAvoidingView>
 

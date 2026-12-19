@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -13,6 +14,7 @@ import { curOf, isLoan, isVehicle, kindLabel, lifeStyles as s, perUnitText, Prem
 import { dateLabel, todayIso } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
 import { typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const amt = (x: any) => (x && typeof x === "object" ? x.amount ?? x.total ?? x.value : x);
 
@@ -66,7 +68,7 @@ export default function ThingDetailScreen() {
     return (
       <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
         <FinanceHeader title="Things I own & owe" />
-        <View style={s.center}>{error ? <Text style={s.error}>{error}</Text> : <ActivityIndicator color={financeColors.inkMuted} />}</View>
+        <View style={s.center}>{error ? <Text style={s.error}>{error}</Text> : <SkeletonScreen kind="detail" header={false} />}</View>
       </SafeAreaView>
     );
   }
@@ -115,22 +117,22 @@ export default function ThingDetailScreen() {
 
         <View style={{ gap: financeSpace.sm }}>
           {isLoan(obj) ? (
-            <Pressable style={s.secondary} onPress={() => router.push(`/finance/things/schedule?id=${id}` as any)} testID="thing-open-schedule">
+            <Tap style={s.secondary} onPress={() => router.push(`/finance/things/schedule?id=${id}` as any)} testID="thing-open-schedule">
               <Ionicons name="calendar-outline" size={18} color={financeColors.ink} />
               <Text style={s.secondaryText}>Loan schedule</Text>
-            </Pressable>
+            </Tap>
           ) : null}
           {isVehicle(obj) ? (
-            <Pressable style={s.secondary} onPress={() => router.push(`/finance/things/fuel?id=${id}` as any)} testID="thing-open-fuel">
+            <Tap style={s.secondary} onPress={() => router.push(`/finance/things/fuel?id=${id}` as any)} testID="thing-open-fuel">
               <Ionicons name="speedometer-outline" size={18} color={financeColors.ink} />
               <Text style={s.secondaryText}>Fuel</Text>
-            </Pressable>
+            </Tap>
           ) : null}
           {!obj.ended_on ? (
-            <Pressable style={s.secondary} onPress={() => setEndOpen(true)} testID="thing-mark-ended">
+            <Tap style={s.secondary} onPress={() => setEndOpen(true)} testID="thing-mark-ended">
               <Ionicons name="flag-outline" size={18} color={financeColors.ink} />
               <Text style={s.secondaryText}>Mark sold / ended</Text>
-            </Pressable>
+            </Tap>
           ) : null}
         </View>
 
@@ -156,7 +158,7 @@ export default function ThingDetailScreen() {
 
       <Modal visible={endOpen} transparent animationType="slide" onRequestClose={() => setEndOpen(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.35)" }}>
-          <Pressable style={{ flex: 1 }} onPress={() => setEndOpen(false)} />
+          <Tap style={{ flex: 1 }} onPress={() => setEndOpen(false)} />
           <View style={{ backgroundColor: financeColors.page, padding: financeSpace.xl, borderTopLeftRadius: 16, borderTopRightRadius: 16, gap: financeSpace.sm }}>
             <Text style={s.h}>Mark sold / ended</Text>
             <Text style={s.label}>Ended on</Text>
@@ -164,9 +166,9 @@ export default function ThingDetailScreen() {
             <Text style={s.label}>Sold for (optional)</Text>
             <TextInput style={s.input} value={soldFor} onChangeText={(v) => setSoldFor(v.replace(/[^0-9.]/g, ""))} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={financeColors.inkMuted} testID="thing-sold-for" />
             {error ? <Text style={s.error}>{error}</Text> : null}
-            <Pressable style={[s.primary, { marginTop: 12 }, busy && { opacity: 0.5 }]} onPress={markEnded} disabled={busy || !endedOn} testID="thing-ended-save">
-              {busy ? <ActivityIndicator color={financeColors.card} /> : <Text style={s.primaryText}>Save</Text>}
-            </Pressable>
+            <Tap style={[s.primary, { marginTop: 12 }, busy && { opacity: 0.5 }]} onPress={markEnded} disabled={busy || !endedOn} testID="thing-ended-save">
+              {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={financeColors.card} /><Text style={s.primaryText}>Saving…</Text></View> : <Text style={s.primaryText}>Save</Text>}
+            </Tap>
           </View>
         </KeyboardAvoidingView>
       </Modal>

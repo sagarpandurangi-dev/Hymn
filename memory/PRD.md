@@ -123,3 +123,9 @@ Hymn is an Android/mobile app foundation that helps a person remember what they 
 - src/components/ui: Text, Card, ListRow, SectionLabel. src/lib/format.ts: formatMoney, formatDay, formatDuration, statusWords. src/lib/screens.ts: server screen key → route.
 - Today from GET /api/screens/today, Life from GET /api/screens/life, Money top from /api/screens/finance headline; My week summary + bars.
 - Not verified against live data: production backend returned Railway "Application not found" at build time.
+
+## Motion & touch (Dec 2026)
+- src/components/ui: Tap (scale 0.97 press), haptics (light/success/error; "Vibration on taps" in Me, AsyncStorage key hymn.hapticsEnabled), Skeleton/SkeletonScreen, Button (loading words), Appear (fade+rise 8px, 50 ms stagger), CountUp, Meter, Sheet (spring-up bottom sheet), Shake (field error), Switch, useRefresh, motion constants.
+- All Pressable/TouchableOpacity → Tap (except backdrops). Screen spinners → skeletons. Tabs cross-fade 150 ms; add forms are formSheet sheets; + rotates to × with the add sheet.
+- Today ticks: spring checkbox, drawn tick, row slides out after 650 ms, toast "Nice. N left today.", "All done for today ॥".
+- ToastHost: slides from top, 2.5 s, optional action (Undo on task delete and family-moment delete).

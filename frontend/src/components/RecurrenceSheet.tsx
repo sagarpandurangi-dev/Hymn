@@ -13,10 +13,12 @@
  */
 
 import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import Switch from "@/src/components/ui/Switch";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { colors, spacing, typography, fonts } from "@/src/lib/theme";
 import type { RecurrenceSpec, RecurrenceCadence } from "@/src/lib/api";
+import Tap from "@/src/components/ui/Tap";
 
 // ---------------------------------------------------------------------------
 // Vocabulary — kept in sync with backend/recurrence.py.
@@ -142,20 +144,20 @@ export default function RecurrenceSheet({
         <View style={styles.card} testID={testID}>
           <View style={styles.head}>
             <Text style={styles.title}>Recurrence</Text>
-            <Pressable onPress={onClose} hitSlop={12} testID="rec-close"><Ionicons name="close" size={22} color={colors.onSurface} /></Pressable>
+            <Tap onPress={onClose} hitSlop={12} testID="rec-close"><Ionicons name="close" size={22} color={colors.onSurface} /></Tap>
           </View>
           <ScrollView style={{ maxHeight: 560 }} contentContainerStyle={{ gap: spacing.md }} keyboardShouldPersistTaps="handled">
             <Text style={styles.label}>FREQUENCY</Text>
             <View style={styles.chipRow}>
               {CADENCE_OPTIONS.map((opt) => (
-                <Pressable
+                <Tap
                   key={opt.value}
                   onPress={() => setCadence(opt.value)}
                   style={[styles.chip, cadence === opt.value && styles.chipSel]}
                   testID={`rec-cadence-${opt.value}`}
                 >
                   <Text style={[styles.chipText, cadence === opt.value && styles.chipTextSel]}>{opt.label}</Text>
-                </Pressable>
+                </Tap>
               ))}
             </View>
             <Text style={styles.hint}>{CADENCE_OPTIONS.find((o) => o.value === cadence)?.hint}</Text>
@@ -178,14 +180,14 @@ export default function RecurrenceSheet({
                 { v: "until" as const, l: "On date" },
                 { v: "count" as const, l: "After N times" },
               ].map((o) => (
-                <Pressable
+                <Tap
                   key={o.v}
                   onPress={() => setEndType(o.v)}
                   style={[styles.chipSm, endType === o.v && styles.chipSel]}
                   testID={`rec-end-${o.v}`}
                 >
                   <Text style={[styles.chipTextSm, endType === o.v && styles.chipTextSel]}>{o.l}</Text>
-                </Pressable>
+                </Tap>
               ))}
             </View>
             {endType === "until" ? (
@@ -234,13 +236,13 @@ export default function RecurrenceSheet({
 
           <View style={styles.actions}>
             {onClear && initial ? (
-              <Pressable onPress={clear} style={[styles.secondary, styles.danger]} disabled={saving} testID="rec-clear">
+              <Tap onPress={clear} style={[styles.secondary, styles.danger]} disabled={saving} testID="rec-clear">
                 <Text style={styles.dangerText}>Remove</Text>
-              </Pressable>
+              </Tap>
             ) : null}
-            <Pressable onPress={save} disabled={saving} style={[styles.primary, saving && { opacity: 0.5 }]} testID="rec-save">
+            <Tap onPress={save} disabled={saving} style={[styles.primary, saving && { opacity: 0.5 }]} testID="rec-save">
               <Text style={styles.primaryText}>{saving ? "Saving…" : (initial ? "Update recurrence" : "Make recurring")}</Text>
-            </Pressable>
+            </Tap>
           </View>
         </View>
       </KeyboardAvoidingView>

@@ -1,5 +1,7 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, Text, TextInput, View, RefreshControl } from "react-native";
+import useRefresh from "@/src/components/ui/useRefresh";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -8,6 +10,7 @@ import { api, ApiError } from "@/src/lib/api";
 import { HealthHeader, hs, niceDay } from "@/src/components/health/ui";
 import { CARE_RELATIONS, careRelationLabel, getHealthPerson, setHealthPerson } from "@/src/lib/healthPerson";
 import { colors, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const confirmRemove = (name: string, ok: () => void) => {
   const body = `Remove ${name}? This deletes all their health data.`;
@@ -37,6 +40,7 @@ export default function PeopleScreen() {
       setPeople([]);
     }
   }, []);
+  const refresh = useRefresh(load);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const add = async () => {
@@ -89,13 +93,13 @@ export default function PeopleScreen() {
     <SafeAreaView style={hs.safe} edges={["top", "bottom"]} testID="people-screen">
       <HealthHeader title="People I look after" testID="people" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView contentContainerStyle={hs.scroll} keyboardShouldPersistTaps="handled">
+        <ScrollView refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />} contentContainerStyle={hs.scroll} keyboardShouldPersistTaps="handled">
           <Text style={hs.body}>Keep track of a parent&apos;s or child&apos;s check-ups and readings. Their data stays separate from yours.</Text>
           {error ? <Text style={hs.error} testID="people-error">{error}</Text> : null}
 
-          {people === null ? <ActivityIndicator color={colors.onSurfaceTertiary} /> : people.map((p) => (
+          {people === null ? <SkeletonScreen kind="list" header={false} /> : people.map((p) => (
             <View key={p.id} style={hs.card} testID={`care-${p.id}`}>
-              <Pressable style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 44 }} onPress={() => open(p)} testID={`care-open-${p.id}`}>
+              <Tap style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 44 }} onPress={() => open(p)} testID={`care-open-${p.id}`}>
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
                     <Text style={[hs.h, { ...typography.body }]}>{p.name}</Text>
@@ -109,10 +113,10 @@ export default function PeopleScreen() {
                   ) : null}
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceTertiary} />
-              </Pressable>
+              </Tap>
               <View style={{ flexDirection: "row", gap: spacing.lg }}>
-                <Pressable onPress={() => { setRenaming(p); setNewName(p.name); }} hitSlop={8} testID={`care-rename-${p.id}`}><Text style={[hs.muted, { color: colors.brandPrimary, fontWeight: "600" }]}>Rename</Text></Pressable>
-                <Pressable onPress={() => remove(p)} hitSlop={8} testID={`care-remove-${p.id}`}><Text style={[hs.muted, { color: colors.error, fontWeight: "600" }]}>Remove</Text></Pressable>
+                <Tap onPress={() => { setRenaming(p); setNewName(p.name); }} hitSlop={8} testID={`care-rename-${p.id}`}><Text style={[hs.muted, { color: colors.brandPrimary, fontWeight: "600" }]}>Rename</Text></Tap>
+                <Tap onPress={() => remove(p)} hitSlop={8} testID={`care-remove-${p.id}`}><Text style={[hs.muted, { color: colors.error, fontWeight: "600" }]}>Remove</Text></Tap>
               </View>
             </View>
           ))}
@@ -125,38 +129,38 @@ export default function PeopleScreen() {
               <Text style={hs.label}>They are my</Text>
               <View style={hs.chipRow}>
                 {CARE_RELATIONS.map((r) => (
-                  <Pressable key={r.code} style={[hs.chip, relation === r.code && hs.chipOn]} onPress={() => setRelation(r.code)} testID={`care-relation-${r.code}`}>
+                  <Tap key={r.code} style={[hs.chip, relation === r.code && hs.chipOn]} onPress={() => setRelation(r.code)} testID={`care-relation-${r.code}`}>
                     <Text style={[hs.chipText, relation === r.code && hs.chipTextOn]}>{r.label}</Text>
-                  </Pressable>
+                  </Tap>
                 ))}
               </View>
-              <Pressable style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 48, marginTop: spacing.sm }} onPress={() => setAgreed(!agreed)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} testID="care-consent">
+              <Tap style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: 48, marginTop: spacing.sm }} onPress={() => setAgreed(!agreed)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} testID="care-consent">
                 <Ionicons name={agreed ? "checkbox" : "square-outline"} size={24} color={agreed ? colors.brandPrimary : colors.onSurfaceSecondary} />
                 <Text style={[hs.body, { flex: 1, color: colors.onSurface, fontWeight: "600" }]}>They know and agree, or I&apos;m their guardian</Text>
-              </Pressable>
-              <Pressable style={[hs.primary, (!agreed || busy) && { opacity: 0.5 }]} onPress={add} disabled={!agreed || busy} testID="care-save">
-                {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Add</Text>}
-              </Pressable>
-              <Pressable style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }} onPress={() => setAdding(false)} testID="care-cancel"><Text style={hs.body}>Cancel</Text></Pressable>
+              </Tap>
+              <Tap style={[hs.primary, (!agreed || busy) && { opacity: 0.5 }]} onPress={add} disabled={!agreed || busy} testID="care-save">
+                {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Adding…</Text></View> : <Text style={hs.primaryText}>Add</Text>}
+              </Tap>
+              <Tap style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }} onPress={() => setAdding(false)} testID="care-cancel"><Text style={hs.body}>Cancel</Text></Tap>
             </View>
           ) : (
-            <Pressable style={hs.secondary} onPress={() => setAdding(true)} testID="care-add">
+            <Tap style={hs.secondary} onPress={() => setAdding(true)} testID="care-add">
               <Ionicons name="person-add-outline" size={18} color={colors.onSurface} />
               <Text style={hs.secondaryText}>Add someone</Text>
-            </Pressable>
+            </Tap>
           )}
         </ScrollView>
       </KeyboardAvoidingView>
 
       <Modal visible={!!renaming} transparent animationType="slide" onRequestClose={() => setRenaming(null)}>
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.35)" }}>
-          <Pressable style={{ flex: 1 }} onPress={() => setRenaming(null)} />
+          <Tap style={{ flex: 1 }} onPress={() => setRenaming(null)} />
           <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.xl, gap: spacing.md }} testID="care-rename-sheet">
             <Text style={hs.h}>Rename</Text>
             <TextInput style={hs.input} value={newName} onChangeText={setNewName} autoFocus testID="care-rename-input" />
-            <Pressable style={[hs.primary, busy && { opacity: 0.5 }]} onPress={rename} disabled={busy} testID="care-rename-save">
-              {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Save</Text>}
-            </Pressable>
+            <Tap style={[hs.primary, busy && { opacity: 0.5 }]} onPress={rename} disabled={busy} testID="care-rename-save">
+              {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Saving…</Text></View> : <Text style={hs.primaryText}>Save</Text>}
+            </Tap>
           </View>
         </KeyboardAvoidingView>
       </Modal>

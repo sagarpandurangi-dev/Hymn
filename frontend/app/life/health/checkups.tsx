@@ -1,5 +1,7 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, Modal, ScrollView, Text, View, RefreshControl } from "react-native";
+import useRefresh from "@/src/components/ui/useRefresh";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 
@@ -9,6 +11,7 @@ import DateTimeField from "@/src/components/DateTimeField";
 import { HealthHeader, hs } from "@/src/components/health/ui";
 import { todayIso } from "@/src/lib/habits";
 import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const ORDER = ["overdue", "never", "due_soon", "ok"];
 const STATUS: Record<string, { label: string; color: string }> = {
@@ -40,6 +43,7 @@ export default function CheckupsScreen() {
       setError((e as ApiError).message || "Couldn't load your check-ups.");
     }
   }, []);
+  const refresh = useRefresh(load);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const markDone = async () => {
@@ -61,16 +65,16 @@ export default function CheckupsScreen() {
   return (
     <SafeAreaView style={hs.safe} edges={["top", "bottom"]} testID="checkups-screen">
       <HealthHeader title="Check-ups" testID="checkups" />
-      <ScrollView contentContainerStyle={hs.scroll}>
-        {!data ? (error ? <Text style={hs.error}>{error}</Text> : <ActivityIndicator color={colors.onSurfaceTertiary} />) : (
+      <ScrollView refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />} contentContainerStyle={hs.scroll}>
+        {!data ? (error ? <Text style={hs.error}>{error}</Text> : <SkeletonScreen kind="list" header={false} />) : (
           <>
             {data.rules_reviewed === false ? <DraftNote /> : null}
             {error ? <Text style={hs.error}>{error}</Text> : null}
             {missing.length > 0 ? (
-              <Pressable style={[hs.card, { flexDirection: "row", alignItems: "center", gap: spacing.sm }]} onPress={() => router.push("/life/health/settings" as any)} testID="checkups-missing-profile">
+              <Tap style={[hs.card, { flexDirection: "row", alignItems: "center", gap: spacing.sm }]} onPress={() => router.push("/life/health/settings" as any)} testID="checkups-missing-profile">
                 <Text style={[hs.body, { flex: 1, color: colors.onSurface }]}>Add your date of birth and sex for a better list.</Text>
                 <Text style={[hs.body, { color: colors.brandPrimary, fontWeight: "700" }]}>Add</Text>
-              </Pressable>
+              </Tap>
             ) : null}
             {checks.map((c) => {
               const st = STATUS[c.status] ?? STATUS.never;
@@ -89,9 +93,9 @@ export default function CheckupsScreen() {
                   <Text style={hs.muted}>
                     {[c.last_done ? `Last done ${niceDay(c.last_done)}` : "Not recorded yet", c.next_due ? `Next due ${niceDay(c.next_due)}` : ""].filter(Boolean).join(" · ")}
                   </Text>
-                  <Pressable style={[hs.chip, { alignSelf: "flex-start", minHeight: 36 }]} onPress={() => { setDate(todayIso()); setDoneFor(c); }} testID={`checkup-done-${c.key}`}>
+                  <Tap style={[hs.chip, { alignSelf: "flex-start", minHeight: 36 }]} onPress={() => { setDate(todayIso()); setDoneFor(c); }} testID={`checkup-done-${c.key}`}>
                     <Text style={hs.chipText}>Done</Text>
-                  </Pressable>
+                  </Tap>
                 </View>
               );
             })}
@@ -102,13 +106,13 @@ export default function CheckupsScreen() {
 
       <Modal visible={!!doneFor} transparent animationType="slide" onRequestClose={() => setDoneFor(null)}>
         <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.35)" }}>
-          <Pressable style={{ flex: 1 }} onPress={() => setDoneFor(null)} />
+          <Tap style={{ flex: 1 }} onPress={() => setDoneFor(null)} />
           <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.xl, gap: spacing.md }} testID="checkup-done-sheet">
             <Text style={hs.h}>When was your {String(doneFor?.label ?? "").toLowerCase()}?</Text>
             <DateTimeField mode="date" value={date} onChange={setDate} testID="checkup-done-date" />
-            <Pressable style={[hs.primary, busy && { opacity: 0.5 }]} onPress={markDone} disabled={busy || !date} testID="checkup-done-save">
-              {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Save</Text>}
-            </Pressable>
+            <Tap style={[hs.primary, busy && { opacity: 0.5 }]} onPress={markDone} disabled={busy || !date} testID="checkup-done-save">
+              {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Saving…</Text></View> : <Text style={hs.primaryText}>Save</Text>}
+            </Tap>
           </View>
         </View>
       </Modal>

@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -7,7 +8,11 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import { api, ApiError } from "@/src/lib/api";
 import UIText from "@/src/components/ui/Text";
 import HeaderAvatar from "@/src/components/HeaderAvatar";
+import Appear from "@/src/components/ui/Appear";
+import CountUp from "@/src/components/ui/CountUp";
+import Meter from "@/src/components/ui/Meter";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const p2 = (n: number) => String(n).padStart(2, "0");
 const iso = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
@@ -71,18 +76,18 @@ function Summary({ spent, areas }: { spent: any; areas: any[] }) {
   );
 }
 
-function AreaBar({ a, max }: { a: any; max: number }) {
+function AreaBar({ a, max, index }: { a: any; max: number; index: number }) {
   const actual = Number(a.actual_hours ?? 0);
   const planned = Number(a.planned_hours ?? 0);
   return (
-    <View style={styles.barRow} testID={`week-bar-${a.area}`}>
+    <Appear index={index} style={styles.barRow} testID={`week-bar-${a.area}`}>
       <UIText style={styles.barName} numberOfLines={1}>{a.label ?? a.area}</UIText>
       <View style={styles.track}>
-        <View style={[styles.fill, { width: `${Math.min(100, (actual / max) * 100)}%`, backgroundColor: AREA_TINT[a.area] ?? colors.onSurfaceTertiary }]} />
+        <Meter pct={(actual / max) * 100} style={[styles.fill, { backgroundColor: AREA_TINT[a.area] ?? colors.onSurfaceTertiary }]} />
         {planned ? <View style={[styles.mark, { left: `${Math.min(100, (planned / max) * 100)}%` }]} /> : null}
       </View>
-      <UIText style={styles.barHours} color={colors.onSurfaceSecondary}>{h(actual)}</UIText>
-    </View>
+      <CountUp style={styles.barHours} color={colors.onSurfaceSecondary} value={h(actual)} />
+    </Appear>
   );
 }
 
@@ -145,27 +150,27 @@ export default function MyWeekScreen() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.header}>
         {router.canGoBack() ? (
-          <Pressable onPress={() => router.back()} hitSlop={12} style={styles.iconBtn} testID="week-back" accessibilityLabel="Back">
+          <Tap onPress={() => router.back()} hitSlop={12} style={styles.iconBtn} testID="week-back" accessibilityLabel="Back">
             <Ionicons name="chevron-back" size={22} color={colors.onSurfaceSecondary} />
-          </Pressable>
+          </Tap>
         ) : null}
-        <Pressable onPress={() => shift(-7)} style={styles.iconBtn} testID="week-prev" accessibilityLabel="Previous week">
+        <Tap onPress={() => shift(-7)} style={styles.iconBtn} testID="week-prev" accessibilityLabel="Previous week">
           <Ionicons name="chevron-back-outline" size={18} color={colors.onSurfaceTertiary} />
-        </Pressable>
+        </Tap>
         <UIText color={colors.onSurfaceSecondary} testID="week-range">
           {data ? weekRange(data.week_start, data.week_end) : "This week"}
         </UIText>
-        <Pressable onPress={() => shift(7)} style={styles.iconBtn} testID="week-next" accessibilityLabel="Next week">
+        <Tap onPress={() => shift(7)} style={styles.iconBtn} testID="week-next" accessibilityLabel="Next week">
           <Ionicons name="chevron-forward-outline" size={18} color={colors.onSurfaceTertiary} />
-        </Pressable>
+        </Tap>
         <View style={{ flex: 1 }} />
         <HeaderAvatar />
       </View>
 
-      {loading ? <ActivityIndicator style={{ marginTop: spacing.xxl }} color={colors.brandPrimary} /> : (
+      {loading ? <SkeletonScreen kind="cards" header={false} /> : (
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(weekStart); setRefreshing(false); }} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(weekStart); setRefreshing(false); }} />}
         >
           {error ? <Text style={styles.error} testID="week-error">{error}</Text> : null}
           {data ? (
@@ -186,16 +191,16 @@ export default function MyWeekScreen() {
                 </UIText>
               ) : null}
               <View style={{ gap: spacing.lg }}>
-                {areas.map((a) => (
-                  <AreaBar key={a.area} a={a} max={Math.max(1, ...areas.map((x) => Math.max(Number(x.actual_hours ?? 0), Number(x.planned_hours ?? 0))))} />
+                {areas.map((a, i) => (
+                  <AreaBar key={a.area} index={i} a={a} max={Math.max(1, ...areas.map((x) => Math.max(Number(x.actual_hours ?? 0), Number(x.planned_hours ?? 0))))} />
                 ))}
               </View>
-              <Pressable onPress={() => setFull((f) => !f)} style={styles.fullLink} testID="week-see-full">
+              <Tap onPress={() => setFull((f) => !f)} style={styles.fullLink} testID="week-see-full">
                 <UIText color={colors.onSurfaceSecondary}>{full ? "Hide the full 168 hours" : "See the full 168 hours →"}</UIText>
-              </Pressable>
-              <Pressable onPress={() => router.push("/(tabs)/timeline")} style={styles.fullLink} testID="week-timeline-link">
+              </Tap>
+              <Tap onPress={() => router.push("/(tabs)/timeline")} style={styles.fullLink} testID="week-timeline-link">
                 <UIText color={colors.onSurfaceSecondary}>Your timeline →</UIText>
-              </Pressable>
+              </Tap>
               {full ? (<>
               <Section title={`Commitments · out of ${h(total)}`} testID="week-commitments">
                 <View style={styles.bar}>
@@ -230,7 +235,7 @@ export default function MyWeekScreen() {
                   const isOpen = open === a.area;
                   return (
                     <View key={a.area}>
-                      <Pressable onPress={lines.length ? () => setOpen(isOpen ? null : a.area) : undefined} style={styles.tRow} testID={`week-area-${a.area}`}>
+                      <Tap onPress={lines.length ? () => setOpen(isOpen ? null : a.area) : undefined} style={styles.tRow} testID={`week-area-${a.area}`}>
                         <View style={[styles.tArea, styles.areaCell]}>
                           {lines.length ? <Ionicons name={isOpen ? "chevron-down" : "chevron-forward"} size={12} color={colors.onSurfaceSecondary} /> : null}
                           <Text style={styles.areaText}>{a.label ?? a.area}</Text>
@@ -238,7 +243,7 @@ export default function MyWeekScreen() {
                         <Text style={styles.tNum}>{h(a.planned_hours)}</Text>
                         <Text style={styles.tNum}>{h(a.actual_hours)}</Text>
                         <Text style={[styles.tNum, gapBad(a.area, a.gap_hours) && styles.bad]} testID={`week-gap-${a.area}`}>{signed(a.gap_hours)}</Text>
-                      </Pressable>
+                      </Tap>
                       {isOpen ? lines.map((l, j) => (
                         <View key={j} style={[styles.tRow, styles.lineRow]} testID={`week-line-${a.area}-${j}`}>
                           <Text style={[styles.tArea, styles.lineText]} numberOfLines={2}>{l.label}</Text>

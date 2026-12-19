@@ -1,18 +1,12 @@
 import React, { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { Stack, useRouter } from "expo-router";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import { useAuth } from "@/src/lib/AuthContext";
 import type { PostCreationDecompositionPreference } from "@/src/lib/AuthContext";
+import Tap from "@/src/components/ui/Tap";
 
 const OPTIONS: { value: PostCreationDecompositionPreference; label: string; description: string }[] = [
   {
@@ -56,9 +50,9 @@ export default function DecompositionSettingsScreen() {
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="decomposition-back">
+        <Tap onPress={() => router.back()} hitSlop={12} testID="decomposition-back">
           <Ionicons name="chevron-back" size={24} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         <Text style={styles.headerTitle}>Planning after creation</Text>
         <View style={{ width: 24 }} />
       </View>
@@ -73,7 +67,7 @@ export default function DecompositionSettingsScreen() {
           const selected = current === opt.value;
           const loading = busy === opt.value;
           return (
-            <Pressable
+            <Tap
               key={opt.value}
               onPress={() => pick(opt.value)}
               disabled={!!busy}
@@ -90,7 +84,7 @@ export default function DecompositionSettingsScreen() {
                 <Text style={styles.optionDescription}>{opt.description}</Text>
               </View>
               {loading ? <ActivityIndicator color={colors.brandPrimary} /> : null}
-            </Pressable>
+            </Tap>
           );
         })}
 

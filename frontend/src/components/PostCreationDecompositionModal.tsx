@@ -1,13 +1,8 @@
 import React from "react";
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Modal, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { colors, spacing, radius, fonts, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export type DecompositionChoice = "decompose" | "skip";
 
@@ -54,7 +49,7 @@ export function PostCreationDecompositionModal({
             Would you like Hymn to break this into outcomes, tasks, dependencies and resource requirements now?
           </Text>
 
-          <Pressable
+          <Tap
             onPress={() => {
               if (disabled) return;
               onRememberChange(!remember);
@@ -70,25 +65,25 @@ export function PostCreationDecompositionModal({
               color={remember ? colors.brandPrimary : colors.onSurfaceSecondary}
             />
             <Text style={styles.rememberText}>Remember this choice</Text>
-          </Pressable>
+          </Tap>
 
           <View style={styles.actionsRow}>
-            <Pressable
+            <Tap
               onPress={() => onChoose("skip")}
               disabled={disabled}
               style={[styles.secondaryBtn, disabled && styles.btnDisabled]}
               testID="pcdm-skip"
             >
               <Text style={styles.secondaryBtnText}>Skip for now</Text>
-            </Pressable>
-            <Pressable
+            </Tap>
+            <Tap
               onPress={() => onChoose("decompose")}
               disabled={disabled}
               style={[styles.primaryBtn, disabled && styles.btnDisabled]}
               testID="pcdm-decompose"
             >
               <Text style={styles.primaryBtnText}>Break it down now</Text>
-            </Pressable>
+            </Tap>
           </View>
 
           {errorMessage ? (

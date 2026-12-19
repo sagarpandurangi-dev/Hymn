@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 
@@ -41,7 +42,7 @@ export default function ProgressScreen() {
     <SafeAreaView style={hs.safe} edges={["top", "bottom"]} testID="progress-screen">
       <HealthHeader title="90-day report" testID="progress" />
       <ScrollView contentContainerStyle={hs.scroll}>
-        {!data ? (error ? <Text style={hs.error}>{error}</Text> : <ActivityIndicator color={colors.onSurfaceTertiary} />) : (
+        {!data ? (error ? <Text style={hs.error}>{error}</Text> : <SkeletonScreen kind="cards" header={false} />) : (
           <>
             {data.rules_reviewed === false ? <DraftNote /> : null}
             {data.start && !complete ? (

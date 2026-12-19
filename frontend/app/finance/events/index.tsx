@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { statusWords } from "@/src/lib/format";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, RefreshControl } from "react-native";
+import useRefresh from "@/src/components/ui/useRefresh";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -9,6 +11,7 @@ import { FoldAmount, FoldCard, FoldRow, FoldSectionHeader, foldPageStyle } from 
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { dateLabel, formatMoney } from "@/src/lib/finance/format";
 import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function EventsList() {
   const router = useRouter();
@@ -28,14 +31,15 @@ export default function EventsList() {
     } catch { /* ignore */ }
     setLoading(false);
   }, []);
+  const refresh = useRefresh(load);
 
   useEffect(() => { load(); }, [load]);
 
   return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Actual events" subtitle={`${rows.length} recorded`} />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
-        <ScrollView contentContainerStyle={styles.scroll}>
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
+        <ScrollView refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />} contentContainerStyle={styles.scroll}>
           {dedupe.length > 0 && (
             <View>
               <FoldSectionHeader label={`${dedupe.length} possible duplicate${dedupe.length === 1 ? "" : "s"}`} hint="Review before they count twice" />
@@ -49,12 +53,12 @@ export default function EventsList() {
                       </>
                     ) : null}
                     <View style={styles.dedupeActions}>
-                      <Pressable style={styles.smallBtn} onPress={async () => { await api.resolveDedupe(d.id, "same", d.event_a_id); load(); }} testID={`dedupe-same-${d.id}`}>
+                      <Tap style={styles.smallBtn} onPress={async () => { await api.resolveDedupe(d.id, "same", d.event_a_id); load(); }} testID={`dedupe-same-${d.id}`}>
                         <Text style={styles.smallBtnText}>Same</Text>
-                      </Pressable>
-                      <Pressable style={styles.smallBtnGhost} onPress={async () => { await api.resolveDedupe(d.id, "different"); load(); }} testID={`dedupe-diff-${d.id}`}>
+                      </Tap>
+                      <Tap style={styles.smallBtnGhost} onPress={async () => { await api.resolveDedupe(d.id, "different"); load(); }} testID={`dedupe-diff-${d.id}`}>
                         <Text style={styles.smallBtnGhostText}>Different</Text>
-                      </Pressable>
+                      </Tap>
                     </View>
                   </View>
                 ))}

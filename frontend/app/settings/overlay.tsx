@@ -1,5 +1,6 @@
+import Tap from "@/src/components/ui/Tap";
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -59,9 +60,9 @@ export default function OverlaySettingsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]} testID="overlay-settings-screen">
       <View style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} testID="overlay-back" hitSlop={12}>
+        <Tap onPress={() => router.back()} testID="overlay-back" hitSlop={12}>
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         <Text style={styles.headerTitle}>Quick Check-in Overlay</Text>
         <View style={{ width: 22 }} />
       </View>
@@ -85,16 +86,16 @@ export default function OverlaySettingsScreen() {
 
         {capable && (
           <>
-            <Pressable style={styles.cta} onPress={onPrepare} testID="overlay-request-button">
+            <Tap style={styles.cta} onPress={onPrepare} testID="overlay-request-button">
               <Text style={styles.ctaText}>Prepare permission</Text>
-            </Pressable>
+            </Tap>
             <View style={styles.debugRow}>
-              <Pressable style={styles.debugBtn} onPress={onMarkEnabled} testID="overlay-mark-enabled">
+              <Tap style={styles.debugBtn} onPress={onMarkEnabled} testID="overlay-mark-enabled">
                 <Text style={styles.debugText}>Mark enabled</Text>
-              </Pressable>
-              <Pressable style={styles.debugBtn} onPress={onMarkDisabled} testID="overlay-mark-disabled">
+              </Tap>
+              <Tap style={styles.debugBtn} onPress={onMarkDisabled} testID="overlay-mark-disabled">
                 <Text style={styles.debugText}>Mark disabled</Text>
-              </Pressable>
+              </Tap>
             </View>
           </>
         )}

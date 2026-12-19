@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import WelcomeShell, { StepNav } from "./WelcomeShell";
 import Chips from "./Chips";
@@ -7,6 +7,7 @@ import { api, ApiError } from "@/src/lib/api";
 import { getSaved, markSaved } from "@/src/lib/welcome";
 import { formStyles as fs } from "@/src/lib/formStyles";
 import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const RELATIONS = ["mother", "father", "spouse", "partner", "child", "sibling", "friend", "other"].map((r) => ({
   value: r, label: r[0].toUpperCase() + r.slice(1),
@@ -37,23 +38,23 @@ function PersonRow({ row, index, onChange }: { row: Row; index: number; onChange
           <Text style={fs.label}>Birthday (optional)</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={fs.chipRow}>
             {MONTHS.map((m, i) => (
-              <Pressable key={m} onPress={() => onChange({ ...row, month: i + 1, day: row.day && row.day > DAYS_IN[i] ? null : row.day })} style={[fs.chip, row.month === i + 1 && fs.chipSelected]} testID={`welcome-person-${index}-month-${i + 1}`}>
+              <Tap key={m} onPress={() => onChange({ ...row, month: i + 1, day: row.day && row.day > DAYS_IN[i] ? null : row.day })} style={[fs.chip, row.month === i + 1 && fs.chipSelected]} testID={`welcome-person-${index}-month-${i + 1}`}>
                 <Text style={[fs.chipText, row.month === i + 1 && fs.chipTextSelected]}>{m}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </ScrollView>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[fs.chipRow, { marginTop: spacing.sm }]}>
             {Array.from({ length: maxDay }, (_, i) => i + 1).map((d) => (
-              <Pressable key={d} onPress={() => onChange({ ...row, day: d })} style={[fs.chip, { paddingHorizontal: spacing.md }, row.day === d && fs.chipSelected]} testID={`welcome-person-${index}-day-${d}`}>
+              <Tap key={d} onPress={() => onChange({ ...row, day: d })} style={[fs.chip, { paddingHorizontal: spacing.md }, row.day === d && fs.chipSelected]} testID={`welcome-person-${index}-day-${d}`}>
                 <Text style={[fs.chipText, row.day === d && fs.chipTextSelected]}>{d}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </ScrollView>
         </>
       ) : (
-        <Pressable onPress={() => onChange({ ...row, showBirthday: true })} style={styles.link} testID={`welcome-person-${index}-add-birthday`}>
+        <Tap onPress={() => onChange({ ...row, showBirthday: true })} style={styles.link} testID={`welcome-person-${index}-add-birthday`}>
           <Text style={styles.linkText}>+ Add birthday</Text>
-        </Pressable>
+        </Tap>
       )}
     </View>
   );
@@ -113,9 +114,9 @@ export default function PeopleStep({ nav }: { nav: StepNav }) {
         <View style={{ gap: spacing.lg }}>
           {rows.map((r, i) => <PersonRow key={i} row={r} index={i} onChange={(nr) => update(i, nr)} />)}
           {rows.length < 3 ? (
-            <Pressable onPress={() => setRows([...rows, emptyRow()])} style={styles.link} testID="welcome-person-add">
+            <Tap onPress={() => setRows([...rows, emptyRow()])} style={styles.link} testID="welcome-person-add">
               <Text style={styles.linkText}>+ Add another person</Text>
-            </Pressable>
+            </Tap>
           ) : null}
         </View>
       )}

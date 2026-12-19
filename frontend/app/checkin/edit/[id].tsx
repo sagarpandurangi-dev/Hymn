@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import Shake from "@/src/components/ui/Shake";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -7,6 +9,7 @@ import { colors, spacing } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
 import DateTimeField from "@/src/components/DateTimeField";
 import DurationPicker, { DURATION_REQUIRED } from "@/src/components/DurationPicker";
+import Tap from "@/src/components/ui/Tap";
 
 export default function EditCheckinScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -46,12 +49,12 @@ export default function EditCheckinScreen() {
     finally { setBusy(false); }
   };
 
-  if (loading) return <SafeAreaView style={s.safe}><View style={s.center}><ActivityIndicator color={colors.brandPrimary} /></View></SafeAreaView>;
+  if (loading) return <SafeAreaView style={s.safe}><View style={s.center}><SkeletonScreen kind="detail" header={false} /></View></SafeAreaView>;
 
   return (
     <SafeAreaView style={s.safe} edges={["top", "bottom"]}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} testID="edit-checkin-cancel" hitSlop={12}><Text style={s.cancel}>Cancel</Text></Pressable>
+        <Tap onPress={() => router.back()} testID="edit-checkin-cancel" hitSlop={12}><Text style={s.cancel}>Cancel</Text></Tap>
         <Text style={s.headerTitle}>Edit Check-in</Text>
         <View style={{ width: 56 }} />
       </View>
@@ -74,12 +77,12 @@ export default function EditCheckinScreen() {
           <TextInput style={s.notes} value={notes} onChangeText={setNotes} multiline textAlignVertical="top" testID="edit-checkin-notes-input" />
           <Text style={s.label}>Attachment</Text>
           <TextInput style={s.input} value={attachment} onChangeText={setAttachment} testID="edit-checkin-attachment-input" />
-          {error ? <Text style={s.errorText} testID="edit-checkin-error">{error}</Text> : null}
+          <Shake error={error} testID="edit-checkin-error" />
         </ScrollView>
         <View style={s.footer}>
-          <Pressable style={[s.cta, busy && s.ctaDisabled]} onPress={onSave} disabled={busy} testID="edit-checkin-save-button">
-            {busy ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={s.ctaText}>Save changes</Text>}
-          </Pressable>
+          <Tap style={[s.cta, busy && s.ctaDisabled]} onPress={onSave} disabled={busy} testID="edit-checkin-save-button">
+            {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onSurfaceInverse} /><Text style={s.ctaText}>Saving…</Text></View> : <Text style={s.ctaText}>Save changes</Text>}
+          </Tap>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

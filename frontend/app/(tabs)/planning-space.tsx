@@ -1,14 +1,7 @@
 import { useCallback, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { formatDay, statusWords } from "@/src/lib/format";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -19,6 +12,7 @@ import {
   PlanningSpaceTarget,
 } from "@/src/lib/api";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 let planningSpaceCache: PlanningSpaceResponse | null = null;
 
@@ -81,7 +75,7 @@ export default function PlanningSpaceScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={["top"]}>
         <View style={styles.centerFill}>
-          <ActivityIndicator color={colors.brandPrimary} />
+          <SkeletonScreen kind="cards" header={false} />
           <Text style={styles.loadingText}>Bringing your plans together…</Text>
         </View>
       </SafeAreaView>
@@ -95,7 +89,7 @@ export default function PlanningSpaceScreen() {
         <View style={styles.errorFill}>
           <Text style={styles.header}>Planning</Text>
           <Text style={styles.errorText}>{error}</Text>
-          <Pressable
+          <Tap
             style={({ pressed }) => [styles.retryButton, pressed && { opacity: 0.85 }]}
             onPress={() => {
               void load("focus");
@@ -103,7 +97,7 @@ export default function PlanningSpaceScreen() {
             testID="planning-space-retry"
           >
             <Text style={styles.retryButtonText}>Try again</Text>
-          </Pressable>
+          </Tap>
         </View>
       </SafeAreaView>
     );
@@ -114,7 +108,7 @@ export default function PlanningSpaceScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={["top"]}>
         <View style={styles.centerFill}>
-          <ActivityIndicator color={colors.brandPrimary} />
+          <SkeletonScreen kind="cards" header={false} />
           <Text style={styles.loadingText}>Bringing your plans together…</Text>
         </View>
       </SafeAreaView>
@@ -148,12 +142,11 @@ export default function PlanningSpaceScreen() {
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
-          <RefreshControl
+          <RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]}
             refreshing={refreshing}
             onRefresh={() => {
               void load("refresh");
             }}
-            tintColor={colors.brandPrimary}
           />
         }
       >
@@ -165,7 +158,7 @@ export default function PlanningSpaceScreen() {
         {error !== null && (
           <View style={styles.inlineErrorBanner}>
             <Text style={styles.inlineErrorText}>{error}</Text>
-            <Pressable
+            <Tap
               style={({ pressed }) => [styles.inlineRetryButton, pressed && { opacity: 0.85 }]}
               onPress={() => {
                 void load("focus");
@@ -173,7 +166,7 @@ export default function PlanningSpaceScreen() {
               testID="planning-space-inline-retry"
             >
               <Text style={styles.inlineRetryButtonText}>Retry</Text>
-            </Pressable>
+            </Tap>
           </View>
         )}
 
@@ -312,7 +305,7 @@ export default function PlanningSpaceScreen() {
             {data.targets.map((target) => {
               const kind = target.target_type === "goal" ? "Goal" : "Project";
               return (
-                <Pressable
+                <Tap
                   key={`${target.target_type}-${target.target_id}`}
                   style={({ pressed }) => [styles.targetCard, pressed && { opacity: 0.85 }]}
                   onPress={() => openTarget(target)}
@@ -355,7 +348,7 @@ export default function PlanningSpaceScreen() {
                       {target.active_plan_required_checkin_count} required check-in(s)
                     </Text>
                   </View>
-                </Pressable>
+                </Tap>
               );
             })}
           </View>

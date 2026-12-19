@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import Shake from "@/src/components/ui/Shake";
 import { formatMoney as fmtMoney } from "@/src/lib/format";
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import Switch from "@/src/components/ui/Switch";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
@@ -13,6 +15,7 @@ import { FoldAmount, FoldCard, FoldPill, FoldRow, foldPageStyle } from "@/src/co
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { dateLabel, formatMoney, stateLabel } from "@/src/lib/finance/format";
 import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const PRIORITIES = ["low", "medium", "high", "critical"];
 
@@ -176,9 +179,9 @@ export default function NewCommitment() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.label}>CURRENCY</Text>
-                <Pressable style={styles.input} onPress={() => setPickerOpen(true)} testID="fc-currency">
+                <Tap style={styles.input} onPress={() => setPickerOpen(true)} testID="fc-currency">
                   <Text style={{ color: financeColors.ink }}>{CURRENCY_LABEL(currency)}</Text>
-                </Pressable>
+                </Tap>
               </View>
             </View>
             <Text style={styles.label}>DUE DATE</Text>
@@ -186,9 +189,9 @@ export default function NewCommitment() {
             <Text style={styles.label}>PRIORITY</Text>
             <View style={styles.chipRow}>
               {PRIORITIES.map((p) => (
-                <Pressable key={p} style={[styles.chip, priority === p && styles.chipSel]} onPress={() => setPriority(p)} testID={`fc-priority-${p}`}>
+                <Tap key={p} style={[styles.chip, priority === p && styles.chipSel]} onPress={() => setPriority(p)} testID={`fc-priority-${p}`}>
                   <Text style={[styles.chipText, priority === p && styles.chipTextSel]}>{p}</Text>
-                </Pressable>
+                </Tap>
               ))}
             </View>
             <View style={styles.switchRow}>
@@ -208,10 +211,10 @@ export default function NewCommitment() {
             ) : null}
           </FoldCard>
 
-          {error ? <Text style={styles.error}>{error}</Text> : null}
-          <Pressable onPress={startAssessment} disabled={saving} style={[styles.cta, saving && { opacity: 0.5 }]} testID="fc-continue">
+          <Shake error={error} />
+          <Tap onPress={startAssessment} disabled={saving} style={[styles.cta, saving && { opacity: 0.5 }]} testID="fc-continue">
             <Text style={styles.ctaText}>{saving ? "Preparing…" : "Assess & reserve"}</Text>
-          </Pressable>
+          </Tap>
           <Text style={styles.note}>Nothing is reserved until you confirm on the assessment sheet.</Text>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -224,7 +227,7 @@ export default function NewCommitment() {
           <View style={styles.sheetCard}>
             <View style={styles.sheetHead}>
               <Text style={styles.sheetTitle}>Decision assessment</Text>
-              <Pressable onPress={editDraft} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Pressable>
+              <Tap onPress={editDraft} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Tap>
             </View>
             {assessment ? (
               <View style={{ gap: financeSpace.xs }}>
@@ -265,12 +268,12 @@ export default function NewCommitment() {
               </View>
             ) : null}
             <View style={{ flexDirection: "row", gap: financeSpace.sm, flexWrap: "wrap", marginTop: financeSpace.md }}>
-              <Pressable style={styles.secondary} onPress={editDraft} testID="fc-edit"><Text style={styles.secondaryText}>Edit</Text></Pressable>
-              <Pressable style={styles.secondary} onPress={openRebalance} testID="fc-rebalance"><Text style={styles.secondaryText}>Rebalance</Text></Pressable>
+              <Tap style={styles.secondary} onPress={editDraft} testID="fc-edit"><Text style={styles.secondaryText}>Edit</Text></Tap>
+              <Tap style={styles.secondary} onPress={openRebalance} testID="fc-rebalance"><Text style={styles.secondaryText}>Rebalance</Text></Tap>
               {assessment?.classification === "safe" ? (
-                <Pressable style={styles.primary} onPress={proceedReserve} testID="fc-confirm"><Text style={styles.primaryText}>Confirm & reserve</Text></Pressable>
+                <Tap style={styles.primary} onPress={proceedReserve} testID="fc-confirm"><Text style={styles.primaryText}>Confirm & reserve</Text></Tap>
               ) : (
-                <Pressable style={styles.warnBtn} onPress={() => setConfirmOverrideOpen(true)} testID="fc-proceed-anyway"><Text style={styles.warnBtnText}>Proceed anyway</Text></Pressable>
+                <Tap style={styles.warnBtn} onPress={() => setConfirmOverrideOpen(true)} testID="fc-proceed-anyway"><Text style={styles.warnBtnText}>Proceed anyway</Text></Tap>
               )}
             </View>
           </View>
@@ -283,7 +286,7 @@ export default function NewCommitment() {
           <View style={[styles.sheetCard, { maxHeight: "80%" }]}>
             <View style={styles.sheetHead}>
               <Text style={styles.sheetTitle}>Rebalance</Text>
-              <Pressable onPress={() => setRebalanceOpen(false)} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Pressable>
+              <Tap onPress={() => setRebalanceOpen(false)} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Tap>
             </View>
             <Text style={styles.sheetBody}>Select commitments to postpone or cancel. Nothing is applied until you confirm. Linked tasks stay active; cancel them separately if desired.</Text>
             <ScrollView style={{ maxHeight: 380 }} contentContainerStyle={{ gap: financeSpace.sm }}>
@@ -294,19 +297,19 @@ export default function NewCommitment() {
                     <Text style={styles.rebMeta}>{fmtMoney(r.amount, r.currency)} · due {dateLabel(r.due_date)} · {r.priority} · {r.fixed_or_flexible || "—"}</Text>
                   </View>
                   <View style={{ flexDirection: "row", gap: 6 }}>
-                    <Pressable style={[styles.chipSmall, rebalanceSel[r.id] === "postpone" && styles.chipSel]} onPress={() => setRebalanceSel((s) => ({ ...s, [r.id]: s[r.id] === "postpone" ? undefined : "postpone" }))}>
+                    <Tap style={[styles.chipSmall, rebalanceSel[r.id] === "postpone" && styles.chipSel]} onPress={() => setRebalanceSel((s) => ({ ...s, [r.id]: s[r.id] === "postpone" ? undefined : "postpone" }))}>
                       <Text style={[styles.chipText, rebalanceSel[r.id] === "postpone" && styles.chipTextSel]}>Postpone</Text>
-                    </Pressable>
-                    <Pressable style={[styles.chipSmall, rebalanceSel[r.id] === "cancel" && styles.chipDanger]} onPress={() => setRebalanceSel((s) => ({ ...s, [r.id]: s[r.id] === "cancel" ? undefined : "cancel" }))}>
+                    </Tap>
+                    <Tap style={[styles.chipSmall, rebalanceSel[r.id] === "cancel" && styles.chipDanger]} onPress={() => setRebalanceSel((s) => ({ ...s, [r.id]: s[r.id] === "cancel" ? undefined : "cancel" }))}>
                       <Text style={[styles.chipText, rebalanceSel[r.id] === "cancel" && { color: colors.onBrandPrimary }]}>Cancel</Text>
-                    </Pressable>
+                    </Tap>
                   </View>
                 </FoldCard>
               ))}
             </ScrollView>
-            <Pressable style={[styles.primary, saving && { opacity: 0.5 }]} disabled={saving} onPress={applyRebalance} testID="fc-apply-rebalance">
+            <Tap style={[styles.primary, saving && { opacity: 0.5 }]} disabled={saving} onPress={applyRebalance} testID="fc-apply-rebalance">
               <Text style={styles.primaryText}>Apply selected & re-assess</Text>
-            </Pressable>
+            </Tap>
           </View>
         </View>
       </Modal>
@@ -317,14 +320,14 @@ export default function NewCommitment() {
           <View style={styles.sheetCard}>
             <View style={styles.sheetHead}>
               <Text style={styles.sheetTitle}>Proceed with warning</Text>
-              <Pressable onPress={() => setConfirmOverrideOpen(false)} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Pressable>
+              <Tap onPress={() => setConfirmOverrideOpen(false)} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Tap>
             </View>
             <Text style={styles.sheetBody}>You are proceeding despite a {assessment?.classification === "warning" ? "warning" : "severe risk"} in the forecast. The exact assessment, forecast snapshot and confidence will be logged. Your choice remains final.</Text>
             <Text style={styles.label}>OPTIONAL COMMENT</Text>
             <TextInput value={overrideComment} onChangeText={setOverrideComment} multiline style={[styles.input, { minHeight: 60 }]} placeholder="Why are you proceeding?" placeholderTextColor={financeColors.inkFaint} testID="fc-override-comment" />
-            <Pressable style={[styles.warnBtn, saving && { opacity: 0.5 }]} disabled={saving} onPress={proceedWithOverride} testID="fc-override-confirm">
+            <Tap style={[styles.warnBtn, saving && { opacity: 0.5 }]} disabled={saving} onPress={proceedWithOverride} testID="fc-override-confirm">
               <Text style={styles.warnBtnText}>Confirm and reserve</Text>
-            </Pressable>
+            </Tap>
           </View>
         </KeyboardAvoidingView>
       </Modal>

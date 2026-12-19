@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { formatMoney as fmtMoney } from "@/src/lib/format";
 import { statusWords } from "@/src/lib/format";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -12,6 +13,7 @@ import { FoldCard, FoldRow, foldPageStyle } from "@/src/components/finance/foldU
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
 import { formatMoney } from "@/src/lib/finance/format";
 import { typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 // Correction 3: pending-event resolution journey.
 //
@@ -114,7 +116,7 @@ export default function PendingEventDetail() {
   if (loading || !ev) return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Pending event" />
-      <ActivityIndicator style={{ marginTop: 40 }} color={financeColors.ink} />
+      <SkeletonScreen kind="detail" header={false} />
     </SafeAreaView>
   );
 
@@ -133,21 +135,21 @@ export default function PendingEventDetail() {
         {ev.lifecycle_status !== "pending_deduplication" ? (
           <>
             <Text style={styles.label}>PAYING ACCOUNT</Text>
-            <Pressable style={styles.input} onPress={() => setAccountPickerOpen(true)} testID="pending-event-account">
+            <Tap style={styles.input} onPress={() => setAccountPickerOpen(true)} testID="pending-event-account">
               <Text style={{ color: accountId ? financeColors.ink : financeColors.inkFaint }}>{accountLabel}</Text>
-            </Pressable>
+            </Tap>
 
             <Text style={styles.label}>WHEN IT OCCURRED (DATE)</Text>
             <DateTimeField mode="date" value={eventDate} onChange={setEventDate} testID="pending-event-date" />
 
-            <Pressable style={[styles.primary, (!canSave || busy) && { opacity: 0.5 }]} onPress={save} disabled={!canSave || busy} testID="pending-event-save">
+            <Tap style={[styles.primary, (!canSave || busy) && { opacity: 0.5 }]} onPress={save} disabled={!canSave || busy} testID="pending-event-save">
               <Text style={styles.primaryText}>Save and apply</Text>
-            </Pressable>
+            </Tap>
           </>
         ) : (
-          <Pressable style={styles.primary} onPress={() => router.push("/finance/reconciliation")} testID="pending-event-open-dedupe">
+          <Tap style={styles.primary} onPress={() => router.push("/finance/reconciliation")} testID="pending-event-open-dedupe">
             <Text style={styles.primaryText}>Open deduplication</Text>
-          </Pressable>
+          </Tap>
         )}
       </ScrollView>
 

@@ -3,13 +3,15 @@
  * this always sends every field.
  */
 import { useState } from "react";
-import { ActivityIndicator, Pressable, Switch, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Text, TextInput, View } from "react-native";
+import Switch from "@/src/components/ui/Switch";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { api, ApiError } from "@/src/lib/api";
 import DateTimeField from "@/src/components/DateTimeField";
 import { hs, humanize } from "@/src/components/health/ui";
 import { colors, spacing } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Opt = { code: string; label: string };
 
@@ -19,9 +21,9 @@ function Chips({ options, value, onToggle, testPrefix }: { options: Opt[]; value
       {options.map((o) => {
         const on = value.includes(o.code);
         return (
-          <Pressable key={o.code} style={[hs.chip, on && hs.chipOn]} onPress={() => onToggle(o.code)} testID={`${testPrefix}-${o.code}`}>
+          <Tap key={o.code} style={[hs.chip, on && hs.chipOn]} onPress={() => onToggle(o.code)} testID={`${testPrefix}-${o.code}`}>
             <Text style={[hs.chipText, on && hs.chipTextOn]}>{o.label}</Text>
-          </Pressable>
+          </Tap>
         );
       })}
     </View>
@@ -36,17 +38,17 @@ function TagList({ value, onChange, placeholder, testID }: { value: string[]; on
     <View style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: "row", gap: spacing.sm }}>
         <TextInput style={[hs.input, { flex: 1 }]} value={text} onChangeText={setText} placeholder={placeholder} placeholderTextColor={colors.onSurfaceTertiary} onSubmitEditing={add} returnKeyType="done" testID={`${testID}-input`} />
-        <Pressable style={[hs.secondary, { paddingHorizontal: spacing.lg }]} onPress={add} testID={`${testID}-add`}>
+        <Tap style={[hs.secondary, { paddingHorizontal: spacing.lg }]} onPress={add} testID={`${testID}-add`}>
           <Text style={hs.secondaryText}>Add</Text>
-        </Pressable>
+        </Tap>
       </View>
       {value.length > 0 ? (
         <View style={hs.chipRow}>
           {value.map((v) => (
-            <Pressable key={v} style={[hs.chip, { flexDirection: "row", gap: 6 }]} onPress={() => onChange(value.filter((x) => x !== v))} testID={`${testID}-remove-${v}`}>
+            <Tap key={v} style={[hs.chip, { flexDirection: "row", gap: 6 }]} onPress={() => onChange(value.filter((x) => x !== v))} testID={`${testID}-remove-${v}`}>
               <Text style={hs.chipText}>{v}</Text>
               <Ionicons name="close" size={14} color={colors.onSurfaceSecondary} />
-            </Pressable>
+            </Tap>
           ))}
         </View>
       ) : null}
@@ -157,9 +159,9 @@ export default function HealthProfileForm({ initial, options, saveLabel, onSaved
       ) : null}
 
       {error ? <Text style={[hs.error, { marginTop: spacing.md }]} testID="health-profile-error">{error}</Text> : null}
-      <Pressable style={[hs.primary, { marginTop: spacing.xl }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="health-profile-save">
+      <Tap style={[hs.primary, { marginTop: spacing.xl }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="health-profile-save">
         {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>{saveLabel}</Text>}
-      </Pressable>
+      </Tap>
     </View>
   );
 }

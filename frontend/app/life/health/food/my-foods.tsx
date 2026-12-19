@@ -1,5 +1,8 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View, RefreshControl } from "react-native";
+import useRefresh from "@/src/components/ui/useRefresh";
+import Switch from "@/src/components/ui/Switch";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -7,6 +10,7 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 import { api, ApiError } from "@/src/lib/api";
 import { HealthHeader, hs } from "@/src/components/health/ui";
 import { colors, spacing } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const NUM_FIELDS: { key: string; label: string; required?: boolean }[] = [
   { key: "kcal", label: "Calories (kcal)", required: true },
@@ -59,6 +63,7 @@ export default function MyFoodsScreen() {
       setFoods([]);
     }
   }, []);
+  const refresh = useRefresh(load);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const set = (k: string, v: any) => setForm((f) => ({ ...f, [k]: v }));
@@ -96,7 +101,7 @@ export default function MyFoodsScreen() {
     <SafeAreaView style={hs.safe} edges={["top", "bottom"]} testID="my-foods-screen">
       <HealthHeader title="My foods" testID="my-foods" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView contentContainerStyle={hs.scroll} keyboardShouldPersistTaps="handled">
+        <ScrollView refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />} contentContainerStyle={hs.scroll} keyboardShouldPersistTaps="handled">
           <Text style={hs.body}>Foods you add here show up in search when you log a meal.</Text>
           {error ? <Text style={hs.error} testID="my-foods-error">{error}</Text> : null}
 
@@ -124,21 +129,21 @@ export default function MyFoodsScreen() {
                 <Text style={[hs.body, { color: colors.onSurface }]}>Fried</Text>
                 <Switch value={!!form.fried} onValueChange={(v) => set("fried", v)} testID="my-food-fried" />
               </View>
-              <Pressable style={[hs.primary, { marginTop: spacing.md }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="my-food-save">
-                {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Save</Text>}
-              </Pressable>
-              <Pressable style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }} onPress={() => setOpen(false)} testID="my-food-cancel">
+              <Tap style={[hs.primary, { marginTop: spacing.md }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="my-food-save">
+                {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Saving…</Text></View> : <Text style={hs.primaryText}>Save</Text>}
+              </Tap>
+              <Tap style={{ minHeight: 44, alignItems: "center", justifyContent: "center" }} onPress={() => setOpen(false)} testID="my-food-cancel">
                 <Text style={hs.body}>Cancel</Text>
-              </Pressable>
+              </Tap>
             </View>
           ) : (
-            <Pressable style={hs.secondary} onPress={() => setOpen(true)} testID="my-food-open-form">
+            <Tap style={hs.secondary} onPress={() => setOpen(true)} testID="my-food-open-form">
               <Ionicons name="add" size={18} color={colors.onSurface} />
               <Text style={hs.secondaryText}>Add a food</Text>
-            </Pressable>
+            </Tap>
           )}
 
-          {foods === null ? <ActivityIndicator color={colors.onSurfaceTertiary} /> : foods.length === 0 ? (
+          {foods === null ? <SkeletonScreen kind="list" header={false} /> : foods.length === 0 ? (
             <Text style={hs.muted} testID="my-foods-empty">No foods of your own yet.</Text>
           ) : (
             <View style={hs.card}>
@@ -148,9 +153,9 @@ export default function MyFoodsScreen() {
                     <Text style={[hs.body, { color: colors.onSurface, fontWeight: "600" }]}>{f.name}</Text>
                     <Text style={hs.muted}>1 {f.unit} · about {Math.round(Number(f.kcal) || 0)} kcal</Text>
                   </View>
-                  <Pressable onPress={() => remove(f)} hitSlop={10} style={hs.iconBtn} accessibilityLabel={`Delete ${f.name}`} testID={`my-food-delete-${f.id}`}>
+                  <Tap onPress={() => remove(f)} hitSlop={10} style={hs.iconBtn} accessibilityLabel={`Delete ${f.name}`} testID={`my-food-delete-${f.id}`}>
                     <Ionicons name="trash-outline" size={18} color={colors.onSurfaceSecondary} />
-                  </Pressable>
+                  </Tap>
                 </View>
               ))}
             </View>

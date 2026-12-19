@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 
@@ -36,7 +37,7 @@ export default function HealthDomainScreen() {
     <SafeAreaView style={hs.safe} edges={["top", "bottom"]} testID="health-domain-screen">
       <HealthHeader title={d?.label ?? "Health"} testID="health-domain" />
       <ScrollView contentContainerStyle={hs.scroll}>
-        {!dash ? (error ? <Text style={hs.error}>{error}</Text> : <ActivityIndicator color={colors.onSurfaceTertiary} />) : !d ? (
+        {!dash ? (error ? <Text style={hs.error}>{error}</Text> : <SkeletonScreen kind="detail" header={false} />) : !d ? (
           <Text style={hs.body}>This area isn&apos;t available.</Text>
         ) : (
           <>

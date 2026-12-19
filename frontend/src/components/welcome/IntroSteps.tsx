@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -9,6 +9,7 @@ import { api, ApiError } from "@/src/lib/api";
 import { FOCUS_AREAS_KEY } from "@/src/lib/welcome";
 import { formStyles as fs } from "@/src/lib/formStyles";
 import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const AREAS: { value: string; label: string; line: string; icon: React.ComponentProps<typeof Ionicons>["name"] }[] = [
   { value: "money", label: "Money", line: "Know what you can really spend.", icon: "wallet-outline" },
@@ -116,9 +117,9 @@ export function TimezoneStep({ nav }: { nav: StepNav }) {
     <WelcomeShell nav={nav} title="Your time zone" subtitle="So reminders arrive at the right time." primaryLabel="Continue" onPrimary={save} busy={busy} error={error}>
       <View style={styles.zoneRow}>
         <Text style={styles.zoneText} testID="welcome-timezone-value">{zone.replace(/_/g, " ")}</Text>
-        <Pressable onPress={() => setChanging(!changing)} hitSlop={12} style={styles.changeBtn} testID="welcome-timezone-change">
+        <Tap onPress={() => setChanging(!changing)} hitSlop={12} style={styles.changeBtn} testID="welcome-timezone-change">
           <Text style={styles.changeText}>{changing ? "Done" : "Change"}</Text>
-        </Pressable>
+        </Tap>
       </View>
       {changing ? (
         <View style={{ marginTop: spacing.md, gap: spacing.sm }}>
@@ -132,9 +133,9 @@ export function TimezoneStep({ nav }: { nav: StepNav }) {
             testID="welcome-timezone-search"
           />
           {zones.map((z) => (
-            <Pressable key={z} onPress={() => { setZone(z); setChanging(false); }} style={styles.zoneOption} testID={`welcome-timezone-option-${z}`}>
+            <Tap key={z} onPress={() => { setZone(z); setChanging(false); }} style={styles.zoneOption} testID={`welcome-timezone-option-${z}`}>
               <Text style={[styles.zoneOptionText, z === zone && { fontWeight: "700" }]}>{z.replace(/_/g, " ")}</Text>
-            </Pressable>
+            </Tap>
           ))}
         </View>
       ) : null}

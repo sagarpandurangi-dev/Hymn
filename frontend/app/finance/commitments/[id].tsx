@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { formatMoney as fmtMoney } from "@/src/lib/format";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -12,6 +13,7 @@ import { FoldAmount, FoldCard, FoldHero, FoldPill, FoldRow, FoldSectionHeader, f
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { dateLabel, formatMoney } from "@/src/lib/finance/format";
 import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Action = "complete" | "cancel" | "postpone" | "keep-active" | "allocate" | "payment" | null;
 
@@ -213,7 +215,7 @@ export default function CommitmentDetail() {
   if (loading || !c) return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Commitment" />
-      <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} />
+      <SkeletonScreen kind="detail" header={false} />
     </SafeAreaView>
   );
 
@@ -266,11 +268,11 @@ export default function CommitmentDetail() {
 
         {c.task_id ? (
           <FoldCard>
-            <Pressable style={styles.linkRow} onPress={() => router.push(`/tasks/${c.task_id}`)}>
+            <Tap style={styles.linkRow} onPress={() => router.push(`/tasks/${c.task_id}`)}>
               <Ionicons name="link-outline" size={14} color={financeColors.accent} />
               <Text style={styles.linkText}>View linked task</Text>
               <Ionicons name="chevron-forward" size={14} color={financeColors.inkFaint} style={{ marginLeft: "auto" }} />
-            </Pressable>
+            </Tap>
           </FoldCard>
         ) : null}
 
@@ -288,13 +290,13 @@ export default function CommitmentDetail() {
         ) : null}
 
         <View style={styles.actionsRow}>
-          {canReserve ? <Pressable style={styles.primary} disabled={busy} onPress={reserve} testID="fc-reserve"><Text style={styles.primaryText}>Reserve now</Text></Pressable> : null}
-          {canComplete ? <Pressable style={styles.primary} disabled={busy} onPress={() => setAction("complete")} testID="fc-complete-open"><Text style={styles.primaryText}>Complete</Text></Pressable> : null}
-          {canPayment ? <Pressable style={styles.secondary} disabled={busy} onPress={() => { pendingPaymentRef.current = null; setActualAmount(""); setAccountId(null); setAccountLabel("Choose account"); setAction("payment"); }} testID="fc-payment-open"><Text style={styles.secondaryText}>Record payment</Text></Pressable> : null}
-          {canAllocate ? <Pressable style={styles.secondary} disabled={busy} onPress={() => { allocateIdemKeyRef.current = null; setSelectedEventId(null); setAllocateAmount(""); setAction("allocate"); }} testID="fc-allocate-open"><Text style={styles.secondaryText}>Use existing transaction</Text></Pressable> : null}
-          {canPostpone ? <Pressable style={styles.secondary} disabled={busy} onPress={() => setAction("postpone")} testID="fc-postpone-open"><Text style={styles.secondaryText}>Postpone</Text></Pressable> : null}
-          {canKeepActive ? <Pressable style={styles.secondary} disabled={busy} onPress={() => run("keep-active")} testID="fc-keep-active"><Text style={styles.secondaryText}>Keep active</Text></Pressable> : null}
-          {canCancel ? <Pressable style={styles.danger} disabled={busy} onPress={() => setAction("cancel")} testID="fc-cancel-open"><Text style={styles.dangerText}>Cancel</Text></Pressable> : null}
+          {canReserve ? <Tap style={styles.primary} disabled={busy} onPress={reserve} testID="fc-reserve"><Text style={styles.primaryText}>Reserve now</Text></Tap> : null}
+          {canComplete ? <Tap style={styles.primary} disabled={busy} onPress={() => setAction("complete")} testID="fc-complete-open"><Text style={styles.primaryText}>Complete</Text></Tap> : null}
+          {canPayment ? <Tap style={styles.secondary} disabled={busy} onPress={() => { pendingPaymentRef.current = null; setActualAmount(""); setAccountId(null); setAccountLabel("Choose account"); setAction("payment"); }} testID="fc-payment-open"><Text style={styles.secondaryText}>Record payment</Text></Tap> : null}
+          {canAllocate ? <Tap style={styles.secondary} disabled={busy} onPress={() => { allocateIdemKeyRef.current = null; setSelectedEventId(null); setAllocateAmount(""); setAction("allocate"); }} testID="fc-allocate-open"><Text style={styles.secondaryText}>Use existing transaction</Text></Tap> : null}
+          {canPostpone ? <Tap style={styles.secondary} disabled={busy} onPress={() => setAction("postpone")} testID="fc-postpone-open"><Text style={styles.secondaryText}>Postpone</Text></Tap> : null}
+          {canKeepActive ? <Tap style={styles.secondary} disabled={busy} onPress={() => run("keep-active")} testID="fc-keep-active"><Text style={styles.secondaryText}>Keep active</Text></Tap> : null}
+          {canCancel ? <Tap style={styles.danger} disabled={busy} onPress={() => setAction("cancel")} testID="fc-cancel-open"><Text style={styles.dangerText}>Cancel</Text></Tap> : null}
         </View>
 
         <View>
@@ -324,7 +326,7 @@ export default function CommitmentDetail() {
           <View style={styles.sheetCard}>
             <View style={styles.sheetHead}>
               <Text style={styles.sheetTitle}>{action === "complete" ? "Complete" : action === "cancel" ? "Cancel" : action === "postpone" ? "Postpone" : action === "payment" ? "Record payment" : action === "allocate" ? "Use existing transaction" : ""}</Text>
-              <Pressable onPress={() => { allocateIdemKeyRef.current = null; pendingPaymentRef.current = null; setAction(null); }} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Pressable>
+              <Tap onPress={() => { allocateIdemKeyRef.current = null; pendingPaymentRef.current = null; setAction(null); }} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Tap>
             </View>
             {action === "complete" ? (
               <>
@@ -332,25 +334,25 @@ export default function CommitmentDetail() {
                 <Text style={styles.label}>ACTUAL AMOUNT ({c.currency})</Text>
                 <TextInput value={actualAmount} onChangeText={setActualAmount} keyboardType="decimal-pad" placeholder="0.00" placeholderTextColor={financeColors.inkFaint} style={styles.input} testID="fc-actual-amount" />
                 <Text style={styles.label}>PAYING ACCOUNT</Text>
-                <Pressable onPress={() => setAccountPickerOpen(true)} style={styles.input} testID="fc-account-select">
+                <Tap onPress={() => setAccountPickerOpen(true)} style={styles.input} testID="fc-account-select">
                   <Text style={{ ...typography.small, color: accountId ? financeColors.ink : financeColors.inkFaint }}>{accountLabel}</Text>
-                </Pressable>
+                </Tap>
                 {!accountId ? (
                   <Text style={{ ...typography.small, color: financeColors.inkFaint, marginTop: 4 }}>
                     Pick the {c.currency} asset account this money came out of. Completion is disabled until an eligible account is chosen.
                   </Text>
                 ) : null}
-                <Pressable style={[styles.primary, (busy || !accountId || !actualAmount) && { opacity: 0.5 }]} disabled={busy || !accountId || !actualAmount} onPress={() => run("complete")} testID="fc-complete-submit">
+                <Tap style={[styles.primary, (busy || !accountId || !actualAmount) && { opacity: 0.5 }]} disabled={busy || !accountId || !actualAmount} onPress={() => run("complete")} testID="fc-complete-submit">
                   <Text style={styles.primaryText}>Confirm completion</Text>
-                </Pressable>
+                </Tap>
               </>
             ) : null}
             {action === "cancel" ? (
               <>
                 <Text style={styles.sheetBody}>Cancelling releases any money still reserved for this commitment. Payments already recorded remain in your financial history and are not counted twice. The linked task, if any, stays active — cancel it separately if needed.</Text>
-                <Pressable style={[styles.danger, busy && { opacity: 0.5 }]} disabled={busy} onPress={() => run("cancel")} testID="fc-cancel-submit">
+                <Tap style={[styles.danger, busy && { opacity: 0.5 }]} disabled={busy} onPress={() => run("cancel")} testID="fc-cancel-submit">
                   <Text style={styles.dangerText}>Confirm cancel</Text>
-                </Pressable>
+                </Tap>
               </>
             ) : null}
             {action === "postpone" ? (
@@ -358,9 +360,9 @@ export default function CommitmentDetail() {
                 <Text style={styles.sheetBody}>Postponing keeps the reservation and moves the due date. Affected forecast months will be recalculated. The original due date remains in the audit trail.</Text>
                 <Text style={styles.label}>NEW DUE DATE</Text>
                 <DateTimeField mode="date" value={newDue} onChange={setNewDue} testID="fc-postpone-date" />
-                <Pressable style={[styles.primary, busy && { opacity: 0.5 }]} disabled={busy} onPress={() => run("postpone")} testID="fc-postpone-submit">
+                <Tap style={[styles.primary, busy && { opacity: 0.5 }]} disabled={busy} onPress={() => run("postpone")} testID="fc-postpone-submit">
                   <Text style={styles.primaryText}>Confirm postpone</Text>
-                </Pressable>
+                </Tap>
               </>
             ) : null}
             {action === "payment" ? (
@@ -377,24 +379,24 @@ export default function CommitmentDetail() {
                   testID="fc-payment-amount"
                 />
                 <Text style={styles.label}>PAYING ACCOUNT</Text>
-                <Pressable
+                <Tap
                   onPress={() => { setAccountPickerOpen(true); }}
                   style={styles.input}
                   testID="fc-payment-account"
                 >
                   <Text style={{ ...typography.small, color: accountId ? financeColors.ink : financeColors.inkFaint }}>{accountLabel}</Text>
-                </Pressable>
+                </Tap>
                 <Text style={{ ...typography.small, color: financeColors.inkFaint, marginTop: 4 }}>
                   This payment will be recorded at the current time. To use an earlier transaction, choose “Use existing transaction” instead.
                 </Text>
-                <Pressable
+                <Tap
                   style={[styles.primary, (busy || !actualAmount || !accountId) && { opacity: 0.5 }]}
                   disabled={busy || !actualAmount || !accountId}
                   onPress={() => run("payment")}
                   testID="fc-payment-submit"
                 >
                   <Text style={styles.primaryText}>Save payment</Text>
-                </Pressable>
+                </Tap>
               </>
             ) : null}
             {action === "allocate" ? (
@@ -406,7 +408,7 @@ export default function CommitmentDetail() {
                 ) : (
                   <ScrollView style={{ maxHeight: 220 }}>
                     {eligibleEvents.map((e) => (
-                      <Pressable
+                      <Tap
                         key={e.id}
                         onPress={() => { allocateIdemKeyRef.current = null; setSelectedEventId(e.id); }}
                         style={[styles.eventRow, selectedEventId === e.id && styles.eventRowSel]}
@@ -414,15 +416,15 @@ export default function CommitmentDetail() {
                       >
                         <Text style={styles.eventPrimary} numberOfLines={1}>{e.description || "Untitled event"}</Text>
                         <Text style={styles.eventMeta}>{dateLabel(e.event_date)} · {fmtMoney(e.amount, c.currency)} · unallocated {formatMoney(e.unallocated_amount || "0")}</Text>
-                      </Pressable>
+                      </Tap>
                     ))}
                   </ScrollView>
                 )}
                 <Text style={styles.label}>AMOUNT ({c.currency})</Text>
                 <TextInput value={allocateAmount} onChangeText={(v) => { allocateIdemKeyRef.current = null; setAllocateAmount(v); }} keyboardType="decimal-pad" placeholder="0.00" placeholderTextColor={financeColors.inkFaint} style={styles.input} testID="fc-allocate-amount" />
-                <Pressable style={[styles.primary, (busy || !selectedEventId || !allocateAmount) && { opacity: 0.5 }]} disabled={busy || !selectedEventId || !allocateAmount} onPress={() => run("allocate")} testID="fc-allocate-submit">
+                <Tap style={[styles.primary, (busy || !selectedEventId || !allocateAmount) && { opacity: 0.5 }]} disabled={busy || !selectedEventId || !allocateAmount} onPress={() => run("allocate")} testID="fc-allocate-submit">
                   <Text style={styles.primaryText}>Apply to this commitment</Text>
-                </Pressable>
+                </Tap>
               </>
             ) : null}
           </View>

@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import Animated, { ZoomIn } from "react-native-reanimated";
 
 import { api, type TodayScreen, type TodayThing } from "@/src/lib/api";
 import { colors, fonts, radius, spacing } from "@/src/lib/theme";
@@ -13,20 +13,13 @@ import Text from "@/src/components/ui/Text";
 import Card from "@/src/components/ui/Card";
 import ListRow from "@/src/components/ui/ListRow";
 import SectionLabel from "@/src/components/ui/SectionLabel";
+import Tap from "@/src/components/ui/Tap";
+import CountUp from "@/src/components/ui/CountUp";
+import ThingRow, { AllDone } from "@/src/components/today/ThingRow";
+import { errorHaptic, successHaptic } from "@/src/components/ui/haptics";
+import { showToast } from "@/src/lib/toast";
 
 const isDone = (t: TodayThing) => Boolean(t.done) || t.status === "done";
-
-function Check({ done }: { done: boolean }) {
-  return (
-    <View style={[styles.check, done && styles.checkDone]}>
-      {done ? (
-        <Animated.View entering={ZoomIn.duration(150)}>
-          <Ionicons name="checkmark" size={16} color={colors.onBrandPrimary} />
-        </Animated.View>
-      ) : null}
-    </View>
-  );
-}
 
 export default function TodayScreenView() {
   const router = useRouter();
@@ -34,12 +27,16 @@ export default function TodayScreenView() {
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [doneIds, setDoneIds] = useState<string[]>([]);
+  // Finished rows leave the list 650 ms after the tick.
+  const [goneIds, setGoneIds] = useState<string[]>([]);
+  const [allDone, setAllDone] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const res = await api.getTodayScreen();
       setData(res);
       setDoneIds([]);
+      setGoneIds([]);
       setError("");
     } catch (e: any) {
       setError(e?.message || "Today couldn't load.");
@@ -55,12 +52,33 @@ export default function TodayScreenView() {
     setDoneIds((d) => [...d, t.task_id]);
     try {
       await api.updateTask(t.task_id, { status: "done" });
-    } catch {
+    } catch (e: any) {
       setDoneIds((d) => d.filter((x) => x !== t.task_id));
+      errorHaptic();
+      showToast(e?.message || "Couldn't mark that done.");
+      return;
     }
+    const open = (data?.things ?? []).filter((x) => !isDone(x) && x.task_id !== t.task_id && !doneIds.includes(x.task_id));
+    const left = open.length + Number(data?.more_things ?? 0);
+    setTimeout(async () => {
+      setGoneIds((g) => [...g, t.task_id]);
+      if (left === 0) {
+        setAllDone(true);
+        successHaptic();
+      } else {
+        showToast(`Nice. ${left} left today.`);
+        // Bring in the next task, if there is one.
+        if (Number(data?.more_things ?? 0) > 0) {
+          try {
+            const res = await api.getTodayScreen();
+            setData(res);
+          } catch { /* keep what we have */ }
+        }
+      }
+    }, 650);
   };
 
-  const things = data?.things ?? [];
+  const things = (data?.things ?? []).filter((t) => !goneIds.includes(t.task_id));
   const more = Number(data?.more_things ?? 0);
   const highlight = data?.highlight ?? null;
   const highlightRoute = routeFor(highlight?.screen ?? highlight?.kind);
@@ -75,7 +93,7 @@ export default function TodayScreenView() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView
         contentContainerStyle={styles.scroll}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brandPrimary} />}
+        refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={onRefresh} />}
       >
         <View style={styles.headerRow}>
           <View style={{ flex: 1 }}>
@@ -91,13 +109,13 @@ export default function TodayScreenView() {
           <HeaderAvatar />
         </View>
 
-        {!data && !error ? <ActivityIndicator style={{ marginTop: spacing.xxl }} color={colors.brandPrimary} /> : null}
+        {!data && !error ? <SkeletonScreen kind="cards" header={false} /> : null}
         {!data && error ? (
           <View style={styles.empty} testID="today-error">
             <Text color={colors.onSurfaceSecondary}>Today couldn&apos;t load right now.</Text>
-            <Pressable style={styles.button} onPress={load} testID="today-retry">
+            <Tap style={styles.button} onPress={load} testID="today-retry">
               <Text color={colors.onBrandPrimary} style={styles.buttonText}>Try again</Text>
-            </Pressable>
+            </Tap>
           </View>
         ) : null}
 
@@ -105,42 +123,33 @@ export default function TodayScreenView() {
           <>
             <SectionLabel>Your 3 things</SectionLabel>
             <View testID="card-upcoming-tasks">
-              {things.length === 0 ? (
+              {allDone && things.length === 0 ? <AllDone /> : things.length === 0 ? (
                 <View style={styles.empty} testID="today-things-empty">
                   <Text color={colors.onSurfaceSecondary}>Nothing due today.</Text>
-                  <Pressable style={styles.button} onPress={() => router.push("/tasks/add")} testID="today-add-task">
+                  <Tap style={styles.button} onPress={() => router.push("/tasks/add")} testID="today-add-task">
                     <Text color={colors.onBrandPrimary} style={styles.buttonText}>Add</Text>
-                  </Pressable>
+                  </Tap>
                 </View>
               ) : (
                 things.map((t, i) => {
                   const done = isDone(t) || doneIds.includes(t.task_id);
                   return (
-                    <Pressable
+                    <ThingRow
                       key={t.task_id}
+                      title={t.title}
+                      note={t.note}
+                      done={done}
+                      last={i === things.length - 1}
                       onPress={() => tick(t)}
-                      style={[styles.thing, i < things.length - 1 && styles.divider]}
                       testID={`upcoming-task-row-${t.task_id}`}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: done }}
-                    >
-                      <Check done={done} />
-                      <Text
-                        style={[styles.thingTitle, done && styles.struck]}
-                        color={done ? colors.onSurfaceTertiary : colors.onSurface}
-                        numberOfLines={2}
-                      >
-                        {t.title}
-                      </Text>
-                      {t.note ? <Text color={colors.onSurfaceSecondary}>{t.note}</Text> : null}
-                    </Pressable>
+                    />
                   );
                 })
               )}
               {more > 0 ? (
-                <Pressable onPress={() => router.push("/tasks")} style={styles.moreLink} testID="upcoming-task-more">
+                <Tap onPress={() => router.push("/tasks")} style={styles.moreLink} testID="upcoming-task-more">
                   <Text variant="small" color={colors.accent}>+{more} more</Text>
-                </Pressable>
+                </Tap>
               ) : null}
             </View>
 
@@ -160,15 +169,15 @@ export default function TodayScreenView() {
             {data.free_time || data.money ? (
               <View style={[styles.pair, styles.block]}>
                 {data.free_time ? (
-                  <Card style={styles.half} testID="today-free-time">
+                  <Card style={styles.half} index={1} testID="today-free-time">
                     <Text color={colors.onSurfaceSecondary}>Free {data.free_time.when ?? ""}</Text>
-                    <Text variant="title" style={styles.bold}>{data.free_time.label ?? ""}</Text>
+                    <CountUp variant="title" style={styles.bold} value={data.free_time.label ?? ""} />
                   </Card>
                 ) : null}
                 {data.money ? (
-                  <Card style={styles.half} onPress={() => router.push("/(tabs)/finance")} testID="card-todays-spending">
+                  <Card style={styles.half} index={2} onPress={() => router.push("/(tabs)/finance")} testID="card-todays-spending">
                     <Text color={colors.onSurfaceSecondary}>Left to spend</Text>
-                    <Text variant="title" style={styles.bold} numberOfLines={1} adjustsFontSizeToFit>{(data.money.label ?? "").replace("− ", "−")}</Text>
+                    <CountUp variant="title" style={styles.bold} numberOfLines={1} adjustsFontSizeToFit value={(data.money.label ?? "").replace("− ", "−")} />
                   </Card>
                 ) : null}
               </View>
@@ -210,15 +219,6 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: spacing.md },
   greeting: { marginTop: spacing.xl, marginBottom: spacing.sm },
   bold: { fontFamily: fonts.displayBold },
-  thing: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 56, paddingVertical: spacing.md },
-  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
-  thingTitle: { flex: 1 },
-  struck: { textDecorationLine: "line-through" },
-  check: {
-    width: 26, height: 26, borderRadius: 7, borderWidth: 1.5, borderColor: colors.borderStrong,
-    alignItems: "center", justifyContent: "center",
-  },
-  checkDone: { backgroundColor: colors.success, borderColor: colors.success },
   moreLink: { paddingVertical: spacing.sm, minHeight: 44, justifyContent: "center" },
   block: { marginTop: spacing.xl },
   pair: { flexDirection: "row", gap: spacing.lg },

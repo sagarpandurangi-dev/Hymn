@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
 import { formatDay } from "@/src/lib/format";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -8,6 +9,7 @@ import { api } from "@/src/lib/api";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import ConfirmModal from "@/src/components/ConfirmModal";
 import { durationSuffix } from "@/src/components/DurationPicker";
+import Tap from "@/src/components/ui/Tap";
 
 export default function CheckinDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -43,23 +45,23 @@ export default function CheckinDetailScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <View style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} testID="checkin-detail-back" hitSlop={12}>
+        <Tap onPress={() => router.back()} testID="checkin-detail-back" hitSlop={12}>
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         {c && (
           <View style={styles.headerActions}>
-            <Pressable onPress={() => router.push(`/checkin/edit/${c.id}`)} testID="checkin-detail-edit-button" hitSlop={12}>
+            <Tap onPress={() => router.push(`/checkin/edit/${c.id}`)} testID="checkin-detail-edit-button" hitSlop={12}>
               <Text style={styles.edit}>Edit</Text>
-            </Pressable>
-            <Pressable onPress={() => setConfirmOpen(true)} testID="checkin-detail-delete-button" hitSlop={12}>
+            </Tap>
+            <Tap onPress={() => setConfirmOpen(true)} testID="checkin-detail-delete-button" hitSlop={12}>
               <Ionicons name="trash-outline" size={20} color={colors.error} />
-            </Pressable>
+            </Tap>
           </View>
         )}
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={styles.center}><SkeletonScreen kind="detail" header={false} /></View>
       ) : c ? (
         <ScrollView contentContainerStyle={styles.scroll}>
           <Text style={styles.type}>{(c.type || "").toUpperCase()} CHECK-IN</Text>

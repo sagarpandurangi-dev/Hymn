@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
+import Shake from "@/src/components/ui/Shake";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Platform, ScrollView, Text, TextInput, View } from "react-native";
+import Switch from "@/src/components/ui/Switch";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -10,6 +12,7 @@ import { HealthHeader, hs } from "@/src/components/health/ui";
 import { AmountStepper, FoodSearch, MEALS } from "@/src/components/food/FoodBits";
 import { pickImage, takePhoto, PickedFile } from "@/src/utils/upload";
 import { colors, radius, spacing } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Item = { key: string; food?: any; amount: number; name?: string; seen_as?: string; confidence?: string; alternatives?: any[]; photo?: boolean };
 
@@ -125,9 +128,9 @@ export default function AddMealScreen() {
         <ScrollView contentContainerStyle={hs.scroll} keyboardShouldPersistTaps="handled">
           <View style={hs.chipRow}>
             {MEALS.map((m) => (
-              <Pressable key={m.code} style={[hs.chip, meal === m.code && hs.chipOn]} onPress={() => setMeal(m.code)} testID={`food-meal-${m.code}`}>
+              <Tap key={m.code} style={[hs.chip, meal === m.code && hs.chipOn]} onPress={() => setMeal(m.code)} testID={`food-meal-${m.code}`}>
                 <Text style={[hs.chipText, meal === m.code && hs.chipTextOn]}>{m.label}</Text>
-              </Pressable>
+              </Tap>
             ))}
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 48 }}>
@@ -150,9 +153,9 @@ export default function AddMealScreen() {
                       ) : it.name ? (
                         <Text style={[hs.body, { color: colors.onSurface, fontWeight: "600" }]}>{it.name} <Text style={hs.muted}>· saved, not counted</Text></Text>
                       ) : (
-                        <Pressable onPress={() => setSearchFor(it.key)} testID={`food-item-unsure-${it.key}`}>
+                        <Tap onPress={() => setSearchFor(it.key)} testID={`food-item-unsure-${it.key}`}>
                           <Text style={[hs.body, { color: colors.brandPrimary, fontWeight: "600" }]}>Not sure — search</Text>
-                        </Pressable>
+                        </Tap>
                       )}
                       {it.food ? <Text style={hs.muted}>{it.food.unit}</Text> : null}
                     </View>
@@ -160,9 +163,9 @@ export default function AddMealScreen() {
                   </View>
                   <View style={{ flexDirection: "row", gap: spacing.md }}>
                     {it.photo && it.food ? (
-                      <Pressable onPress={() => setChangeFor(it)} hitSlop={6} testID={`food-item-change-${it.key}`}><Text style={[hs.muted, { color: colors.brandPrimary, fontWeight: "600" }]}>Change</Text></Pressable>
+                      <Tap onPress={() => setChangeFor(it)} hitSlop={6} testID={`food-item-change-${it.key}`}><Text style={[hs.muted, { color: colors.brandPrimary, fontWeight: "600" }]}>Change</Text></Tap>
                     ) : null}
-                    <Pressable onPress={() => remove(it.key)} hitSlop={6} testID={`food-item-remove-${it.key}`}><Text style={[hs.muted, { fontWeight: "600" }]}>Remove</Text></Pressable>
+                    <Tap onPress={() => remove(it.key)} hitSlop={6} testID={`food-item-remove-${it.key}`}><Text style={[hs.muted, { fontWeight: "600" }]}>Remove</Text></Tap>
                   </View>
                 </View>
               ))}
@@ -171,19 +174,19 @@ export default function AddMealScreen() {
 
           <View style={{ gap: spacing.sm }}>
             <Text style={hs.section}>ADD WHAT YOU ATE</Text>
-            <Pressable style={hs.secondary} onPress={() => setSearchFor("new")} testID="food-open-search">
+            <Tap style={hs.secondary} onPress={() => setSearchFor("new")} testID="food-open-search">
               <Ionicons name="search" size={18} color={colors.onSurface} />
               <Text style={hs.secondaryText}>Search</Text>
-            </Pressable>
+            </Tap>
             <View style={{ flexDirection: "row", gap: spacing.sm }}>
-              <Pressable style={[hs.secondary, { flex: 1 }, photoBusy && { opacity: 0.5 }]} onPress={openCamera} disabled={photoBusy} testID="food-take-photo">
+              <Tap style={[hs.secondary, { flex: 1 }, photoBusy && { opacity: 0.5 }]} onPress={openCamera} disabled={photoBusy} testID="food-take-photo">
                 <Ionicons name="camera-outline" size={18} color={colors.onSurface} />
                 <Text style={hs.secondaryText}>Take photo</Text>
-              </Pressable>
-              <Pressable style={[hs.secondary, { flex: 1 }, photoBusy && { opacity: 0.5 }]} onPress={async () => readPhoto(await pickImage())} disabled={photoBusy} testID="food-pick-photo">
+              </Tap>
+              <Tap style={[hs.secondary, { flex: 1 }, photoBusy && { opacity: 0.5 }]} onPress={async () => readPhoto(await pickImage())} disabled={photoBusy} testID="food-pick-photo">
                 <Ionicons name="image-outline" size={18} color={colors.onSurface} />
                 <Text style={hs.secondaryText}>Pick photo</Text>
-              </Pressable>
+              </Tap>
             </View>
             {photoBusy ? <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center" }}><ActivityIndicator color={colors.onSurfaceTertiary} /><Text style={hs.muted}>Looking at your photo…</Text></View> : null}
             {photoMsg ? <Text style={[hs.body, { color: colors.onSurface }]} testID="food-photo-message">{photoMsg}</Text> : null}
@@ -191,31 +194,31 @@ export default function AddMealScreen() {
             {cameraBlocked ? (
               <View style={{ gap: spacing.xs }}>
                 <Text style={hs.muted}>Camera access is off for Hymn. You can turn it on in Settings, or pick a photo instead.</Text>
-                <Pressable style={[hs.chip, { alignSelf: "flex-start" }]} onPress={() => Linking.openSettings()} testID="food-open-settings">
+                <Tap style={[hs.chip, { alignSelf: "flex-start" }]} onPress={() => Linking.openSettings()} testID="food-open-settings">
                   <Text style={hs.chipText}>Open Settings</Text>
-                </Pressable>
+                </Tap>
               </View>
             ) : null}
 
             <Text style={hs.label}>Something else</Text>
             <View style={{ flexDirection: "row", gap: spacing.sm }}>
               <TextInput style={[hs.input, { flex: 1 }]} value={other} onChangeText={setOther} placeholder="e.g. Aunty's special halwa" placeholderTextColor={colors.onSurfaceTertiary} onSubmitEditing={addOther} returnKeyType="done" testID="food-other-input" />
-              <Pressable style={[hs.secondary, { paddingHorizontal: spacing.lg }]} onPress={addOther} testID="food-other-add"><Text style={hs.secondaryText}>Add</Text></Pressable>
+              <Tap style={[hs.secondary, { paddingHorizontal: spacing.lg }]} onPress={addOther} testID="food-other-add"><Text style={hs.secondaryText}>Add</Text></Tap>
             </View>
             <Text style={hs.muted}>Saved with the meal but not counted in the totals.</Text>
           </View>
 
-          {error ? <Text style={hs.error} testID="food-add-error">{error}</Text> : null}
-          <Pressable style={[hs.primary, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="food-save-meal">
-            {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={hs.primaryText}>Save meal</Text>}
-          </Pressable>
+          <Shake error={error} testID="food-add-error" />
+          <Tap style={[hs.primary, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="food-save-meal">
+            {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={hs.primaryText}>Saving…</Text></View> : <Text style={hs.primaryText}>Save meal</Text>}
+          </Tap>
         </ScrollView>
       </KeyboardAvoidingView>
 
       <Modal visible={!!searchFor} animationType="slide" onRequestClose={() => setSearchFor(null)}>
         <SafeAreaView style={hs.safe} edges={["top", "bottom"]}>
           <View style={hs.header}>
-            <Pressable onPress={() => setSearchFor(null)} style={hs.iconBtn} testID="food-search-close"><Ionicons name="close" size={24} color={colors.onSurface} /></Pressable>
+            <Tap onPress={() => setSearchFor(null)} style={hs.iconBtn} testID="food-search-close"><Ionicons name="close" size={24} color={colors.onSurface} /></Tap>
             <Text style={hs.title}>Find a food</Text>
           </View>
           <ScrollView contentContainerStyle={{ padding: spacing.lg }} keyboardShouldPersistTaps="handled">
@@ -226,18 +229,18 @@ export default function AddMealScreen() {
 
       <Modal visible={!!changeFor} transparent animationType="slide" onRequestClose={() => setChangeFor(null)}>
         <View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.35)" }}>
-          <Pressable style={{ flex: 1 }} onPress={() => setChangeFor(null)} />
+          <Tap style={{ flex: 1 }} onPress={() => setChangeFor(null)} />
           <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.xl, gap: spacing.sm }} testID="food-change-sheet">
             <Text style={hs.h}>Change “{changeFor?.food?.name}”</Text>
             {(changeFor?.alternatives ?? []).map((f: any) => (
-              <Pressable key={f.id} style={[hs.secondary, { justifyContent: "flex-start", paddingHorizontal: spacing.lg }]} onPress={() => { update(changeFor!.key, { food: f, confidence: undefined }); setChangeFor(null); }} testID={`food-alt-${f.id}`}>
+              <Tap key={f.id} style={[hs.secondary, { justifyContent: "flex-start", paddingHorizontal: spacing.lg }]} onPress={() => { update(changeFor!.key, { food: f, confidence: undefined }); setChangeFor(null); }} testID={`food-alt-${f.id}`}>
                 <Text style={hs.secondaryText}>{f.name}</Text>
                 <Text style={hs.muted}>1 {f.unit}</Text>
-              </Pressable>
+              </Tap>
             ))}
-            <Pressable style={hs.primary} onPress={() => { const k = changeFor!.key; setChangeFor(null); setSearchFor(k); }} testID="food-change-search">
+            <Tap style={hs.primary} onPress={() => { const k = changeFor!.key; setChangeFor(null); setSearchFor(k); }} testID="food-change-search">
               <Text style={hs.primaryText}>Search instead</Text>
-            </Pressable>
+            </Tap>
           </View>
         </View>
       </Modal>
