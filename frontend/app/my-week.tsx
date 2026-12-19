@@ -6,15 +6,18 @@ import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { api, ApiError } from "@/src/lib/api";
 import UIText from "@/src/components/ui/Text";
+import HeaderAvatar from "@/src/components/HeaderAvatar";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 
 const p2 = (n: number) => String(n).padStart(2, "0");
 const iso = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const short = (s?: string) => {
-  if (!s) return "";
-  const [, m, d] = s.split("-");
-  return `${parseInt(d, 10)} ${MONTHS[parseInt(m, 10) - 1]}`;
+const FULL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** "16 – 22 November" (or "28 December – 3 January"). */
+const weekRange = (a?: string, b?: string) => {
+  if (!a || !b) return "";
+  const [, am, ad] = a.split("-").map(Number);
+  const [, bm, bd] = b.split("-").map(Number);
+  return am === bm ? `${ad} – ${bd} ${FULL_MONTHS[bm - 1]}` : `${ad} ${FULL_MONTHS[am - 1]} – ${bd} ${FULL_MONTHS[bm - 1]}`;
 };
 const addDays = (s: string, n: number) => {
   const [y, m, d] = s.split("-").map(Number);
@@ -39,16 +42,33 @@ const hoursWord = (v: number) => {
   return `${String(n).replace(/\.0$/, "")} hour${n === 1 ? "" : "s"}`;
 };
 
-/** One sentence about the week from the existing numbers. */
-function weekSummary(areas: any[]): string {
+const AREA_TINT: Record<string, string> = {
+  work: colors.onSurface, learning: colors.onSurface, family: colors.accent, health: colors.success,
+};
+
+function B({ children }: { children: string }) {
+  return <UIText variant="title" style={{ fontFamily: fonts.displayBold }}>{children}</UIText>;
+}
+
+/** "You lived 41 hours on purpose this week. Work ran 3 hours over." with the numbers in bold. */
+function Summary({ spent, areas }: { spent: any; areas: any[] }) {
+  const lived = Number(spent?.actual_hours ?? 0);
   const bad = areas
     .filter((a) => gapBad(a.area, a.gap_hours) && Math.abs(Number(a.gap_hours)) >= 0.5)
     .sort((a, b) => Math.abs(Number(b.gap_hours)) - Math.abs(Number(a.gap_hours)));
   const top = bad[0];
-  if (!top) return areas.length ? "Your week went about as planned." : "Nothing planned or tracked this week yet.";
-  const name = top.label ?? top.area;
-  const g = Number(top.gap_hours);
-  return g > 0 ? `${name} ran ${hoursWord(g)} over this week.` : `${name} got ${hoursWord(g)} less than planned this week.`;
+  return (
+    <UIText variant="title" style={styles.summary} testID="week-summary">
+      {lived > 0 ? <>You lived <B>{hoursWord(lived)}</B> on purpose this week. </> : null}
+      {top ? (
+        <>
+          {top.label ?? top.area} {Number(top.gap_hours) > 0 ? "ran " : "got "}
+          <B>{hoursWord(Number(top.gap_hours))}</B>
+          {Number(top.gap_hours) > 0 ? " over." : " less than planned."}
+        </>
+      ) : lived > 0 ? "It went about as planned." : "No time tracked this week yet."}
+    </UIText>
+  );
 }
 
 function AreaBar({ a, max }: { a: any; max: number }) {
@@ -56,14 +76,12 @@ function AreaBar({ a, max }: { a: any; max: number }) {
   const planned = Number(a.planned_hours ?? 0);
   return (
     <View style={styles.barRow} testID={`week-bar-${a.area}`}>
-      <View style={styles.barHead}>
-        <UIText>{a.label ?? a.area}</UIText>
-        <UIText variant="small" color={colors.onSurfaceSecondary}>{h(actual)}{planned ? ` of ${h(planned)}` : ""}</UIText>
-      </View>
+      <UIText style={styles.barName} numberOfLines={1}>{a.label ?? a.area}</UIText>
       <View style={styles.track}>
-        <View style={[styles.fill, { width: `${Math.min(100, (actual / max) * 100)}%` }, gapBad(a.area, a.gap_hours) && { backgroundColor: colors.accent }]} />
+        <View style={[styles.fill, { width: `${Math.min(100, (actual / max) * 100)}%`, backgroundColor: AREA_TINT[a.area] ?? colors.onSurfaceTertiary }]} />
         {planned ? <View style={[styles.mark, { left: `${Math.min(100, (planned / max) * 100)}%` }]} /> : null}
       </View>
+      <UIText style={styles.barHours} color={colors.onSurfaceSecondary}>{h(actual)}</UIText>
     </View>
   );
 }
@@ -126,21 +144,22 @@ export default function MyWeekScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={styles.iconBtn} testID="week-back">
-          <Ionicons name="chevron-back" size={24} color={colors.onSurface} />
-        </Pressable>
-        <Text style={[styles.title, { flex: 1 }]}>My week</Text>
-      </View>
-      <View style={styles.weekRow}>
+        {router.canGoBack() ? (
+          <Pressable onPress={() => router.back()} hitSlop={12} style={styles.iconBtn} testID="week-back" accessibilityLabel="Back">
+            <Ionicons name="chevron-back" size={22} color={colors.onSurfaceSecondary} />
+          </Pressable>
+        ) : null}
         <Pressable onPress={() => shift(-7)} style={styles.iconBtn} testID="week-prev" accessibilityLabel="Previous week">
-          <Ionicons name="chevron-back-circle-outline" size={28} color={colors.onSurface} />
+          <Ionicons name="chevron-back-outline" size={18} color={colors.onSurfaceTertiary} />
         </Pressable>
-        <Text style={styles.weekText} testID="week-range">
-          {data ? `${short(data.week_start)} – ${short(data.week_end)}` : "This week"}
-        </Text>
+        <UIText color={colors.onSurfaceSecondary} testID="week-range">
+          {data ? weekRange(data.week_start, data.week_end) : "This week"}
+        </UIText>
         <Pressable onPress={() => shift(7)} style={styles.iconBtn} testID="week-next" accessibilityLabel="Next week">
-          <Ionicons name="chevron-forward-circle-outline" size={28} color={colors.onSurface} />
+          <Ionicons name="chevron-forward-outline" size={18} color={colors.onSurfaceTertiary} />
         </Pressable>
+        <View style={{ flex: 1 }} />
+        <HeaderAvatar />
       </View>
 
       {loading ? <ActivityIndicator style={{ marginTop: spacing.xxl }} color={colors.brandPrimary} /> : (
@@ -160,14 +179,22 @@ export default function MyWeekScreen() {
                 </View>
               ) : null}
 
-              <UIText variant="heading" testID="week-summary">{weekSummary(areas)}</UIText>
+              <Summary spent={spent} areas={areas} />
+              {areas.length ? (
+                <UIText variant="label" color={colors.onSurfaceSecondary} style={styles.barsLabel}>
+                  Planned <UIText variant="label">|</UIText>  and lived
+                </UIText>
+              ) : null}
               <View style={{ gap: spacing.lg }}>
                 {areas.map((a) => (
                   <AreaBar key={a.area} a={a} max={Math.max(1, ...areas.map((x) => Math.max(Number(x.actual_hours ?? 0), Number(x.planned_hours ?? 0))))} />
                 ))}
               </View>
               <Pressable onPress={() => setFull((f) => !f)} style={styles.fullLink} testID="week-see-full">
-                <UIText variant="small" color={colors.accent}>{full ? "Hide the full 168 hours" : "See the full 168 hours"}</UIText>
+                <UIText color={colors.onSurfaceSecondary}>{full ? "Hide the full 168 hours" : "See the full 168 hours →"}</UIText>
+              </Pressable>
+              <Pressable onPress={() => router.push("/(tabs)/timeline")} style={styles.fullLink} testID="week-timeline-link">
+                <UIText color={colors.onSurfaceSecondary}>Your timeline →</UIText>
               </Pressable>
               {full ? (<>
               <Section title={`Commitments · out of ${h(total)}`} testID="week-commitments">
@@ -258,12 +285,12 @@ export default function MyWeekScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.lg },
+  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.gutter, paddingTop: spacing.sm },
   iconBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   title: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   weekRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.md },
   weekText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface, minWidth: 140, textAlign: "center" },
-  scroll: { padding: spacing.lg, paddingBottom: spacing.xxxl * 2, gap: spacing.lg },
+  scroll: { paddingHorizontal: spacing.gutter, paddingTop: spacing.lg, paddingBottom: spacing.xxxl * 2, gap: spacing.lg },
   section: { gap: spacing.sm },
   sectionTitle: { ...typography.label, letterSpacing: 0.6, color: colors.onSurfaceSecondary },
   card: { gap: spacing.sm },
@@ -290,10 +317,13 @@ const styles = StyleSheet.create({
   flowArrow: { alignSelf: "flex-start", marginLeft: 2 },
   notice: { flexDirection: "row", gap: spacing.sm, alignItems: "center", backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.md, borderLeftWidth: 3, borderLeftColor: colors.warning },
   noticeText: { ...typography.small, flex: 1,  color: colors.onSurface },
-  barRow: { gap: spacing.xs },
-  barHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
-  track: { height: 10, borderRadius: 5, backgroundColor: colors.surfaceTertiary, overflow: "visible" },
-  fill: { height: 10, borderRadius: 5, backgroundColor: colors.success },
+  summary: { marginTop: spacing.xl },
+  barsLabel: { marginTop: spacing.xl, marginBottom: spacing.sm },
+  barRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  barName: { width: 96 },
+  barHours: { width: 48, textAlign: "right" },
+  track: { flex: 1, height: 12, borderRadius: 6, backgroundColor: colors.surfaceTertiary, overflow: "visible" },
+  fill: { height: 12, borderRadius: 6, opacity: 0.35 },
   mark: { position: "absolute", top: -3, width: 2, height: 16, marginLeft: -1, backgroundColor: colors.onSurface },
   fullLink: { minHeight: 44, justifyContent: "center" },
   error: { ...typography.small, color: colors.error },

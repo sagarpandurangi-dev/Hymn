@@ -65,6 +65,11 @@ export default function TodayScreenView() {
   const highlight = data?.highlight ?? null;
   const highlightRoute = routeFor(highlight?.screen ?? highlight?.kind);
   const setupRoute = routeFor(data?.setup?.next?.screen);
+  // "Good morning, Sagar" → name on its own bold line, like the mock-up.
+  const greeting = data?.greeting ?? "Today";
+  const comma = greeting.indexOf(", ");
+  const greetHead = comma > 0 ? greeting.slice(0, comma + 1) : greeting;
+  const greetName = comma > 0 ? greeting.slice(comma + 2) : "";
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
@@ -74,12 +79,13 @@ export default function TodayScreenView() {
       >
         <View style={styles.headerRow}>
           <View style={{ flex: 1 }}>
-            <Text variant="label" color={colors.onSurfaceSecondary} testID="today-date-header">
+            <Text color={colors.onSurfaceSecondary} testID="today-date-header">
               {data?.date_label ?? ""}
             </Text>
-            <Text variant="title" style={styles.greeting} testID="today-greeting">
-              {data?.greeting ?? "Today"}
-              <Text variant="title" color={colors.accent}> ॥</Text>
+            <Text variant="display" style={styles.greeting} testID="today-greeting">
+              {greetHead}
+              {greetName ? <Text variant="display" style={styles.bold}>{`\n${greetName}`}</Text> : null}
+              <Text variant="display" color={colors.accent}> ॥</Text>
             </Text>
           </View>
           <HeaderAvatar />
@@ -126,7 +132,7 @@ export default function TodayScreenView() {
                       >
                         {t.title}
                       </Text>
-                      {t.note ? <Text variant="small" color={colors.onSurfaceTertiary}>{t.note}</Text> : null}
+                      {t.note ? <Text color={colors.onSurfaceSecondary}>{t.note}</Text> : null}
                     </Pressable>
                   );
                 })
@@ -145,9 +151,9 @@ export default function TodayScreenView() {
                 onPress={highlightRoute ? () => router.push(highlightRoute as any) : undefined}
                 testID="today-highlight"
               >
-                {highlight.when ? <Text variant="small" color={colors.onBrandTertiary}>{highlight.when}</Text> : null}
-                <Text variant="heading">{highlight.title}</Text>
-                {highlight.detail ? <Text variant="small" color={colors.onSurfaceSecondary}>{highlight.detail}</Text> : null}
+                {highlight.when ? <Text color={colors.onSurfaceSecondary}>{highlight.when}</Text> : null}
+                <Text variant="title" style={styles.bold}>{highlight.title}</Text>
+                {highlight.detail ? <Text color={colors.onSurfaceSecondary}>{highlight.detail}</Text> : null}
               </Card>
             ) : null}
 
@@ -155,14 +161,14 @@ export default function TodayScreenView() {
               <View style={[styles.pair, styles.block]}>
                 {data.free_time ? (
                   <Card style={styles.half} testID="today-free-time">
-                    <Text variant="small" color={colors.onSurfaceSecondary}>Free {data.free_time.when ?? ""}</Text>
-                    <Text variant="heading">{data.free_time.label ?? ""}</Text>
+                    <Text color={colors.onSurfaceSecondary}>Free {data.free_time.when ?? ""}</Text>
+                    <Text variant="title" style={styles.bold}>{data.free_time.label ?? ""}</Text>
                   </Card>
                 ) : null}
                 {data.money ? (
                   <Card style={styles.half} onPress={() => router.push("/(tabs)/finance")} testID="card-todays-spending">
-                    <Text variant="small" color={colors.onSurfaceSecondary}>Left to spend</Text>
-                    <Text variant="heading">{data.money.label ?? ""}</Text>
+                    <Text color={colors.onSurfaceSecondary}>Left to spend</Text>
+                    <Text variant="title" style={styles.bold} numberOfLines={1} adjustsFontSizeToFit>{(data.money.label ?? "").replace("− ", "−")}</Text>
                   </Card>
                 ) : null}
               </View>
@@ -202,19 +208,20 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   scroll: { paddingHorizontal: spacing.gutter, paddingTop: spacing.lg, paddingBottom: spacing.xxxl * 2 },
   headerRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: spacing.md },
-  greeting: { marginTop: spacing.xs },
+  greeting: { marginTop: spacing.xl, marginBottom: spacing.sm },
+  bold: { fontFamily: fonts.displayBold },
   thing: { flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 56, paddingVertical: spacing.md },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
   thingTitle: { flex: 1 },
   struck: { textDecorationLine: "line-through" },
   check: {
-    width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, borderColor: colors.borderStrong,
+    width: 26, height: 26, borderRadius: 7, borderWidth: 1.5, borderColor: colors.borderStrong,
     alignItems: "center", justifyContent: "center",
   },
   checkDone: { backgroundColor: colors.success, borderColor: colors.success },
   moreLink: { paddingVertical: spacing.sm, minHeight: 44, justifyContent: "center" },
   block: { marginTop: spacing.xl },
-  pair: { flexDirection: "row", gap: spacing.md },
+  pair: { flexDirection: "row", gap: spacing.lg },
   half: { flex: 1 },
   empty: { alignItems: "flex-start", gap: spacing.md, paddingVertical: spacing.md },
   button: {

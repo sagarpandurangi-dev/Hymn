@@ -4,7 +4,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import HeaderAvatar from "@/src/components/HeaderAvatar";
 import { api, type LifeScreenCard } from "@/src/lib/api";
 import { setHealthPerson } from "@/src/lib/healthPerson";
 import { routeFor } from "@/src/lib/screens";
@@ -33,14 +34,14 @@ function AreaCard({ card, wide }: { card: LifeScreenCard; wide?: boolean }) {
     <Card style={wide ? styles.wide : styles.half} onPress={() => router.push(path as any)} testID={`life-card-${key}`}>
       <View style={styles.top}>
         <View style={[styles.tile, { backgroundColor: look.tint }]}>
-          <Ionicons name={look.icon} size={20} color={colors.onSurface} />
+          <Ionicons name={look.icon} size={18} color={colors.onSurfaceSecondary} />
         </View>
         {card.status === "attention" ? <View style={styles.dot} testID={`life-card-${key}-attention`} /> : null}
       </View>
-      <Text variant="heading" numberOfLines={1}>{card.title || look.name}</Text>
+      <Text variant="heading" style={styles.cardTitle} numberOfLines={1}>{card.title || look.name}</Text>
       {card.line ? (
         <Text
-          variant="small"
+          style={styles.line}
           color={card.status === "setup" ? colors.accent : colors.onSurfaceSecondary}
           numberOfLines={2}
           testID={`life-card-${key}-line`}
@@ -62,7 +63,7 @@ export default function LifeScreen() {
       setHealthPerson(null);
       api.getLifeScreen()
         .then((res) => {
-          const list = Array.isArray(res) ? res : res?.cards ?? [];
+          const list = Array.isArray(res) ? res : (res as any)?.areas ?? res?.cards ?? [];
           if (alive) setCards(list.length ? list : FALLBACK);
         })
         .catch(() => { if (alive) setCards(FALLBACK); });
@@ -76,7 +77,12 @@ export default function LifeScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text variant="title" style={styles.header}>Life</Text>
+        <View style={styles.header}>
+          <Text variant="title" testID="life-title">
+            Your life<Text variant="title" color={colors.accent}> ॥</Text>
+          </Text>
+          <HeaderAvatar />
+        </View>
         {!cards ? <ActivityIndicator color={colors.brandPrimary} /> : (
           <View style={styles.grid}>
             {grid.map((c) => <AreaCard key={c.key} card={c} />)}
@@ -91,11 +97,13 @@ export default function LifeScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   scroll: { paddingHorizontal: spacing.gutter, paddingTop: spacing.lg, paddingBottom: spacing.xxxl * 2 },
-  header: { marginBottom: spacing.xl },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
-  half: { width: "47.5%", flexGrow: 1 },
+  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: spacing.xl },
+  cardTitle: { fontFamily: fonts.displayBold },
+  line: { marginTop: spacing.sm },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg },
+  half: { width: "46%", flexGrow: 1, minHeight: 170 },
   wide: { width: "100%" },
   top: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: spacing.md },
-  tile: { width: 40, height: 40, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
+  tile: { width: 36, height: 36, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent },
 });

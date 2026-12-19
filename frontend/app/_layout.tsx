@@ -151,7 +151,7 @@ function AuthenticatedAppShell() {
 
       {showRootBottomNavigation ? (
         <AppBottomNavigation
-          activeRouteName={seg0 === "life" ? "life" : null}
+          activeRouteName={seg0 === "life" ? "life" : seg0 === "my-week" ? "week" : null}
           onSelectTab={selectRootTab}
         />
       ) : null}

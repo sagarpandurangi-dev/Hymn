@@ -33,6 +33,7 @@ import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 export type MainTabName =
   | "today"
   | "timeline"
+  | "week"
   | "finance"
   | "life";
 
@@ -58,10 +59,10 @@ const TAB_DEFINITIONS: TabDefinition[] = [
     testID: "tab-today",
   },
   {
-    name: "timeline",
-    path: "/(tabs)/timeline",
-    icon: "time-outline",
-    label: "Timeline",
+    name: "week",
+    path: "/my-week",
+    icon: "calendar-outline",
+    label: "Week",
     testID: "tab-timeline",
   },
   {
@@ -80,28 +81,11 @@ const TAB_DEFINITIONS: TabDefinition[] = [
   },
 ];
 
-function TabIcon({
-  name,
-  focused,
-}: {
-  name: React.ComponentProps<typeof Ionicons>["name"];
-  focused: boolean;
-}) {
-  return (
-    <Ionicons
-      name={name}
-      size={24}
-      color={focused ? colors.onSurface : colors.onSurfaceTertiary}
-    />
-  );
-}
-
 function TabLabel({ label, focused }: { label: string; focused: boolean }) {
   return (
     <Text
       style={{
-        ...typography.small,
-        marginTop: 2,
+        ...typography.body,
         color: focused ? colors.onSurface : colors.onSurfaceTertiary,
         fontFamily: focused ? fonts.bodyBold : fonts.body,
       }}
@@ -174,8 +158,11 @@ export default function AppBottomNavigation(props: AppBottomNavigationProps) {
   // to the Tabs navigator (preserving tab state); the root-owned copy
   // delegates to the root navigation container and targets the existing
   // `(tabs)` route (preserving its mounted tab tree instead of replacing it).
+  const router = useRouter();
   const selectTab = (tab: TabDefinition) => {
-    onSelectTab(tab.name);
+    // Week is a full screen of its own, not a tab.
+    if (tab.name === "week") router.push("/my-week");
+    else onSelectTab(tab.name);
   };
 
   return (
@@ -186,7 +173,7 @@ export default function AppBottomNavigation(props: AppBottomNavigationProps) {
           paddingBottom: insets.bottom,
           paddingTop: 6,
           backgroundColor: colors.surface,
-          borderTopColor: colors.borderStrong,
+          borderTopColor: colors.border,
           borderTopWidth: StyleSheet.hairlineWidth,
           flexDirection: "row",
         }}
@@ -240,7 +227,6 @@ function renderTabButton(
       accessibilityRole="button"
       accessibilityState={{ selected: focused }}
     >
-      <TabIcon name={tab.icon} focused={focused} />
       <TabLabel label={tab.label} focused={focused} />
     </Pressable>
   );
@@ -250,7 +236,7 @@ const styles = StyleSheet.create({
   tabItem: { flex: 1, alignItems: "center", justifyContent: "center", paddingTop: spacing.xs },
   centerButtonContainer: { position: "absolute", left: 0, right: 0, alignItems: "center", justifyContent: "center" },
   centerButton: {
-    width: 56, height: 56, borderRadius: 28, backgroundColor: colors.brandPrimary,
+    width: 56, height: 56, borderRadius: radius.card, backgroundColor: colors.brandPrimary,
     alignItems: "center", justifyContent: "center",
     shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 6,
   },

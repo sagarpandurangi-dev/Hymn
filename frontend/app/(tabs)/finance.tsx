@@ -178,13 +178,13 @@ export default function FinanceScreen() {
             {headline.net_worth_label ? (
               <>
                 <UIText variant="label" color={colors.onSurfaceSecondary}>You&apos;re worth</UIText>
-                <UIText variant="display" testID="finance-net-worth-label">{headline.net_worth_label}</UIText>
+                <UIText variant="display" style={{ marginTop: spacing.xs }} testID="finance-net-worth-label">{headline.net_worth_label}</UIText>
               </>
             ) : null}
             {headline.left_to_spend_label ? (
-              <Card style={{ marginTop: spacing.lg }} testID="finance-left-to-spend">
-                <UIText variant="small" color={colors.onSurfaceSecondary}>Free to spend this month</UIText>
-                <UIText variant="title">{headline.left_to_spend_label}</UIText>
+              <Card style={{ marginTop: spacing.xl }} testID="finance-left-to-spend">
+                <UIText color={colors.onSurfaceSecondary}>Free to spend this month</UIText>
+                <UIText variant="title" style={{ fontFamily: fonts.displayBold, marginTop: spacing.xs }}>{headline.left_to_spend_label}</UIText>
               </Card>
             ) : null}
             {(headline.coming_up ?? []).length > 0 ? (
@@ -195,7 +195,7 @@ export default function FinanceScreen() {
                     key={`${c.title}-${i}`}
                     title={c.title}
                     subtitle={c.when ?? (c.date ? dateLabel(c.date) : null)}
-                    value={c.amount_label ?? ""}
+                    value={<UIText style={{ fontFamily: fonts.bodyBold }} color={c.direction === "in" ? colors.success : colors.onSurface}>{c.direction === "in" && c.amount_label && !c.amount_label.startsWith("+") ? `+ ${c.amount_label}` : c.amount_label ?? ""}</UIText>}
                     valueColor={c.direction === "in" ? colors.success : colors.onSurface}
                     last={i === arr.length - 1}
                     testID={`finance-coming-up-${i}`}
@@ -523,7 +523,7 @@ function ScreenHeader() {
   return (
     <View style={styles.header}>
       <View>
-        <Text style={styles.title}>Money</Text>
+        <Text style={styles.monthLine} testID="finance-title">Money · {["January","February","March","April","May","June","July","August","September","October","November","December"][new Date().getMonth()]}</Text>
       </View>
       <HeaderAvatar />
     </View>
@@ -556,6 +556,7 @@ const styles = StyleSheet.create({
     ...financeType.sectionLabel,
     marginBottom: 4,
   } as any,
+  monthLine: { ...typography.body, color: colors.onSurfaceSecondary },
   title: {
     ...financeType.screenTitle,
     ...typography.title,
