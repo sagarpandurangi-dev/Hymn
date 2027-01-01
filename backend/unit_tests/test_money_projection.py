@@ -258,3 +258,26 @@ def test_rent_that_ends_doesnt_come_back_as_everyday_spending(client, server, us
     _monthly(client, user, "Rent", "spend", "30000", end_month="2027-02")
     f = _forecast(client, user)["months"]
     assert [m["usual_spending"] for m in f[1:4]] == ["50000.00"] * 3
+
+
+def _premium_paid_in_november(client, server, user, next_due):
+    """₹80,000 a month, plus a ₹60,000 yearly premium paid in Nov 2026, typed in with its next due date."""
+    _usual_80k(server, user)
+    _event(server.db, user["id"], "60000", "2026-11-20", occurred_at="2026-11-20T10:00:00+00:00",
+           occurred_at_precision="exact")
+    _plan_money(client, user, title="Insurance", direction="out", purpose="spend", amount="60000",
+                repeat="yearly", start_month=next_due)
+    return _forecast(client, user)["months"]
+
+
+def test_a_yearly_bill_paid_last_year_isnt_everyday_spending(client, server, user):
+    f = _premium_paid_in_november(client, server, user, "2027-11")
+    assert {m["usual_spending"] for m in f[1:]} == {"80000.00"}     # not 1,00,000 a month
+    nov = next(m for m in f if m["month"] == "2027-11")
+    assert nov["recurring_outflows"] == "60000.00"                  # and the premium on top when due
+
+
+def test_a_yearly_bill_first_due_later_wasnt_paid_last_year(client, server, user):
+    # First due in Nov 2028: last November's ₹60,000 was something else, so it stays in usual spending.
+    f = _premium_paid_in_november(client, server, user, "2028-11")
+    assert f[1]["usual_spending"] == "100000.00"
