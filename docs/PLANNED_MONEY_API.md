@@ -27,7 +27,12 @@ commitments, one-off commitments and expected income on screens.
   `maybe_in`, `maybe_out`.
 
 The forecast (`GET /api/finance/forecast`) reads this list; each month also
-has `maybe_income` and `maybe_spending`.
+has `maybe_income` and `maybe_spending`, `loan_payments` (all EMIs that month, already inside
+`recurring_outflows`) and `loan_principal` (the part that repays debt, so it doesn't lower net worth).
+
+Loans under "things I owe" are in the forecast by themselves. An EMI typed here as `loan_payment` for the
+same loan counts once (the amount here wins). `usual_spending` is everyday spending on top of monthly bills;
+a one-off, a yearly bill or an EMI that starts later never reduces it.
 
 ## Set aside
 An active one-off spend with `set_aside: true` holds what's left of it (amount − `done_amount`) out of

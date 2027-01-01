@@ -86,8 +86,10 @@ def test_money_and_conditions_against_now_and_t_minus_1(client, server, user, mo
     reqs = {q["what"]: q for q in r.json()["requirements"]}
     assert reqs["Flights"]["status"] == "now"                                   # ₹1L today covers ₹30k
     assert reqs["Trip fund"]["status"] == "by_then"                             # +₹30k a month Nov–Feb
-    assert reqs["Trip fund"]["built_up_by_then"] == "220000.00"
-    assert reqs["Villa deposit"]["status"] == "short" and reqs["Villa deposit"]["gap"] == "680000.00"
+    # ₹2.2L by then in all; each need gets what the ones before it leave.
+    assert reqs["Trip fund"]["built_up_by_then"] == "190000.00"                 # after ₹30k for flights
+    assert reqs["Trip fund"]["note"] == "After ₹30,000 for this plan's other needs."
+    assert reqs["Villa deposit"]["status"] == "short" and reqs["Villa deposit"]["gap"] == "860000.00"
     assert reqs["Partner can take leave"]["status"] == "unknown"
     assert r.json()["verdict"] == "doesnt_fit" and r.json()["risks"][0]["early_warning"]
     cond = reqs["Partner can take leave"]["id"]

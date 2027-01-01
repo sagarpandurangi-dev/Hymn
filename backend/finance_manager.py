@@ -3099,7 +3099,7 @@ async def _forecast_12_months(db, user_id: str) -> dict:
       unreserved < 1x fixed_outflows for that month);
     * 'low' when any month goes negative.
     """
-    from money_service import monthly_actual_spending  # noqa: WPS433
+    import money_projection
     import planned_money
 
     pos = await _current_position(db, user_id)
@@ -3138,50 +3138,41 @@ async def _forecast_12_months(db, user_id: str) -> dict:
         rolling_liquid = liquid_by_cur.get(cur, Decimal(0))
         rolling_net_worth = assets_by_cur.get(cur, Decimal(0)) - liab_by_cur.get(cur, Decimal(0))
 
-        # What the user actually spends: the last 3 full months (months with
-        # no spending recorded don't drag the average down).
-        past = []
-        m = current_month
-        for _ in range(FORECAST_HISTORY_MONTHS):
-            m = _prev_month(m)
-            past.append(await monthly_actual_spending(db, user_id, m, cur))
-        with_data = [x for x in past if x > 0]
-        usual = (sum(with_data, Decimal(0)) / len(with_data)) if with_data else Decimal(0)
+        rolling_liabilities = liab_by_cur.get(cur, Decimal(0))
+        projection = await money_projection.load(db, user_id, cur, planned)
+        usual, history = projection.usual, projection.history_months
 
         rows = []
         any_negative = False
         any_tight = False
         for m in months:
-            # Everything planned, from one place (new items and the older
-            # monthly commitments, one-off commitments and expected income).
-            t = planned_money.month_totals(planned, m, cur)
-            income = t["income"]
-            planned_spend = t["spend"]
-            reserved_this_month = t["set_aside"]
-            outflows = planned_spend + t["moves"]
-            # Everyday spending the plans don't cover; for this month, only
-            # the days still ahead (what's spent so far is in the balance).
-            everyday = max(usual - planned_spend, Decimal(0))
-            if m == current_month:
-                everyday = everyday * _rest_of_month_share()
-            everyday = everyday.quantize(Decimal("0.01"))
-            rolling_liquid = rolling_liquid + income - outflows - reserved_this_month - everyday
-            # Saving and investing move money, they don't lose it; planned
-            # one-off spends (reservations) do reduce what you're worth.
-            rolling_net_worth = rolling_net_worth + income - planned_spend - reserved_this_month - everyday
+            # Planned money, loan EMIs and everyday spending, from the one
+            # projection that plans and what-ifs read too.
+            t = projection.month(m)
+            outflows = t.spend + t.moves
+            # No more debt can be repaid than is on the books.
+            principal = min(t.principal, max(rolling_liabilities, Decimal(0)))
+            rolling_liabilities -= principal
+            rolling_liquid = rolling_liquid + t.income - outflows - t.set_aside - t.everyday
+            # Saving, investing and repaying a loan's principal move money,
+            # they don't lose it; planned one-off spends (reservations) do
+            # reduce what you're worth.
+            rolling_net_worth = rolling_net_worth + t.income - t.spend + principal - t.set_aside - t.everyday
             if rolling_liquid < 0:
                 any_negative = True
-            if reserved_this_month > 0 and rolling_liquid < outflows:
+            if t.set_aside > 0 and rolling_liquid < outflows:
                 any_tight = True
             rows.append({
                 "month": m,
-                "recurring_income": _quantize_out(income),
-                "maybe_income": _quantize_out(t["maybe_in"]),
-                "maybe_spending": _quantize_out(t["maybe_out"]),
+                "recurring_income": _quantize_out(t.income),
+                "maybe_income": _quantize_out(t.maybe_in),
+                "maybe_spending": _quantize_out(t.maybe_out),
                 "recurring_outflows": _quantize_out(outflows),
-                "reserved_commitments_amount": _quantize_out(reserved_this_month),
+                "loan_payments": _quantize_out(t.loan_payments),
+                "loan_principal": _quantize_out(principal),
+                "reserved_commitments_amount": _quantize_out(t.set_aside),
                 "reserved_commitment_ids": [x["id"] for x in reserved_by_month[m]],
-                "usual_spending": _quantize_out(everyday),
+                "usual_spending": _quantize_out(t.everyday),
                 "projected_liquid_end_of_month": _quantize_out(rolling_liquid),
                 "projected_net_worth_end_of_month": _quantize_out(rolling_net_worth),
                 "shortfall": rolling_liquid < 0,
@@ -3193,21 +3184,21 @@ async def _forecast_12_months(db, user_id: str) -> dict:
             confidence = "medium"
         else:
             confidence = "high"
-        if not with_data and confidence == "high":
+        if not history and confidence == "high":
             confidence = "medium"  # no spending history to go on yet
         per_currency[cur] = {
             "currency": cur,
             "confidence": confidence,
             "usual_monthly_spending": _quantize_out(usual),
-            "history_months_used": len(with_data),
-            "basis": (
-                "Starts from your balance today, adds planned income and bills, and assumes you keep "
+            "history_months_used": history,
+            "basis": " ".join([
+                "Starts from your balance today, adds planned income, bills and loan EMIs, and assumes you keep "
                 f"spending about {_quantize_out(usual)} {cur} a month as over your last "
-                f"{len(with_data)} month{'s' if len(with_data) != 1 else ''}."
-                if with_data else
-                "Starts from your balance today and adds planned income and bills. Record a few weeks "
-                "of spending so the forecast can include everyday costs."
-            ),
+                f"{history} month{'s' if history != 1 else ''}. Big one-off spends come on top."
+                if history else
+                "Starts from your balance today and adds planned income, bills and loan EMIs. Record a few weeks "
+                "of spending so the forecast can include everyday costs.",
+                *projection.notes]),
             "months": rows,
         }
 
