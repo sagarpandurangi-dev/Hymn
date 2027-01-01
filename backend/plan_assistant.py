@@ -66,7 +66,8 @@ How you work:
    the person can confirm.
 4. Call propose_plan. It benchmarks every requirement against what's available now and what can be
    built up by T−1, and returns a verdict. Report it plainly: what's covered now, by then, short by how
-   much, and what's unknown.
+   much, and what's unknown. Money is shared across a plan's needs, so never add up "available now" across
+   them. If it returns "competing", say that plan counts on the same money and both don't fit together.
 5. If it doesn't fit, offer 2–3 concrete options (change order, amount, date, scope) and check EACH
    with propose_plan before presenting it.
 
@@ -409,7 +410,8 @@ async def run_tool(db, user: dict, chat: dict, name: str, args: dict) -> Any:
                 "requirements": [{k: r.get(k) for k in ("what", "area", "kind", "amount", "metric", "target",
                                                         "unit", "status", "available_now", "built_up_by_then",
                                                         "gap", "note") if r.get(k) is not None}
-                                 for r in evaluated["requirements"]]}
+                                 for r in evaluated["requirements"]],
+                **({"competing": evaluated["competing"]} if evaluated.get("competing") else {})}
     return {"error": f"unknown tool {name}"}
 
 

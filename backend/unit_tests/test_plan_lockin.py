@@ -31,7 +31,7 @@ def user(client, server, monkeypatch):
 
 
 PLAN = {"title": "Goa trip", "target_date": "2027-03-15", "requirements": [
-    {"area": "money", "what": "Trip fund", "kind": "money", "amount": "200000", "currency": "INR"},
+    {"area": "money", "what": "Trip fund", "kind": "money", "amount": "190000", "currency": "INR"},
     {"area": "money", "what": "Flights", "kind": "money", "amount": "30000", "currency": "INR"},
     {"area": "family", "what": "Partner can take leave", "kind": "condition"}],
     "risks": [{"area": "work", "what": "Leave not approved", "mitigation": "Apply for leave in December"}]}
@@ -45,11 +45,11 @@ def test_accept_locks_in_and_drop_undoes(client, server, user):
     items = {i["title"]: i for i in client.get("/api/planned-money", headers=h).json()}
     save = items["Save for: Trip fund"]
     assert (save["amount"], save["repeat"], save["start_month"], save["end_month"], save["purpose"]) == \
-        ("25000.00", "monthly", "2026-11", "2027-02", "saving")                   # (₹2L − ₹1L) over 4 months
+        ("30000.00", "monthly", "2026-11", "2027-02", "saving")       # ₹1.9L − (₹1L − ₹30k flights), over 4 months
     flights = items["Set aside: Flights"]
     assert (flights["repeat"], flights["date"], flights["set_aside"]) == ("once", "2027-03-15", True)
     titles = {t["title"] for t in asyncio.run(server.db.tasks.find({"user_id": user["id"]}).to_list(None))}
-    assert titles == {"Reach ₹200,000 for Trip fund", "Find out: Partner can take leave",
+    assert titles == {"Reach ₹190,000 for Trip fund", "Find out: Partner can take leave",
                       "Reduce a risk: Apply for leave in December"}
     # Its own monthly saving doesn't make the plan look short.
     again = client.get(f"/api/life-plans/{plan['id']}", headers=h).json()

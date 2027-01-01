@@ -37,8 +37,7 @@ from finance_manager import (
     _insert_commitment_allocation,
     _money_from_stored,
     _money_to_stored,
-    _monthly_summary,
-    _next_month,
+    _forecast_12_months,
     _now,
     _parse_date,
     _project_commitment,
@@ -727,242 +726,130 @@ async def reconcile_reject(event_id: str, current_user: dict = Depends(get_curre
 # ============================================================================
 
 async def _twin_forecasts(db, user_id: str) -> dict:
-    """Return both Liquidity Forecast and Net Worth Forecast, per currency.
+    """Liquidity and Net Worth forecasts with their breakdown, per currency.
 
-    Both are derived independently from the same source records (\u00a718).
-    Each per-month row carries the assumptions used (\u00a721) so the client
-    can drill into confidence.
+    The numbers are the app's own twelve-month forecast
+    (``finance_manager._forecast_12_months``); this only splits each month
+    into the lines that explain it and adds the assumptions used (\u00a721), so
+    a what-if or a decision always starts from what the person sees in the
+    Finance tab. Money already received or spent is in today's balance, so
+    ``confirmed_actual_*`` are for information and aren't added again.
     """
-    from money_service import reservation_amount_for_commitment  # noqa: WPS433
+    import planned_money
 
     pos = await _current_position(db, user_id)
-    liquid_by_cur = {c["currency"]: _decimal_from_stored(c["liquid_assets"]) for c in pos["currencies"]}
-    assets_by_cur = {c["currency"]: _decimal_from_stored(c["total_assets"]) for c in pos["currencies"]}
-    liab_by_cur = {c["currency"]: _decimal_from_stored(c["total_liabilities"]) for c in pos["currencies"]}
-
-    # Reserved commitments per (currency, due_month) — read from allocation model
-    reserved_docs = await _find_commitment_allocations(
-        db, {"user_id": user_id, "state": {"$in": ["reserved", "partial", "expired"]}},
-    )
-    # Expected income (per included_in_forecast)
-    expected_docs = await db.expected_incomes.find(
-        {"user_id": user_id, "included_in_forecast": True, "received": False}, {"_id": 0},
-    ).to_list(length=1000)
-    # Confirmed month-to-date events by (currency, month, direction)
-    all_events = await db.financial_events.find(
-        {"user_id": user_id, "confirmation_status": "confirmed"},
-        {"_id": 0, "amount": 1, "currency": 1, "direction": 1, "event_date": 1, "commitment_id": 1},
+    position = {c["currency"]: c for c in pos["currencies"]}
+    forecast = await _forecast_12_months(db, user_id)
+    items = [i for i in await planned_money.load_items(db, user_id) if i["certainty"] == "sure"]
+    # Income counted in the forecast though the person only expects it.
+    unconfirmed = {e["id"] for e in await db.expected_incomes.find(
+        {"user_id": user_id, "included_in_forecast": True, "received": False, "classification": {"$ne": "confirmed"}},
+        {"_id": 0, "id": 1}).to_list(length=1000)}
+    overdue = {c["id"] for c in await _find_commitment_allocations(db, {"user_id": user_id, "state": "expired"})
+               if (c.get("last_reviewed_at") or "") < _today_iso()[:10]}
+    events = await db.financial_events.find(
+        {"user_id": user_id, "confirmation_status": "confirmed", "event_date": {"$gte": _today_iso()[:7]}},
+        {"_id": 0, "amount": 1, "currency": 1, "direction": 1, "event_date": 1, "source_reference": 1},
     ).to_list(length=20000)
 
-    current_month = _today_iso()[:7]
-    months = [current_month]
-    for _ in range(11):
-        months.append(_next_month(months[-1]))
+    liquidity_by_cur, networth_by_cur = [], []
+    for fc in forecast["by_currency"]:
+        cur = fc["currency"]
+        mine = [i for i in items if i["currency"] == cur]
+        opening = _decimal_from_stored(position.get(cur, {}).get("liquid_assets", "0"))
+        liabilities = _decimal_from_stored(position.get(cur, {}).get("total_liabilities", "0"))
+        assets = _decimal_from_stored(position.get(cur, {}).get("total_assets", "0"))
+        liq_rows, nw_rows = [], []
+        for row in fc["months"]:
+            m = row["month"]
+            d = {k: _decimal_from_stored(row[k]) for k in (
+                "recurring_income", "recurring_outflows", "loan_payments", "loan_principal",
+                "reserved_commitments_amount", "usual_spending", "projected_liquid_end_of_month",
+                "projected_net_worth_end_of_month")}
 
-    all_currencies = set(liquid_by_cur.keys())
-    for c in reserved_docs:
-        all_currencies.add(c.get("currency") or "")
-    for e in expected_docs:
-        all_currencies.add(e.get("currency") or "")
+            def planned(test) -> Decimal:
+                return sum((planned_money.amount_in_month(i, m) for i in mine if test(i)), Decimal(0))
 
-    liquidity_by_cur = []
-    networth_by_cur = []
-
-    for cur in sorted(all_currencies):
-        # Bucket reserved commitments by month and by id (for netting)
-        reserved_by_month: dict = {m: [] for m in months}
-        reserved_ids_reconciled_this_cur = set()
-        for c in reserved_docs:
-            if c.get("currency") != cur:
-                continue
-            due_month = _month_of(c.get("due_date") or "")
-            if due_month in reserved_by_month:
-                reserved_by_month[due_month].append(c)
-        for e in all_events:
-            if e.get("currency") == cur and e.get("commitment_id"):
-                reserved_ids_reconciled_this_cur.add(e["commitment_id"])
-
-        # Bucket expected income by month
-        expected_by_month: dict = {m: [] for m in months}
-        for e in expected_docs:
-            if e.get("currency") != cur:
-                continue
-            em = _month_of(e.get("expected_date") or "")
-            if em in expected_by_month:
-                expected_by_month[em].append(e)
-
-        # Confirmed monthly events by direction
-        confirmed_out: dict = {m: Decimal(0) for m in months}
-        confirmed_in: dict = {m: Decimal(0) for m in months}
-        confirmed_evs_by_month: dict = {m: [] for m in months}
-        for e in all_events:
-            if e.get("currency") != cur:
-                continue
-            m = _month_of(e.get("event_date") or "")
-            if m not in confirmed_out:
-                continue
-            amt = _decimal_from_stored(e.get("amount"))
-            if e.get("direction") == "outflow":
-                confirmed_out[m] += amt
-            else:
-                confirmed_in[m] += amt
-            confirmed_evs_by_month[m].append(e)
-
-        rolling_liquid = liquid_by_cur.get(cur, Decimal(0))
-        rolling_assets = assets_by_cur.get(cur, Decimal(0))
-        rolling_liab = liab_by_cur.get(cur, Decimal(0))
-
-        liq_rows = []
-        nw_rows = []
-        for i, m in enumerate(months):
-            summary = await _monthly_summary(db, user_id, m, cur)
-            recurring_income = _decimal_from_stored(summary["recurring_income"])
-            recurring_expenses = _decimal_from_stored(summary["recurring_expenses"])
-            debt_payments = _decimal_from_stored(summary["debt_payments"])
-            savings = _decimal_from_stored(summary["savings"])
-            investments = _decimal_from_stored(summary["investments"])
-            # Financial Commitments due this month.
-            #
-            # Correction 4A.1: partial commitments MUST remain in the
-            # forecast even when their id appears on a linked event —
-            # the linked event only covered part of the amount, and
-            # the outstanding remainder is still reserved. The legacy
-            # linked-event exclusion is preserved for reserved and
-            # expired commitments (their reconciliation via an event
-            # is what completes them).
-            fc_this_month = [
-                c for c in reserved_by_month[m]
-                if c.get("state") == "partial"
-                or c["id"] not in reserved_ids_reconciled_this_cur
-            ]
-            # Correction 4A: reservation deducted per commitment comes
-            # from the canonical helper. Never sum the stored
-            # ``amount`` here or partial commitments would either
-            # over-reserve or vanish entirely.
-            fc_amount = sum(
-                (reservation_amount_for_commitment(c) for c in fc_this_month),
-                Decimal(0),
-            )
-            # Expected income (already gated by confirmation)
-            exp_amount = sum((_decimal_from_stored(e.get("amount")) for e in expected_by_month[m]), Decimal(0))
-            exp_confirmed = sum((_decimal_from_stored(e.get("amount")) for e in expected_by_month[m] if e.get("classification") == "confirmed"), Decimal(0))
-            exp_expected = exp_amount - exp_confirmed
-
-            # Actual events already recorded this month (do not double-count with FC when reconciled)
-            actual_outflow = confirmed_out[m]
-            actual_inflow = confirmed_in[m]
-
-            opening = rolling_liquid
-            closing = (
-                opening
-                + recurring_income
-                + exp_amount
-                + actual_inflow
-                - recurring_expenses
-                - debt_payments
-                - savings
-                - investments
-                - fc_amount
-                - actual_outflow
-            )
-            available_unreserved = closing  # by definition here, closing already excludes reservations
+            expected = planned(lambda i: i["id"] in unconfirmed)
+            one_time = planned(lambda i: i["direction"] == "in" and i["repeat"] == "once") - expected
+            savings = planned(lambda i: i["direction"] == "out" and i["purpose"] == "saving")
+            investments = planned(lambda i: i["direction"] == "out" and i["purpose"] == "investment")
+            living = d["recurring_outflows"] - d["loan_payments"] - savings - investments + d["usual_spending"]
+            held = d["reserved_commitments_amount"]
+            closing = d["projected_liquid_end_of_month"]
+            actual = [e for e in events if e.get("currency") == cur and _month_of(e.get("event_date") or "") == m]
 
             # Confidence per month (\u00a721)
             assumptions = ["current_accounts", "recurring_income", "recurring_expenses"]
             confidence = "high"
-            if exp_expected > 0:
+            if expected > 0:
                 assumptions.append("expected_income_unconfirmed")
                 confidence = "low"
-            if fc_amount > 0:
+            if held > 0:
                 assumptions.append("financial_commitments")
                 if confidence == "high":
                     confidence = "medium"
-            if fc_amount > 0 and closing < recurring_expenses + debt_payments:
-                confidence = "low"
+                if closing < living + d["loan_payments"]:
+                    confidence = "low"
             if closing < 0:
                 confidence = "low"
-            # Stale unresolved commitments
-            for c in fc_this_month:
-                if (c.get("last_reviewed_at") or "") < _today_iso()[:10] and c.get("state") == "expired":
-                    if confidence != "low":
-                        confidence = "low"
-                    if "stale_expired_commitments" not in assumptions:
-                        assumptions.append("stale_expired_commitments")
+            if overdue & set(row["reserved_commitment_ids"]):
+                confidence = "low"
+                assumptions.append("stale_expired_commitments")
 
             liq_rows.append({
                 "month": m,
                 "opening_liquid_money": _quantize_out(opening),
-                "confirmed_recurring_income": _quantize_out(recurring_income),
-                "confirmed_one_time_income": _quantize_out(exp_confirmed),
-                "expected_income": _quantize_out(exp_expected),
-                "recurring_expenses": _quantize_out(recurring_expenses),
-                "debt_payments": _quantize_out(debt_payments),
+                "confirmed_recurring_income": _quantize_out(d["recurring_income"] - one_time - expected),
+                "confirmed_one_time_income": _quantize_out(one_time),
+                "expected_income": _quantize_out(expected),
+                "recurring_expenses": _quantize_out(living),
+                "debt_payments": _quantize_out(d["loan_payments"]),
                 "savings": _quantize_out(savings),
                 "investments": _quantize_out(investments),
-                "financial_commitments_due": _quantize_out(fc_amount),
-                "financial_commitment_ids": [c["id"] for c in fc_this_month],
-                "confirmed_actual_events_outflow": _quantize_out(actual_outflow),
-                "confirmed_actual_events_inflow": _quantize_out(actual_inflow),
-                "confirmed_actual_event_ids": [e.get("source_reference") or "" for e in confirmed_evs_by_month[m]],
+                "financial_commitments_due": _quantize_out(held),
+                "financial_commitment_ids": row["reserved_commitment_ids"],
+                "confirmed_actual_events_outflow": _quantize_out(sum(
+                    (_decimal_from_stored(e.get("amount")) for e in actual if e.get("direction") == "outflow"), Decimal(0))),
+                "confirmed_actual_events_inflow": _quantize_out(sum(
+                    (_decimal_from_stored(e.get("amount")) for e in actual if e.get("direction") != "outflow"), Decimal(0))),
+                "confirmed_actual_event_ids": [e.get("source_reference") or "" for e in actual],
                 "closing_liquid_money": _quantize_out(closing),
-                "available_unreserved_liquid_money": _quantize_out(available_unreserved),
+                "available_unreserved_liquid_money": _quantize_out(closing),
                 "confidence": confidence,
                 "assumptions_used": assumptions,
                 "shortfall": closing < 0,
             })
 
-            # Net Worth forecast (\u00a720) \u2014 principal-preserving:
-            #  income increases assets; consumption expenses decrease assets & NW;
-            #  savings and investments move money between asset buckets \u2014 no NW change;
-            #  debt payments reduce liabilities & liquid assets (principal only \u2014 no NW change);
-            #  FC principal outflow is treated as consumption unless reconciled to a
-            #  savings/investment/asset event (we don't have that classification here,
-            #  so we conservatively treat FC outflow as consumption per \u00a720 defaults).
-            asset_change = (
-                recurring_income
-                + exp_confirmed  # only confirmed one-time income
-                - recurring_expenses
-                - fc_amount
-                - actual_outflow
-                + actual_inflow
-            )
-            # Savings & investments are principal-preserving; they move value between buckets.
-            # Debt repayment principal is not a NW change; we do NOT deduct it from NW.
-            liability_change = -debt_payments
-            rolling_assets = rolling_assets + asset_change
-            rolling_liab = rolling_liab + liability_change
-            nw = rolling_assets - rolling_liab
+            # Net Worth (\u00a720): saving, investing and repaying principal move
+            # money between buckets; only spending and interest lower it.
+            liabilities -= d["loan_principal"]
+            net_worth = d["projected_net_worth_end_of_month"]
+            new_assets = net_worth + liabilities
             nw_rows.append({
                 "month": m,
-                "total_assets": _quantize_out(rolling_assets),
-                "total_liabilities": _quantize_out(rolling_liab),
-                "net_worth": _quantize_out(nw),
-                "asset_changes": _quantize_out(asset_change),
-                "liability_changes": _quantize_out(liability_change),
-                "contributing_record_ids": [c["id"] for c in fc_this_month],
+                "total_assets": _quantize_out(new_assets),
+                "total_liabilities": _quantize_out(liabilities),
+                "net_worth": _quantize_out(net_worth),
+                "asset_changes": _quantize_out(new_assets - assets),
+                "liability_changes": _quantize_out(-d["loan_principal"]),
+                "contributing_record_ids": row["reserved_commitment_ids"],
                 "confidence": confidence,
                 "assumptions_used": assumptions,
             })
-
-            rolling_liquid = closing
+            opening, assets = closing, new_assets
 
         # Currency-level confidence: worst monthly confidence in the horizon.
-        def _worst(rows):
-            order = {"high": 3, "medium": 2, "low": 1}
-            return min(rows, key=lambda r: order.get(r["confidence"], 1))["confidence"] if rows else "high"
-
-        liquidity_by_cur.append({
-            "currency": cur, "confidence": _worst(liq_rows), "months": liq_rows,
-        })
-        networth_by_cur.append({
-            "currency": cur, "confidence": _worst(nw_rows), "months": nw_rows,
-        })
+        order = {"low": 0, "medium": 1, "high": 2}
+        worst = min((r["confidence"] for r in liq_rows), key=order.get, default="high")
+        liquidity_by_cur.append({"currency": cur, "confidence": worst, "months": liq_rows})
+        networth_by_cur.append({"currency": cur, "confidence": worst, "months": nw_rows})
 
     return {
         "generated_at": _now(),
         "liquidity_forecast": {"by_currency": liquidity_by_cur},
         "net_worth_forecast": {"by_currency": networth_by_cur},
-        "multi_currency": len(all_currencies) > 1,
+        "multi_currency": len(liquidity_by_cur) > 1,
     }
 
 

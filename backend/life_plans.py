@@ -18,9 +18,10 @@ period just before the date):
   date (time blocks and booked time taken out); time can't be saved, so (b)
   is the free time still to come before then;
 * money: (a) money available to spend today (liquid, minus what's set
-  aside), (b) that plus month-by-month planned income, bills, savings
-  moves, set-aside spends and usual everyday spending up to the month
-  before;
+  aside), (b) that plus month-by-month planned income, bills, loan EMIs,
+  savings moves and usual everyday spending up to the month before
+  (``money_projection``, the forecast's own). A plan's money needs share
+  the money: what one takes isn't there for the next;
 * condition: what the person answered (yes / no / not yet).
 
 Status per requirement: ``now`` (covered today), ``by_then`` (covered by
@@ -122,46 +123,121 @@ def _dec(v: Any) -> Decimal:
         return ZERO
 
 
+def _out(d: Decimal) -> str:
+    return format(d.quantize(Decimal("0.01")), "f")
+
+
+def _words_for(amount: Decimal, currency: str) -> str:
+    import display
+    return display.money(amount, currency)
+
+
 def _month_add(month: str, n: int) -> str:
     y, m = int(month[:4]), int(month[5:7]) - 1 + n
     return f"{y + m // 12}-{m % 12 + 1:02d}"
 
 
+class Money:
+    """What a person has now and can build up, for one plan: loaded once per
+    currency, then asked for as many dates as needed."""
+
+    def __init__(self, db, user_id: str, plan_id: Optional[str] = None):
+        self.db, self.user_id, self.plan_id = db, user_id, plan_id
+        self._loaded: Dict[str, tuple] = {}
+
+    async def _load(self, currency: str) -> tuple:
+        if currency not in self._loaded:
+            import money_projection
+            import planned_money
+            from money_service import load_availability, planned_set_asides
+
+            avail = (await load_availability(self.db, self.user_id))["by_currency"].get(currency, {})
+            now = Decimal(avail.get("available_unreserved", 0))
+            items = await planned_money.load_items(self.db, self.user_id)
+            if self.plan_id:
+                # Money set aside for this very plan is held for it: count it as there.
+                now += sum((i["remaining"] for i in await planned_set_asides(self.db, self.user_id)
+                            if i.get("life_plan_id") == self.plan_id and i["currency"] == currency), ZERO)
+                # A plan's own savings are money kept for it, not money gone.
+                items = [i for i in items if i.get("life_plan_id") != self.plan_id]
+            self._loaded[currency] = (now, await money_projection.load(self.db, self.user_id, currency, items))
+        return self._loaded[currency]
+
+    async def by(self, currency: str, by: str) -> Dict[str, Decimal]:
+        now, projection = await self._load(currency)
+        last, amount, month = _month_add(by[:7], -1), now, projection.this_month
+        while month <= last:
+            t = projection.month(month)
+            # Set-aside spends are already held out of "available now", so they aren't taken off again.
+            amount += t.income - t.spend - t.moves - t.everyday
+            month = _month_add(month, 1)
+        return {"now": now, "by_then": amount}
+
+
 async def money_by(db, user_id: str, currency: str, by: str, plan_id: Optional[str] = None) -> Dict[str, Decimal]:
     """Money available today, and projected for the end of the month before
-    ``by`` (T−1): planned money in and out, savings moves, set-aside spends
-    and usual everyday spending, month by month (the forecast's rules)."""
-    import finance_manager
-    import planned_money
-    from money_service import load_availability, monthly_actual_spending, planned_set_asides
+    ``by`` (T−1), month by month (``money_projection``: the forecast's own)."""
+    return await Money(db, user_id, plan_id).by(currency, by)
 
-    avail = (await load_availability(db, user_id))["by_currency"].get(currency, {})
-    now_amount = Decimal(avail.get("available_unreserved", 0))
-    # Money set aside for this very plan is held for it: count it as there.
-    if plan_id:
-        now_amount += sum((i["remaining"] for i in await planned_set_asides(db, user_id)
-                           if i.get("life_plan_id") == plan_id and i["currency"] == currency), ZERO)
-    # A plan's own savings are money kept for it, not money gone.
-    items = [i for i in await planned_money.load_items(db, user_id)
-             if not (plan_id and i.get("life_plan_id") == plan_id)]
-    this_month = finance_manager._today_iso()[:7]
-    past, m = [], this_month
-    for _ in range(finance_manager.FORECAST_HISTORY_MONTHS):
-        m = _month_add(m, -1)
-        past.append(await monthly_actual_spending(db, user_id, m, currency))
-    with_data = [x for x in past if x > 0]
-    usual = sum(with_data, ZERO) / len(with_data) if with_data else ZERO
-    last = _month_add(by[:7], -1)
-    amount, month = now_amount, this_month
-    while month <= last:
-        t = planned_money.month_totals(items, month, currency)
-        everyday = max(usual - t["spend"], ZERO)
-        if month == this_month:
-            everyday *= finance_manager._rest_of_month_share()
-        # Set-aside spends are already held out of "available now", so they aren't taken off again.
-        amount += t["income"] - t["spend"] - t["moves"] - everyday
-        month = _month_add(month, 1)
-    return {"now": now_amount, "by_then": amount}
+
+async def share_money(money: Money, needs: List[dict]) -> None:
+    """Check money needs against money that can be spent only once.
+
+    Each need is ``{"amount", "currency", "by"}``; the result is added to it:
+    ``now``/``by_then`` (what's left for it after the needs before it),
+    ``before`` (what those take), ``status`` and ``gap``. Needed first is
+    served first; on the same day the smaller need goes first, so as many as
+    possible are covered and the gaps add up to what's really missing."""
+    taken: Dict[str, Decimal] = {}
+    for n in sorted(needs, key=lambda n: (n["by"], n["amount"])):
+        m = await money.by(n["currency"], n["by"])
+        before = taken.get(n["currency"], ZERO)
+        now = m["now"] - before if m["now"] < 0 else max(m["now"] - before, ZERO)
+        by_then = m["by_then"] - before
+        best = max(now, by_then)
+        status = "now" if now >= n["amount"] else "by_then" if by_then >= n["amount"] else "short"
+        n.update(now=now, by_then=by_then, before=before, status=status,
+                 gap=n["amount"] - max(best, ZERO) if status == "short" else ZERO)
+        taken[n["currency"]] = before + n["amount"] - n["gap"]
+
+
+def _money_needs(plan: dict) -> List[dict]:
+    return [{"id": r["id"], "amount": _dec(r["amount"]), "currency": r.get("currency") or "INR",
+             "by": r.get("needed_by") or plan["target_date"]} for r in plan.get("requirements", []) if r["kind"] == "money"]
+
+
+COMPETING_DRAFT_DAYS = 30
+
+
+async def competing_plans(db, user_id: str, plan: dict, today: date_type) -> List[dict]:
+    """Other plans not accepted yet that count on the same money: each may
+    fit on its own, but not both. (An accepted plan's money is already held,
+    so it's in every other plan's numbers.) Options from the same
+    conversation are alternatives, not extra plans; old drafts are ignored."""
+    mine = _money_needs(plan)
+    if not mine or plan.get("locked"):
+        return []
+    since = (today - timedelta(days=COMPETING_DRAFT_DAYS)).isoformat()
+    others = await db.life_plans.find(
+        {"user_id": user_id, "id": {"$ne": plan["id"]}, "locked": {"$exists": False},
+         "$or": [{"status": "active"}, {"status": "draft", "updated_at": {"$gte": since}}]}, {"_id": 0}).to_list(length=50)
+    money, out = Money(db, user_id), []
+
+    async def missing(needs: List[dict], currency: str) -> Decimal:
+        needs = [dict(n) for n in needs if n["currency"] == currency]
+        await share_money(money, needs)
+        return sum((n["gap"] for n in needs), ZERO)
+
+    for o in others:
+        if plan.get("chat_id") and o.get("chat_id") == plan["chat_id"]:
+            continue
+        theirs = _money_needs(o)
+        for cur in sorted({n["currency"] for n in mine} & {n["currency"] for n in theirs}):
+            extra = await missing(mine + theirs, cur) - await missing(mine, cur) - await missing(theirs, cur)
+            if extra > 0:
+                out.append({"plan_id": o["id"], "title": o["title"], "target_date": o["target_date"],
+                            "currency": cur, "short_by": _out(extra)})
+    return out
 
 
 async def _health_rows(db, user_id: str) -> Optional[List[dict]]:
@@ -202,6 +278,10 @@ def _bench_health(r: dict, rows: Optional[List[dict]], plan: dict, today: date_t
 async def benchmark(db, user_id: str, plan: dict, today: date_type, now: datetime) -> dict:
     """Fill in available-now / built-up-by-T−1 / status for every requirement."""
     blocks = bookings = health_rows = None
+    needs = _money_needs(plan)
+    if needs:
+        await share_money(Money(db, user_id, plan.get("id")), needs)
+    money = {n["id"]: n for n in needs}
     out = []
     for r in plan.get("requirements", []):
         r = dict(r)
@@ -225,14 +305,11 @@ async def benchmark(db, user_id: str, plan: dict, today: date_type, now: datetim
             r["status"] = "now" if booked >= need else "by_then" if slots else "short"
             r["gap"] = 0 if r["status"] != "short" else need - booked
         elif r["kind"] == "money":
-            by = r.get("needed_by") or plan["target_date"]
-            m = await money_by(db, user_id, r.get("currency") or "INR", by, plan_id=plan.get("id"))
-            need = _dec(r["amount"])
-            r.update(available_now=format(m["now"].quantize(Decimal("0.01")), "f"),
-                     built_up_by_then=format(m["by_then"].quantize(Decimal("0.01")), "f"), unit=r.get("currency") or "INR")
-            r["status"] = "now" if m["now"] >= need else "by_then" if m["by_then"] >= need else "short"
-            r["gap"] = "0" if r["status"] != "short" else format((need - max(m["by_then"], m["now"])).quantize(
-                Decimal("0.01")), "f")
+            m = money[r["id"]]
+            r.update(available_now=_out(m["now"]), built_up_by_then=_out(m["by_then"]), unit=m["currency"],
+                     status=m["status"], gap=_out(m["gap"]) if m["status"] == "short" else "0")
+            if m["before"]:
+                r["note"] = f"After {_words_for(m['before'], m['currency'])} for this plan's other needs."
         elif r["kind"] == "health":
             if health_rows is None:
                 health_rows = await _health_rows(db, user_id)
@@ -376,7 +453,7 @@ def local_now(user: dict) -> datetime:
     return datetime.now(tz).replace(tzinfo=None)
 
 
-async def _evaluated(db, user_id: str, plan: dict) -> dict:
+async def _evaluated(db, user_id: str, plan: dict, compare: bool = True) -> dict:
     user = await db.users.find_one({"id": user_id}, {"_id": 0, "timezone": 1}) or {}
     now = local_now(user)
     out = await benchmark(db, user_id, plan, now.date(), now)
@@ -384,6 +461,7 @@ async def _evaluated(db, user_id: str, plan: dict) -> dict:
         served = await db.life_plans.find_one({"id": plan["serves_plan_id"], "user_id": user_id},
                                               {"_id": 0, "id": 1, "title": 1, "target_date": 1})
         out["serves"] = served
+    out["competing"] = await competing_plans(db, user_id, plan, now.date()) if compare else []
     out.pop("user_id", None)
     return out
 
@@ -421,7 +499,7 @@ async def list_plans(current_user: dict = Depends(get_current_user)):
     db = get_db()
     plans = await db.life_plans.find({"user_id": current_user["id"], "status": "active"}, {"_id": 0}) \
         .sort("target_date", 1).to_list(length=None)
-    return [await _evaluated(db, current_user["id"], p) for p in plans]
+    return [await _evaluated(db, current_user["id"], p, compare=False) for p in plans]
 
 
 @life_plans_router.get("/{plan_id}")
