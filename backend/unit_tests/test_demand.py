@@ -39,17 +39,17 @@ def _day(n):
 
 
 def _seed(server, n, *, consent=True, category="property", form="3 BHK", city="Bengaluru", area="Whitefield",
-          budget=10_000_000, days=60, prefix="u", status="active"):
+          budget=10_000_000, days=60, prefix="u", status="active", pincode="560066", title="Our home"):
     async def go():
         for i in range(n):
             uid = f"{prefix}{i}"
             await server.db.users.insert_one({"id": uid, "email": f"{uid}@x.com", "name": f"Secret Name {uid}",
                                               "demand_sharing": {"on": consent}})
             await server.db.life_plans.insert_one({
-                "id": f"plan-{uid}", "user_id": uid, "title": "Our home", "status": status,
+                "id": f"plan-{uid}", "user_id": uid, "title": title, "status": status,
                 "target_date": _day(days), "for_what": "private note about my family",
                 "intent": {"category": category, "form": form, "budget_inr": budget, "city": city,
-                           "area": area, "pincode": "560066", "source": "planner"}})
+                           "area": area, "pincode": pincode, "source": "planner"}})
     asyncio.run(go())
 
 
@@ -70,10 +70,13 @@ def _pull(client, **params):
 
 def test_classify_reads_title_form_and_budget():
     assert demand.classify({"title": "Buy a 3BHK flat in Pune, about 1.2 Cr"}) == {
-        "category": "property", "form": "3 BHK", "budget_inr": 12_000_000, "source": "guess"}
+        "code": "home.buy.apartment", "attrs": {"bhk": "3"}, "category": "property", "form": "3 BHK",
+        "budget_inr": 12_000_000, "source": "guess"}
     c = demand.classify({"title": "New electric SUV under 25 lakh"})
-    assert (c["category"], c["form"], c["budget_inr"]) == ("car", "SUV", 2_500_000)
-    assert demand.classify({"title": "Learn guitar"})["category"] == "other"
+    assert (c["code"], c["attrs"], c["category"], c["form"], c["budget_inr"]) == (
+        "vehicle.car", {"car_body": "suv", "fuel": "electric", "condition": "new"}, "car", "SUV", 2_500_000)
+    assert demand.classify({"title": "Learn guitar"})["code"] == "education.music_arts"
+    assert demand.classify({"title": "Something nice"})["code"] == "private.other"
     assert demand.classify({"title": "Plan", "template": "first_child"})["category"] == "child"
 
 
@@ -81,9 +84,13 @@ def test_clean_intent_prefers_what_was_said_and_tidies_it():
     it = demand.clean_intent({"title": "Our home 2 BHK"}, {"category": "property", "form": "3 BHK",
                                                            "budget_inr": "9500000", "city": "bengaluru",
                                                            "area": " whitefield ", "pincode": "560 066"})
-    assert it == {"category": "property", "form": "3 BHK", "budget_inr": 9_500_000, "city": "Bengaluru",
-                  "area": "Whitefield", "pincode": "560066", "source": "planner"}
-    assert demand.clean_intent({"title": "x"}, {"category": "spaceship", "pincode": "12"})["category"] == "other"
+    assert it == {"code": "home.buy.apartment", "attrs": {"bhk": "3"}, "category": "property", "form": "3 BHK",
+                  "budget_inr": 9_500_000, "pincode": "560066", "area": "Whitefield", "city": "Bengaluru",
+                  "district": "Bengaluru Urban", "state": "Karnataka", "list_version": 1, "source": "planner"}
+    odd = demand.clean_intent({"title": "x"}, {"category": "spaceship", "pincode": "12", "city": "Atlantis",
+                                               "area": "Nowhere Nagar"})
+    assert (odd["code"], odd["category"], odd["pincode"], odd["city"], odd["area"]) == (
+        "private.other", "other", "", "", "")                                 # never stored as typed
     assert demand.clean_intent({"title": "x"}, {"budget_inr": -5})["budget_inr"] is None
 
 
@@ -100,9 +107,18 @@ def test_plans_store_an_intent(client):
     assert plan["intent"]["category"] == "property" and plan["intent"]["form"] == "2 BHK"
     assert plan["intent"]["area"] == "Baner" and plan["intent"]["budget_inr"] == 8_000_000
 
-    fix = client.patch(f"/api/demand/plans/{plan['id']}", headers=a["h"], json={"form": "3 BHK", "pincode": "411045"})
+    assert plan["intent"]["code"] == "home.buy.apartment" and plan["intent"]["pincode"] == "411069"
+    fix = client.patch(f"/api/demand/plans/{plan['id']}", headers=a["h"], json={"form": "3 BHK"})
     assert fix.status_code == 200 and fix.json()["intent"]["form"] == "3 BHK"
+    assert fix.json()["intent"]["attrs"] == {"bhk": "3"}
     assert fix.json()["intent"]["area"] == "Baner" and fix.json()["intent"]["source"] == "person"
+    moved = client.patch(f"/api/demand/plans/{plan['id']}", headers=a["h"], json={"pincode": "560066"}).json()
+    assert (moved["intent"]["area"], moved["intent"]["city"]) == ("Whitefield", "Bengaluru")
+    ev = client.patch(f"/api/demand/plans/{plan['id']}", headers=a["h"],
+                      json={"code": "vehicle.car", "attrs": {"car_body": "suv", "fuel": "rocket"}}).json()["intent"]
+    assert (ev["code"], ev["attrs"], ev["category"]) == ("vehicle.car", {"car_body": "suv"}, "car")
+    assert client.patch(f"/api/demand/plans/{plan['id']}", headers=a["h"],
+                        json={"code": "spaceship.big"}).status_code == 400
     b = _person(client, "bina@example.com", "Bina")
     assert client.patch(f"/api/demand/plans/{plan['id']}", headers=b["h"], json={"form": "1 BHK"}).status_code == 404
 
@@ -143,7 +159,7 @@ def test_nothing_personal_ever_reaches_pamphlet(client, server):
     text = str(_pull(client, category="property").json()) + str(
         client.get("/api/partner/demand/areas", params={"category": "property"},
                    headers={"X-Hymn-Partner-Key": KEY}).json())
-    for leak in ("Secret Name", "@x.com", "u1", "plan-", "private note", "560066", "user_id"):
+    for leak in ("Secret Name", "@x.com", "u1", "plan-", "private note", "Our home", "user_id"):
         assert leak not in text
 
 
@@ -167,13 +183,13 @@ def test_small_groups_are_hidden(client, server):
 
 def test_areas_only_listed_when_big_enough(client, server):
     _seed(server, 22, area="Whitefield")
-    _seed(server, 8, area="Indiranagar", prefix="ind")
+    _seed(server, 8, area="Indiranagar", prefix="ind", pincode="560038")
     _sharing(server)
     body = _pull(client, category="property", city="Bengaluru").json()
     assert body["people"] == 30 and [a["area"] for a in body["areas"]] == ["Whitefield"]
     areas = client.get("/api/partner/demand/areas", params={"category": "property"},
                        headers={"X-Hymn-Partner-Key": KEY}).json()["areas"]
-    assert areas == [{"city": "Bengaluru", "area": "Whitefield", "people": 22}]
+    assert areas == [{"city": "Bengaluru", "area": "Whitefield", "pincode": "560066", "people": 20}]  # 22, rounded
 
 
 def test_timeframe_drafts_and_past_plans(client, server):
@@ -255,3 +271,17 @@ def test_admin_sees_all_counts_and_a_preview(client, server):
     assert body["all_plans"]["people"] == 42 and body["for_sellers"]["people"] is None
     assert body["sharing_on"] is False and body["vendor_min"] == 20 and body["people_sharing"] == 15
     assert "Secret Name" not in str(body)
+
+
+def test_sellers_ask_by_code_and_never_for_private_ones(client, server):
+    _seed(server, 22, title="Buy a 3 BHK flat")
+    _seed(server, 21, category="car", form="SUV", title="Electric SUV", prefix="car")
+    _sharing(server)
+    home = _pull(client, code="home", city="Bangalore", within_days=100).json()     # a group covers its items
+    assert home["people"] == 20 and home["code"] == "home"
+    flat = _pull(client, code="home.buy.apartment", pincode="560066").json()
+    assert flat["people"] == 20 and flat["text"].startswith("20 people would like to buy a flat in Whitefield")
+    assert _pull(client, code="vehicle.car").json()["text"].startswith("20 people would like to buy a car")
+    for private in ("private.health", "private.child", "finance.home_loan", "finance", "vehicle.car.tesla", "xyz"):
+        assert _pull(client, code=private).status_code == 400, private
+    assert _pull(client).status_code == 400

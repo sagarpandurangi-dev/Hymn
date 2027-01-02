@@ -32,7 +32,9 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
 import display
+import intent_list
 import metering
+import places
 from admin import require_admin
 from deps import get_current_user, get_db
 
@@ -62,28 +64,13 @@ CATEGORIES = {
 }
 NEVER_SHARED = {"health", "child", "other"}       # sensitive or meaningless to sellers
 ADMIN_MIN = 5
-
-_RULES = [
-    ("property", r"\b(house|home|flat|apartment|villa|plot|property|bhk|land)\b"),
-    ("car", r"\b(car|suv|sedan|hatchback)\b"),
-    ("two_wheeler", r"\b(bike|scooter|motorcycle|two.?wheeler|activa|bullet)\b"),
-    ("wedding", r"\b(wedding|marriage|shaadi)\b"),
-    ("education", r"\b(mba|degree|course|college|admission|masters|school fees|cfa|ca final|coaching)\b"),
-    ("travel", r"\b(trip|travel|vacation|holiday|tour|europe|goa)\b"),
-    ("gadget", r"\b(iphone|phone|laptop|macbook|tv|fridge|washing machine|camera)\b"),
-    ("renovation", r"\b(renovat\w*|interior\w*|kitchen|repaint|repair)\b"),
-    ("business", r"\b(business|startup|shop|cafe|restaurant|franchise)\b"),
-    ("child", r"\b(baby|child|pregnan\w*|kid)\b"),
-    ("health", r"\b(weight|fitness|marathon|steps|sleep|diabetes|bp)\b"),
-]
-_FORM_RULES = {
-    "property": [("1 BHK", r"\b1\s?bhk\b"), ("2 BHK", r"\b2\s?bhk\b"), ("3 BHK", r"\b3\s?bhk\b"),
-                 ("4 BHK+", r"\b[4-9]\s?bhk\b"), ("Villa", r"\bvilla\b"), ("Plot", r"\b(plot|land)\b")],
-    "car": [("SUV", r"\bsuv\b"), ("Sedan", r"\bsedan\b"), ("Hatchback", r"\bhatchback\b"),
-            ("Electric", r"\b(ev|electric)\b"), ("Used", r"\b(used|second.?hand|pre.?owned)\b")],
-    "two_wheeler": [("Electric", r"\b(ev|electric)\b"), ("Scooter", r"\bscooter\b"), ("Motorcycle", r"\b(motorcycle|bike)\b")],
-}
-_TEMPLATE_CATEGORY = {"house": "property", "wedding": "wedding", "first_child": "child"}
+# Sellers see counts rounded down to a multiple of this, so overlapping questions can't single anyone out.
+SELLER_ROUND = 5
+# The list grows from numbers: a group's ".other" (or a bare group) with this many people is shown to the
+# owner with the words many of them used, to add a new item in the next version of the list.
+GROW_AT = 50
+WORD_MIN_PEOPLE = 10
+_TEMPLATE_CODE = {"house": "home.buy", "wedding": "events.wedding", "first_child": "private.child"}
 _AMOUNT = re.compile(r"(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d+)?)\s*(cr|crore|crores|l|lakh|lakhs|lac|k)\b", re.I)
 
 
@@ -96,38 +83,75 @@ def _amount_in(text: str) -> Optional[int]:
     return int(n * mult)
 
 
-def _title_case(s: Optional[str]) -> str:
-    return " ".join(w.capitalize() if w.islower() else w for w in (s or "").strip().split())[:60]
+def form_of(code: str, attrs: dict) -> str:
+    """The short size/type words older screens show ("3 BHK", "SUV", "Villa", "Electric")."""
+    if attrs.get("bhk"):
+        return f"{attrs['bhk']} BHK"
+    if code in ("home.buy.villa", "home.buy.plot"):
+        return code.rsplit(".", 1)[1].capitalize()
+    body = attrs.get("car_body") or attrs.get("two_wheeler_body")
+    if body:
+        return body.upper() if body in ("suv", "muv") else body.capitalize()
+    if attrs.get("fuel") == "electric":
+        return "Electric"
+    if attrs.get("condition") == "used":
+        return "Used"
+    if attrs.get("scope"):
+        return attrs["scope"].capitalize()
+    return ""
 
 
 def classify(plan: dict) -> dict:
     """Best guess from the plan itself (used when the planner or the person gave nothing)."""
-    text = f"{plan.get('title', '')} {plan.get('for_what', '')}".lower()
-    category = _TEMPLATE_CATEGORY.get(plan.get("template") or "")
-    if not category:
-        category = next((c for c, rx in _RULES if re.search(rx, text)), "other")
-    form = next((f for f, rx in _FORM_RULES.get(category, []) if re.search(rx, text)), "")
-    return {"category": category, "form": form, "budget_inr": _amount_in(text), "source": "guess"}
+    text = f"{plan.get('title', '')} {plan.get('for_what', '')}"
+    code, attrs = intent_list.guess(text)
+    template = _TEMPLATE_CODE.get(plan.get("template") or "")
+    if template and not intent_list.within(code, template):
+        code, attrs = template, intent_list.clean_attrs(template, attrs)
+    return {"code": code, "attrs": attrs, "category": intent_list.old_category(code), "form": form_of(code, attrs),
+            "budget_inr": _amount_in(text), "source": "guess"}
 
 
 def clean_intent(plan: dict, given: Optional[dict]) -> dict:
-    """The intent to store: what the planner / person said, filled in from the guess."""
+    """The intent to store: a code from the intent list with its fixed attributes, a budget, and a place
+    from the pincode directory. What the planner / person said wins; the plan's words fill the rest;
+    anything not on the list (a code, an attribute, a place) is dropped, never stored as typed."""
     guess = classify(plan)
     g = given or {}
-    category = g.get("category") if g.get("category") in CATEGORIES else guess["category"]
-    form = (g.get("form") or "").strip()[:30] or (guess["form"] if category == guess["category"] else "")
+    code = intent_list.valid(g.get("code"))
+    attrs: dict = {}
+    if code:
+        attrs = dict(g.get("attrs") or {})
+    elif g.get("category") in CATEGORIES:
+        code, attrs = intent_list.from_old(g["category"], g.get("form"))
+    if code and intent_list.within(guess["code"], code) and guess["code"] != code:
+        code = guess["code"]                                   # "property" + "Buy a 2 BHK" → a flat
+    if not code:
+        code = guess["code"]
+    # Size/type words: the given form, then the plan's own words; only fixed values survive.
+    from_form = intent_list.guess(f"{g.get('form') or ''} {code.replace('_', ' ')}")[1] if g.get("form") else {}
+    attrs = intent_list.clean_attrs(code, {**(guess["attrs"] if code == guess["code"] or intent_list.within(
+        guess["code"], code) else {}), **from_form, **attrs})
     try:
         budget = int(float(g["budget_inr"])) if g.get("budget_inr") not in (None, "") else guess["budget_inr"]
     except (TypeError, ValueError):
         budget = guess["budget_inr"]
-    pin = re.sub(r"\D", "", str(g.get("pincode") or ""))
-    return {"category": category, "form": form, "budget_inr": budget if budget and budget > 0 else None,
-            "city": _title_case(g.get("city")), "area": _title_case(g.get("area")),
-            "pincode": pin if len(pin) == 6 else "", "source": "planner" if given else "guess"}
+    place = places.resolve(g.get("pincode"), g.get("city"), g.get("area"))
+    return {"code": code, "attrs": attrs, "category": intent_list.old_category(code), "form": form_of(code, attrs),
+            "budget_inr": budget if budget and budget > 0 else None,
+            "pincode": place["pincode"], "area": place["area"], "city": place["city"],
+            "district": place["district"], "state": place["state"],
+            "list_version": intent_list.LIST_VERSION, "source": "planner" if given else "guess"}
 
 
 def intent_of(plan: dict) -> dict:
-    return plan.get("intent") or clean_intent(plan, None)
+    """The plan's intent, moved onto the intent list if it was stored before the list existed."""
+    it = plan.get("intent")
+    if not it:
+        return clean_intent(plan, None)
+    if not it.get("code"):
+        return {**clean_intent(plan, it), "source": it.get("source", "planner")}
+    return it
 
 
 # ---------------------------------------------------------------------------
@@ -161,21 +185,31 @@ async def _rows(db, today: date_type, shareable_only: bool) -> List[dict]:
         if consent is not None and p["user_id"] not in consent:
             continue
         it = intent_of(p)
-        if shareable_only and it["category"] in NEVER_SHARED:
+        if shareable_only and (it["category"] in NEVER_SHARED or not intent_list.shareable(it["code"])):
             continue
         days = _days_until(p.get("target_date"), today)
         if days is None or days < 0:
             continue
-        out.append({**it, "user_id": p["user_id"], "days": days})
+        row = {**it, "user_id": p["user_id"], "days": days}
+        if not shareable_only:
+            row["_title"] = p.get("title") or ""          # only ever counted across many people (admin)
+        out.append(row)
     return out
 
 
 def _match(rows: List[dict], category: Optional[str], city: Optional[str], area: Optional[str],
-           form: Optional[str], within_days: Optional[int]) -> List[dict]:
+           form: Optional[str], within_days: Optional[int], code: Optional[str] = None,
+           pincode: Optional[str] = None) -> List[dict]:
     def eq(a, b):
         return not b or (a or "").lower() == b.strip().lower()
-    return [r for r in rows if eq(r["category"], category) and eq(r["city"], city) and eq(r["area"], area)
-            and eq(r["form"], form) and (within_days is None or r["days"] <= within_days)]
+    want_city = places.city_name(city) or city if city else None
+    return [r for r in rows if eq(r["category"], category) and eq(r["city"], want_city) and eq(r["area"], area)
+            and eq(r["form"], form) and (within_days is None or r["days"] <= within_days)
+            and (not code or intent_list.within(r["code"], code)) and eq(r.get("pincode"), pincode)]
+
+
+def _seller_count(n: int) -> int:
+    return n - n % SELLER_ROUND
 
 
 def summarise(rows: List[dict], min_count: int, within_days: Optional[int] = None) -> dict:
@@ -204,11 +238,14 @@ def summarise(rows: List[dict], min_count: int, within_days: Optional[int] = Non
     return out
 
 
-def report_text(category: str, where: str, within_days: Optional[int], s: dict) -> str:
+def report_text(category: str, where: str, within_days: Optional[int], s: dict, code: Optional[str] = None) -> str:
     """'120 people would like to buy a home in Whitefield, Bengaluru within 100 days. Average budget ₹1 Cr. …'"""
     if s.get("hidden"):
         return ""
-    c = CATEGORIES.get(category, CATEGORIES["other"])
+    if code and code in intent_list.LIST:
+        c = {"verb": intent_list.LIST[code]["verb"], "label": intent_list.describe(code)}
+    else:
+        c = CATEGORIES.get(category, CATEGORIES["other"])
     when = f" within {within_days} days" if within_days else ""
     place = f" in {where}" if where else ""
     lines = [f"{s['people']} people would like to {c['verb']} {c['label']}{place}{when}."]
@@ -231,6 +268,8 @@ class Consent(BaseModel):
 
 
 class IntentIn(BaseModel):
+    code: Optional[str] = Field(default=None, max_length=80)          # from the intent list
+    attrs: Optional[Dict[str, str]] = None
     category: Optional[str] = None
     form: Optional[str] = Field(default=None, max_length=30)
     budget_inr: Optional[float] = Field(default=None, ge=0, le=10_000_000_000)
@@ -258,7 +297,18 @@ async def set_consent(body: Consent, current_user: dict = Depends(get_current_us
 
 @demand_router.get("/options")
 async def options():
-    return {"categories": [{"key": k, "label": v["label"], "forms": v["forms"]} for k, v in CATEGORIES.items()]}
+    return {"categories": [{"key": k, "label": v["label"], "forms": v["forms"]} for k, v in CATEGORIES.items()],
+            "list": intent_list.options(), "list_version": intent_list.LIST_VERSION,
+            "place_attribution": places.ATTRIBUTION}
+
+
+@demand_router.get("/places")
+async def find_places(q: str = Query(..., min_length=2, max_length=60), city: Optional[str] = None):
+    """Pick a place: a pincode ("560066") or an area name ("Whitefield", with an optional city)."""
+    if re.fullmatch(r"\s*\d{6}\s*", q):
+        hit = places.lookup(q)
+        return {"places": [hit] if hit else []}
+    return {"places": places.find(q, city)}
 
 
 @demand_router.patch("/plans/{plan_id}")
@@ -270,7 +320,18 @@ async def set_plan_intent(plan_id: str, body: IntentIn, current_user: dict = Dep
         raise HTTPException(status_code=404, detail="Plan not found")
     if body.category and body.category not in CATEGORIES:
         raise HTTPException(status_code=400, detail=f"category must be one of {sorted(CATEGORIES)}")
-    merged = {**intent_of(plan), **body.model_dump(exclude_none=True)}
+    if body.code and not intent_list.valid(body.code):
+        raise HTTPException(status_code=400, detail="code must be on the intent list (GET /api/demand/options)")
+    change = body.model_dump(exclude_none=True)
+    merged = {**intent_of(plan), **change}
+    if "category" in change and "code" not in change:
+        merged.pop("code", None)                              # a new old-style category replaces the code
+    if ("code" in change or "category" in change) and "attrs" not in change:
+        merged.pop("attrs", None)
+    if ("pincode" in change or "area" in change) and "pincode" not in change:
+        merged.pop("pincode", None)                           # a new area without a pincode: look it up again
+    if "form" in change and "attrs" not in change:
+        merged.pop("attrs", None)
     intent = {**clean_intent(plan, merged), "source": "person"}
     await db.life_plans.update_one({"id": plan_id}, {"$set": {"intent": intent}})
     return {"plan_id": plan_id, "intent": intent}
@@ -279,6 +340,32 @@ async def set_plan_intent(plan_id: str, body: IntentIn, current_user: dict = Dep
 # ---------------------------------------------------------------------------
 # The owner's view
 # ---------------------------------------------------------------------------
+
+_STOP = set("a an the to for in of on and or my our we i buy get new plan plans want some with from at by "
+            "this that next year month".split())
+
+
+def grow_buckets(rows: List[dict]) -> List[dict]:
+    """Where the list needs a new item: a group's ".other" or a bare group code with at least GROW_AT
+    people, with the words at least WORD_MIN_PEOPLE different people used (never anyone's own words)."""
+    out = []
+    for code in intent_list.LIST:
+        leafless = code.endswith(".other") or "." not in code
+        if not leafless:
+            continue
+        mine = [r for r in rows if r["code"] == code]
+        people = {r["user_id"] for r in mine}
+        if len(people) < GROW_AT:
+            continue
+        by_word: Dict[str, set] = {}
+        for r in mine:
+            for w in set(re.findall(r"[a-z][a-z0-9]{2,}", (r.get("_title") or "").lower())) - _STOP:
+                by_word.setdefault(w, set()).add(r["user_id"])
+        words = sorted(((w, len(u)) for w, u in by_word.items() if len(u) >= WORD_MIN_PEOPLE), key=lambda x: -x[1])
+        out.append({"code": code, "people": len(people),
+                    "common_words": [{"word": w, "people": n} for w, n in words[:10]]})
+    return sorted(out, key=lambda x: -x["people"])
+
 
 @demand_admin_router.get("")
 async def admin_demand(category: Optional[str] = None, city: Optional[str] = None, area: Optional[str] = None,
@@ -308,6 +395,7 @@ async def admin_demand(category: Optional[str] = None, city: Optional[str] = Non
     vendor = summarise(picked_share, vendor_min, within_days)
     consenting = await db.users.count_documents({"demand_sharing.on": True})
     return {
+        "to_grow_the_list": grow_buckets(everyone),
         "categories": sorted(by_cat, key=lambda x: -(x["people"] or 0)),
         "cities": [{"city": c, "plans": n} for c, n in cities.most_common(15) if n >= ADMIN_MIN],
         "selection": {"category": category, "city": city, "area": area, "form": form, "within_days": within_days},
@@ -334,40 +422,68 @@ async def _partner_ok(db, key: Optional[str]) -> dict:
     return s
 
 
-@partner_router.get("/demand")
-async def partner_demand(category: str = Query(...), city: Optional[str] = None, area: Optional[str] = None,
-                         form: Optional[str] = None, within_days: Optional[int] = Query(None, ge=1, le=3650),
-                         x_hymn_partner_key: Optional[str] = Header(default=None)):
-    """For Pamphlet: one anonymous demand report (only people who agreed, only big enough groups)."""
-    db = get_db()
-    s = await _partner_ok(db, x_hymn_partner_key)
+def _shared_code_or_category(code: Optional[str], category: Optional[str]) -> Optional[str]:
+    if code:
+        c = intent_list.valid(code)
+        if not c or c != code.strip().lower() or not intent_list.shareable(c):
+            raise HTTPException(status_code=400, detail="That code isn't on the list or isn't shared")
+        return c
+    if not category:
+        raise HTTPException(status_code=400, detail="Give a code from the intent list (or an old category)")
     if category not in CATEGORIES or category in NEVER_SHARED:
         raise HTTPException(status_code=400, detail="That category isn't shared")
-    rows = _match(await _rows(db, date_type.today(), shareable_only=True), category, city, area, form, within_days)
-    summary = summarise(rows, int(s["demand_min_count"]), within_days)
-    where = ", ".join(x for x in (area, city) if x)
-    await db.partner_requests.insert_one({"at": datetime.now(timezone.utc).isoformat(), "category": category,
-                                          "city": city, "area": area, "form": form, "within_days": within_days,
-                                          "people": summary.get("people")})
-    return {"category": category, "city": city, "area": area, "form": form, "within_days": within_days,
-            **summary, "text": report_text(category, where, within_days, summary)}
+    return None
+
+
+def _for_seller(summary: dict) -> dict:
+    """Counts rounded down to a multiple of SELLER_ROUND (so comparing two questions can't single anyone out)."""
+    if summary.get("hidden"):
+        return summary
+    out = {**summary, "people": _seller_count(summary["people"]),
+           "areas": [{**a, "people": _seller_count(a["people"])} for a in summary.get("areas", [])]}
+    if out.get("when"):
+        out["when"] = {k: _seller_count(v) for k, v in out["when"].items()}
+    return out
+
+
+@partner_router.get("/demand")
+async def partner_demand(code: Optional[str] = None, category: Optional[str] = None, city: Optional[str] = None,
+                         area: Optional[str] = None, pincode: Optional[str] = None, form: Optional[str] = None,
+                         within_days: Optional[int] = Query(None, ge=1, le=3650),
+                         x_hymn_partner_key: Optional[str] = Header(default=None)):
+    """For Pamphlet: one anonymous demand report (only people who agreed, only big enough groups).
+    Ask by ``code`` from the intent list (e.g. vehicle.car; a group code covers everything under it)."""
+    db = get_db()
+    s = await _partner_ok(db, x_hymn_partner_key)
+    code = _shared_code_or_category(code, category)
+    rows = _match(await _rows(db, date_type.today(), shareable_only=True), category if not code else None, city,
+                  area, form, within_days, code=code, pincode=pincode)
+    summary = _for_seller(summarise(rows, int(s["demand_min_count"]), within_days))
+    where = ", ".join(x for x in (area or (places.lookup(pincode) or {}).get("area"),
+                                  places.city_name(city) or city) if x)
+    await db.partner_requests.insert_one({"at": datetime.now(timezone.utc).isoformat(), "code": code,
+                                          "category": category, "city": city, "area": area, "pincode": pincode,
+                                          "form": form, "within_days": within_days, "people": summary.get("people")})
+    return {"code": code, "category": category, "city": city, "area": area, "pincode": pincode, "form": form,
+            "within_days": within_days, "list_version": intent_list.LIST_VERSION, **summary,
+            "text": report_text(category or "other", where, within_days, summary, code=code)}
 
 
 @partner_router.get("/demand/areas")
-async def partner_areas(category: str = Query(...), city: Optional[str] = None,
+async def partner_areas(code: Optional[str] = None, category: Optional[str] = None, city: Optional[str] = None,
                         within_days: Optional[int] = Query(None, ge=1, le=3650),
                         x_hymn_partner_key: Optional[str] = Header(default=None)):
     """For Pamphlet: where there's enough demand to send a report (areas with at least the minimum)."""
     db = get_db()
     s = await _partner_ok(db, x_hymn_partner_key)
-    if category not in CATEGORIES or category in NEVER_SHARED:
-        raise HTTPException(status_code=400, detail="That category isn't shared")
-    rows = _match(await _rows(db, date_type.today(), shareable_only=True), category, city, None, None, within_days)
+    code = _shared_code_or_category(code, category)
+    rows = _match(await _rows(db, date_type.today(), shareable_only=True), category if not code else None, city,
+                  None, None, within_days, code=code)
     groups: Dict[tuple, set] = {}
     for r in rows:
         if r["city"]:
-            groups.setdefault((r["city"], r["area"]), set()).add(r["user_id"])
+            groups.setdefault((r["city"], r["area"], r.get("pincode") or ""), set()).add(r["user_id"])
     vmin = int(s["demand_min_count"])
-    return {"category": category, "areas": sorted(
-        ({"city": c, "area": a, "people": len(u)} for (c, a), u in groups.items() if len(u) >= vmin),
-        key=lambda x: -x["people"])}
+    return {"code": code, "category": category, "areas": sorted(
+        ({"city": c, "area": a, "pincode": p, "people": _seller_count(len(u))}
+         for (c, a, p), u in groups.items() if len(u) >= vmin), key=lambda x: -x["people"])}
