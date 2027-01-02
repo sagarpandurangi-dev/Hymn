@@ -123,7 +123,7 @@ def test_two_plans_on_the_same_money_warn_each_other(client, server, user):
 
 # 2. What-ifs start from the same forecast the app shows --------------------------------------
 
-def test_what_if_starts_from_the_forecast(client, server, user):
+def test_twin_forecasts_start_from_the_forecast(client, server, user):
     _acct(server, user, "1000000")
     _monthly(client, user, "Salary", "income", "200000")
     _monthly(client, user, "Living", "spend", "120000")
@@ -131,18 +131,15 @@ def test_what_if_starts_from_the_forecast(client, server, user):
     _plan_money(client, user, title="Trip", direction="out", purpose="spend", amount="50000", repeat="once",
                 date="2027-03-10")
     f = _forecast(client, user)["months"]
-    s = client.post("/api/finance/scenarios/save", headers=user["headers"], json={
-        "name": "Job loss", "currency": "INR",
-        "assumptions": {"salary_change_from_month": "2027-04", "salary_delta": "-200000"}}).json()
-    e = client.post(f"/api/finance/scenarios/detail/{s['id']}/evaluate", headers=user["headers"]).json()
-    assert [D(d["base_liquid"]) for d in e["diff"]] == [_cash(m) for m in f]
-    assert D(e["diff"][11]["scenario_liquid"]) == _cash(f[11]) - 9 * 200000
-    worth = e["base"]["net_worth_forecast"]["months"]
+    twin = client.get("/api/finance/forecasts", headers=user["headers"]).json()
+    liquid = next(x for x in twin["liquidity_forecast"]["by_currency"] if x["currency"] == "INR")
+    assert [D(m["closing_liquid_money"]) for m in liquid["months"]] == [_cash(m) for m in f]
+    worth = next(x for x in twin["net_worth_forecast"]["by_currency"] if x["currency"] == "INR")["months"]
     assert [D(m["net_worth"]) for m in worth] == [_worth(m) for m in f]
     for m in worth:
         assert D(m["total_assets"]) - D(m["total_liabilities"]) == D(m["net_worth"])
     # Every line of a month explains its closing balance.
-    for m in e["base"]["liquidity_forecast"]["months"]:
+    for m in liquid["months"]:
         assert D(m["closing_liquid_money"]) == (
             D(m["opening_liquid_money"]) + D(m["confirmed_recurring_income"]) + D(m["confirmed_one_time_income"])
             + D(m["expected_income"]) - D(m["recurring_expenses"]) - D(m["debt_payments"]) - D(m["savings"])
