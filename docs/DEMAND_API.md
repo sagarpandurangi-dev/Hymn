@@ -36,7 +36,7 @@ checklist. The plan's `target_date` gives "when".
 - Sellers' counts are rounded down to a multiple of 5 (22 → 20).
 - Never names, emails, phone numbers, titles, notes, plan ids or single plans; each person is counted once.
 - Only active plans with a date ahead (drafts, dropped and past plans don't count).
-- Nothing goes out while the admin setting `demand_sharing_on` is off (the default, until a lawyer reviews it).
+- Nothing goes out while the admin setting `demand_sharing_on` is off (default off; the owner switched it on on 2 Jan 2027).
 - Pamphlet needs the Railway variable `HYMN_PARTNER_KEY`, sent as the `X-Hymn-Partner-Key` header; every
   pull is logged in `partner_requests` (filters and count only).
 
