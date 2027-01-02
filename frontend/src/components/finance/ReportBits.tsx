@@ -1,8 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { formatINR, formatMoney } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 /** ₹ with Indian grouping for INR; "USD 1,234.00" style otherwise. Negatives in brackets, statement style. */
 export const reportMoney = (currency: string | undefined, v: unknown): string => {
@@ -67,7 +69,7 @@ export function StatementLine({ label, amounts, bold, indent, topRule, doubleRul
       {amountEls}
     </View>
   );
-  return onPress ? <Pressable onPress={onPress} accessibilityRole="button">{body}</Pressable> : body;
+  return onPress ? <Tap onPress={onPress} accessibilityRole="button">{body}</Tap> : body;
 }
 
 export function StatementHeading({ text, columns }: { text: string; columns?: string[] }) {
@@ -89,14 +91,14 @@ const styles = StyleSheet.create({
   multiHead: { paddingHorizontal: financeSpace.lg, gap: 4 },
   amountRow: { flexDirection: "row", gap: financeSpace.sm },
   labelWrap: { flex: 1, flexDirection: "row", alignItems: "center", gap: 4 },
-  label: { fontSize: 14, color: financeColors.ink, flexShrink: 1 },
-  amount: { fontSize: 14, color: financeColors.ink, textAlign: "right", fontVariant: ["tabular-nums"] },
+  label: { ...typography.small, color: financeColors.ink, flexShrink: 1 },
+  amount: { ...typography.small, color: financeColors.ink, textAlign: "right", fontVariant: ["tabular-nums"] },
   amountCol: { flex: 1, minWidth: 0 },
   bold: { fontWeight: "700" },
   muted: { color: financeColors.inkMuted },
   topRule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: financeColors.divider },
   doubleRule: { borderTopWidth: 2, borderTopColor: financeColors.ink },
   heading: { paddingTop: financeSpace.md, paddingBottom: 4 },
-  headingText: { fontSize: 11, fontWeight: "700", letterSpacing: 0.8, color: financeColors.inkMuted },
-  colHead: { fontSize: 11, fontWeight: "700", color: financeColors.inkMuted, textAlign: "right" },
+  headingText: { ...typography.label, letterSpacing: 0.8, color: financeColors.inkMuted },
+  colHead: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.inkMuted, textAlign: "right" },
 });

@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export type StepNav = {
   index: number;
@@ -38,15 +39,15 @@ export default function WelcomeShell(p: Props) {
       </View>
       <View style={styles.topRow}>
         {first ? <View style={styles.topBtn} /> : (
-          <Pressable onPress={nav.back} hitSlop={12} style={styles.topBtn} testID="welcome-back">
+          <Tap onPress={nav.back} hitSlop={12} style={styles.topBtn} testID="welcome-back">
             <Text style={styles.topText}>Back</Text>
-          </Pressable>
+          </Tap>
         )}
         <Text style={styles.stepCount}>{nav.index + 1} of {nav.total}</Text>
         {first || p.hideSkip ? <View style={styles.topBtn} /> : (
-          <Pressable onPress={nav.skip} hitSlop={12} style={[styles.topBtn, { alignItems: "flex-end" }]} testID="welcome-skip">
+          <Tap onPress={nav.skip} hitSlop={12} style={[styles.topBtn, { alignItems: "flex-end" }]} testID="welcome-skip">
             <Text style={styles.topText}>Skip</Text>
-          </Pressable>
+          </Tap>
         )}
       </View>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
@@ -57,18 +58,18 @@ export default function WelcomeShell(p: Props) {
         </ScrollView>
         <View style={styles.footer}>
           {p.error ? <Text style={styles.error} testID="welcome-error">{p.error}</Text> : null}
-          <Pressable
+          <Tap
             style={[styles.cta, (p.primaryDisabled || p.busy) && { opacity: 0.5 }]}
             onPress={p.onPrimary}
             disabled={p.primaryDisabled || p.busy}
             testID="welcome-primary"
           >
             {p.busy ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={styles.ctaText}>{p.primaryLabel}</Text>}
-          </Pressable>
+          </Tap>
           {p.secondary ? (
-            <Pressable onPress={p.secondary.onPress} style={styles.secondary} testID={p.secondary.testID} disabled={p.busy}>
+            <Tap onPress={p.secondary.onPress} style={styles.secondary} testID={p.secondary.testID} disabled={p.busy}>
               <Text style={styles.secondaryText}>{p.secondary.label}</Text>
-            </Pressable>
+            </Tap>
           ) : null}
         </View>
       </KeyboardAvoidingView>
@@ -82,15 +83,15 @@ const styles = StyleSheet.create({
   progressFill: { height: 3, backgroundColor: colors.brandPrimary, borderRadius: 2 },
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingTop: spacing.sm },
   topBtn: { minWidth: 56, minHeight: 44, justifyContent: "center" },
-  topText: { fontSize: 15, color: colors.onSurfaceSecondary },
-  stepCount: { fontSize: 12, color: colors.onSurfaceTertiary, letterSpacing: 0.5 },
+  topText: { ...typography.small, color: colors.onSurfaceSecondary },
+  stepCount: { ...typography.small, color: colors.onSurfaceTertiary, letterSpacing: 0.5 },
   scroll: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.xxl },
-  title: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 36, fontWeight: "700", color: colors.onSurface },
-  subtitle: { fontSize: 15, lineHeight: 22, color: colors.onSurfaceSecondary, marginTop: spacing.sm },
+  title: { ...typography.title, fontFamily: fonts.displayBold, color: colors.onSurface },
+  subtitle: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.sm },
   footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.md, gap: spacing.sm },
-  error: { color: colors.error, fontSize: 13 },
+  error: { ...typography.small, color: colors.error },
   cta: { backgroundColor: colors.onSurface, minHeight: 52, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
-  ctaText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  ctaText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
   secondary: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  secondaryText: { color: colors.onSurface, fontSize: 15, fontWeight: "600" },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
 });

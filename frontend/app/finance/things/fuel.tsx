@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, Text } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ScrollView, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 
@@ -34,7 +35,7 @@ export default function FuelScreen() {
       <FinanceHeader title="Fuel" subtitle="From full-tank check-ins" />
       <ScrollView contentContainerStyle={s.scroll}>
         {!premium ? <PremiumCard text="Fuel tracking is part of Premium." /> : !data ? (
-          error ? <Text style={s.error}>{error}</Text> : <ActivityIndicator color={financeColors.inkMuted} />
+          error ? <Text style={s.error}>{error}</Text> : <SkeletonScreen kind="list" header={false} />
         ) : (
           <>
             <FoldCard>

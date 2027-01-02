@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 
 export function CategoryLabel({ category }: { category: string }) {
   return (
@@ -39,10 +39,10 @@ const styles = StyleSheet.create({
     padding: spacing.lg, gap: spacing.md,
   },
   head: { flexDirection: "row", alignItems: "flex-start", gap: spacing.md },
-  text: { flex: 1, fontSize: 15, color: colors.onSurface },
+  text: { ...typography.small, flex: 1,  color: colors.onSurface },
   label: {
     backgroundColor: colors.brandTertiary, borderRadius: radius.pill,
     paddingHorizontal: spacing.sm, paddingVertical: 2,
   },
-  labelText: { fontSize: 11, color: colors.onBrandTertiary, fontWeight: "600", textTransform: "capitalize" },
+  labelText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandTertiary,  textTransform: "capitalize" },
 });

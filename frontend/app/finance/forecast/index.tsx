@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -7,6 +8,7 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldAmount, FoldCard, FoldRow, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { formatMoney, monthLabel } from "@/src/lib/finance/format";
+import { typography } from "@/src/lib/theme";
 
 export default function ForecastFull() {
   const router = useRouter();
@@ -22,7 +24,7 @@ export default function ForecastFull() {
   return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Twelve-month forecast" subtitle={`${currency} · confidence ${cur?.confidence || "–"}`} />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="cards" header={false} /> : (
         <ScrollView contentContainerStyle={styles.scroll}>
           <Text style={styles.formula}>Projected liquid = opening liquid + income − outflows − reservations (per month, running).</Text>
           {typeof cur?.basis === "string" && cur.basis.trim() ? (
@@ -55,7 +57,7 @@ export default function ForecastFull() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  formula: { fontSize: 11.5, color: financeColors.inkMuted, fontStyle: "italic", letterSpacing: 0.3, marginBottom: 4 },
-  basis: { fontSize: 12, color: financeColors.inkMuted, lineHeight: 17, marginBottom: 4 },
-  empty: { fontSize: 13, color: financeColors.inkMuted, textAlign: "center", fontStyle: "italic" },
+  formula: { ...typography.small, color: financeColors.inkMuted, fontStyle: "italic", letterSpacing: 0.3, marginBottom: 4 },
+  basis: { ...typography.small, color: financeColors.inkMuted,  marginBottom: 4 },
+  empty: { ...typography.small, color: financeColors.inkMuted, textAlign: "center", fontStyle: "italic" },
 });

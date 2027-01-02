@@ -1,6 +1,8 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { formatDuration } from "@/src/lib/format";
 import { formStyles as s } from "@/src/lib/formStyles";
 import { spacing } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const OPTIONS: { label: string; minutes: number }[] = [
   { label: "15m", minutes: 15 },
@@ -17,7 +19,7 @@ export const DURATION_REQUIRED = "How long did it take?";
 export function durationSuffix(minutes?: number | null): string {
   const m = Number(minutes);
   if (!m || !Number.isFinite(m)) return "";
-  return ` · ${m >= 120 && m % 60 === 0 ? `${m / 60}h` : `${m}m`}`;
+  return ` · ${formatDuration(m)}`;
 }
 
 /** Required "how long" row: tap one to select it; tapping another replaces it. */
@@ -29,7 +31,7 @@ export default function DurationPicker({ value, onChange, testID }: { value: num
         {OPTIONS.map((o) => {
           const sel = value === o.minutes;
           return (
-            <Pressable
+            <Tap
               key={o.minutes}
               onPress={() => onChange(o.minutes)}
               style={[s.chip, { flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: 0 }, sel && s.chipSelected]}
@@ -39,7 +41,7 @@ export default function DurationPicker({ value, onChange, testID }: { value: num
               testID={`${testID}-${o.minutes}`}
             >
               <Text style={[s.chipText, sel && s.chipTextSelected]}>{o.label}</Text>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>

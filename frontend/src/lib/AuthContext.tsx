@@ -49,7 +49,7 @@ type AuthState = {
   startupError: string | null;
   retryStartup: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (name: string, email: string, password: string, securityQuestion: string, securityAnswer: string) => Promise<void>;
+  signUp: (name: string, email: string, password: string, securityQuestion: string, securityAnswer: string, inviteCode?: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
   updateName: (name: string) => Promise<User>;
@@ -126,13 +126,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signUp = useCallback(
-    async (name: string, email: string, password: string, securityQuestion: string, securityAnswer: string) => {
+    async (name: string, email: string, password: string, securityQuestion: string, securityAnswer: string, inviteCode?: string) => {
       const res = await api.signup({
         name,
         email,
         password,
         security_question: securityQuestion,
         security_answer: securityAnswer,
+        ...(inviteCode ? { invite_code: inviteCode } : {}),
       });
       await saveToken(res.access_token);
       setUser(res.user);

@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 
@@ -11,6 +12,7 @@ import { lifeStyles as s } from "@/src/components/finance/lifeObjects";
 import { ASSET_GROUPS, LIABILITY_GROUPS, relationLabel } from "@/src/lib/family";
 import { dateLabel } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
 
 const LABEL_W = 120;
 const COL_W = 118;
@@ -48,13 +50,13 @@ export default function FamilyNetWorthScreen() {
       <FinanceHeader title="Family net worth" subtitle={data?.as_of ? `As of ${dateLabel(data.as_of)}` : undefined} />
       <ScrollView contentContainerStyle={s.scroll}>
         {!data ? (
-          error ? <Text style={s.error} testID="family-nw-error">{error}</Text> : <ActivityIndicator color={financeColors.inkMuted} />
+          error ? <Text style={s.error} testID="family-nw-error">{error}</Text> : <SkeletonScreen kind="cards" header={false} />
         ) : (
           <>
             <FoldCard>
               <View style={s.pad}>
                 <Text style={s.body}>Family net worth</Text>
-                <Text style={{ fontSize: 28, fontWeight: "700", color: financeColors.ink }} testID="family-nw-total">{m(family.net_worth)}</Text>
+                <Text style={{ ...typography.title, fontFamily: fonts.displayBold, color: financeColors.ink }} testID="family-nw-total">{m(family.net_worth)}</Text>
               </View>
             </FoldCard>
             {cols.length > 2 ? <Text style={s.body}>Swipe the table sideways to see everyone and the family total.</Text> : null}
@@ -98,11 +100,11 @@ const st = StyleSheet.create({
   rowH: { height: 40 },
   head: { height: 52, backgroundColor: financeColors.page },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: financeColors.divider },
-  label: { fontSize: 13, color: financeColors.ink },
-  headText: { fontSize: 11, fontWeight: "700", letterSpacing: 0.8, color: financeColors.inkMuted },
+  label: { ...typography.small, color: financeColors.ink },
+  headText: { ...typography.label, letterSpacing: 0.8, color: financeColors.inkMuted },
   bold: { fontWeight: "700" },
-  num: { fontSize: 13, color: financeColors.ink, textAlign: "right", fontVariant: ["tabular-nums"] },
-  colTitle: { fontSize: 13, fontWeight: "700", color: financeColors.ink, textAlign: "right" },
-  colSub: { fontSize: 11, color: financeColors.inkMuted, textAlign: "right" },
+  num: { ...typography.small, color: financeColors.ink, textAlign: "right", fontVariant: ["tabular-nums"] },
+  colTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink, textAlign: "right" },
+  colSub: { ...typography.small, color: financeColors.inkMuted, textAlign: "right" },
   familyCol: { backgroundColor: financeColors.pillInfoBg },
 });

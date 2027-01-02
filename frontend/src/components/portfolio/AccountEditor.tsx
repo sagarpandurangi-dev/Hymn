@@ -1,22 +1,13 @@
 import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import CurrencyPickerModal from "./CurrencyPickerModal";
 import {
   ACCOUNT_PRESETS,
   ACCOUNT_PRESET_BY_CODE,
 } from "@/src/lib/portfolio/constants";
+import Tap from "@/src/components/ui/Tap";
 
 export type AccountDraft = {
   id?: string;
@@ -80,9 +71,9 @@ export default function AccountEditor({ visible, initial, defaultCurrency, onSub
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={styles.wrap}>
         <View style={styles.header}>
-          <Pressable onPress={onClose} hitSlop={12} testID="account-editor-close">
+          <Tap onPress={onClose} hitSlop={12} testID="account-editor-close">
             <Ionicons name="close" size={22} color={colors.onSurface} />
-          </Pressable>
+          </Tap>
           <Text style={styles.title}>{initial ? "Edit account" : "Add account"}</Text>
           <View style={{ width: 22 }} />
         </View>
@@ -93,14 +84,14 @@ export default function AccountEditor({ visible, initial, defaultCurrency, onSub
               {assets.map((p) => {
                 const sel = type === p.code;
                 return (
-                  <Pressable
+                  <Tap
                     key={p.code}
                     onPress={() => setType(p.code)}
                     style={[styles.chip, sel && styles.chipSel]}
                     testID={`account-type-${p.code}`}
                   >
                     <Text style={[styles.chipText, sel && styles.chipTextSel]}>{p.label}</Text>
-                  </Pressable>
+                  </Tap>
                 );
               })}
             </View>
@@ -110,14 +101,14 @@ export default function AccountEditor({ visible, initial, defaultCurrency, onSub
               {liabilities.map((p) => {
                 const sel = type === p.code;
                 return (
-                  <Pressable
+                  <Tap
                     key={p.code}
                     onPress={() => setType(p.code)}
                     style={[styles.chip, sel && styles.chipSel]}
                     testID={`account-type-${p.code}`}
                   >
                     <Text style={[styles.chipText, sel && styles.chipTextSel]}>{p.label}</Text>
-                  </Pressable>
+                  </Tap>
                 );
               })}
             </View>
@@ -135,13 +126,13 @@ export default function AccountEditor({ visible, initial, defaultCurrency, onSub
             <View style={{ flexDirection: "row", gap: spacing.md }}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.label}>Currency</Text>
-                <Pressable
+                <Tap
                   onPress={() => setPickerOpen(true)}
                   style={styles.input}
                   testID="account-currency"
                 >
-                  <Text style={{ fontSize: 15, color: colors.onSurface }}>{currency}</Text>
-                </Pressable>
+                  <Text style={{ ...typography.small, color: colors.onSurface }}>{currency}</Text>
+                </Tap>
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.label}>Current value</Text>
@@ -160,14 +151,14 @@ export default function AccountEditor({ visible, initial, defaultCurrency, onSub
             {error && <Text style={styles.error} testID="account-editor-error">{error}</Text>}
           </ScrollView>
           <View style={styles.footer}>
-            <Pressable
+            <Tap
               style={[styles.cta, saving && { opacity: 0.5 }]}
               onPress={submit}
               disabled={saving}
               testID="account-editor-save"
             >
               <Text style={styles.ctaText}>{saving ? "Saving…" : "Save account"}</Text>
-            </Pressable>
+            </Tap>
           </View>
         </KeyboardAvoidingView>
 
@@ -188,13 +179,14 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingHorizontal: spacing.xl, paddingTop: spacing.xxxl, paddingBottom: spacing.md,
   },
-  title: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.onSurface, fontWeight: "700" },
+  title: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
   scroll: { padding: spacing.xl, gap: spacing.md, paddingBottom: spacing.xxxl },
-  section: { marginTop: spacing.md, fontSize: 12, color: colors.onSurfaceSecondary, letterSpacing: 1, fontWeight: "600" },
-  label: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
+  section: { ...typography.label, marginTop: spacing.md,  color: colors.onSurfaceSecondary, letterSpacing: 1 },
+  label: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
   input: {
+    ...typography.small,
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.sm,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, fontSize: 15, color: colors.onSurface,
+    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,  color: colors.onSurface,
     justifyContent: "center",
   },
   wrapRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
@@ -203,13 +195,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandTertiary,
   },
   chipSel: { backgroundColor: colors.brandPrimary },
-  chipText: { fontSize: 13, color: colors.onBrandTertiary },
+  chipText: { ...typography.small, color: colors.onBrandTertiary },
   chipTextSel: { color: colors.onBrandPrimary, fontWeight: "600" },
-  error: { color: colors.error, fontSize: 13, marginTop: spacing.md },
+  error: { ...typography.small, color: colors.error,  marginTop: spacing.md },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xl, paddingTop: spacing.sm },
   cta: {
     backgroundColor: colors.onSurface, paddingVertical: spacing.lg,
     borderRadius: radius.pill, alignItems: "center",
   },
-  ctaText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  ctaText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
 });

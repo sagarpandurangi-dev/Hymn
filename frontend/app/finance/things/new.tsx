@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 
@@ -10,6 +10,7 @@ import { foldPageStyle } from "@/src/components/finance/foldUi";
 import { LIFE_KINDS, LIFE_TYPES, LOAN_ACCOUNT_TYPES, lifeStyles as s, PremiumCard } from "@/src/components/finance/lifeObjects";
 import { todayIso } from "@/src/lib/finance/format";
 import { financeColors } from "@/src/lib/finance/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Opt = { code: string; label: string };
 
@@ -19,9 +20,9 @@ function Chips({ options, value, onChange, testPrefix }: { options: readonly Opt
       {options.map((o) => {
         const on = o.code === value;
         return (
-          <Pressable key={o.code} style={[s.chip, on && s.chipOn]} onPress={() => onChange(o.code)} testID={`${testPrefix}-${o.code}`}>
+          <Tap key={o.code} style={[s.chip, on && s.chipOn]} onPress={() => onChange(o.code)} testID={`${testPrefix}-${o.code}`}>
             <Text style={[s.chipText, on && s.chipTextOn]}>{o.label}</Text>
-          </Pressable>
+          </Tap>
         );
       })}
     </View>
@@ -162,9 +163,9 @@ export default function NewThingScreen() {
               ) : null}
 
               {error ? <Text style={[s.error, { marginTop: 12 }]} testID="thing-error">{error}</Text> : null}
-              <Pressable style={[s.primary, { marginTop: 20 }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="thing-save">
-                {busy ? <ActivityIndicator color={financeColors.card} /> : <Text style={s.primaryText}>Save</Text>}
-              </Pressable>
+              <Tap style={[s.primary, { marginTop: 20 }, busy && { opacity: 0.5 }]} onPress={save} disabled={busy} testID="thing-save">
+                {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={financeColors.card} /><Text style={s.primaryText}>Saving…</Text></View> : <Text style={s.primaryText}>Save</Text>}
+              </Tap>
             </View>
           )}
         </ScrollView>

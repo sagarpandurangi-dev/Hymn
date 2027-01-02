@@ -90,6 +90,7 @@ export function openNudgeScreen(router: ReturnType<typeof useRouter>, data: unkn
   else if (screen === "habits") path = `/life/health${q({ section: "habits", habit_id: id("habit_id") })}`;
   else if (screen === "people") path = `/life/family${q({ person_id: id("person_id") })}`;
   else if (screen === "learning") path = `/(tabs)/knowledge${q({ journey_id: id("journey_id") })}`;
+  else if (screen === "nudges") path = "/nudges";
   else if (screen === "work") path = `/life/work${q({ role_id: id("role_id") })}`;
   else path = "/(tabs)/today";
   router.push(path as any);

@@ -1,18 +1,12 @@
 import React, { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { Stack, useRouter } from "expo-router";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import { useAuth } from "@/src/lib/AuthContext";
 import type { PostCreationDecompositionPreference } from "@/src/lib/AuthContext";
+import Tap from "@/src/components/ui/Tap";
 
 const OPTIONS: { value: PostCreationDecompositionPreference; label: string; description: string }[] = [
   {
@@ -56,9 +50,9 @@ export default function DecompositionSettingsScreen() {
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="decomposition-back">
+        <Tap onPress={() => router.back()} hitSlop={12} testID="decomposition-back">
           <Ionicons name="chevron-back" size={24} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         <Text style={styles.headerTitle}>Planning after creation</Text>
         <View style={{ width: 24 }} />
       </View>
@@ -73,7 +67,7 @@ export default function DecompositionSettingsScreen() {
           const selected = current === opt.value;
           const loading = busy === opt.value;
           return (
-            <Pressable
+            <Tap
               key={opt.value}
               onPress={() => pick(opt.value)}
               disabled={!!busy}
@@ -90,7 +84,7 @@ export default function DecompositionSettingsScreen() {
                 <Text style={styles.optionDescription}>{opt.description}</Text>
               </View>
               {loading ? <ActivityIndicator color={colors.brandPrimary} /> : null}
-            </Pressable>
+            </Tap>
           );
         })}
 
@@ -107,11 +101,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
   },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.onSurface },
+  headerTitle: { ...typography.body, color: colors.onSurface },
   scroll: { padding: spacing.lg, gap: spacing.md },
-  title: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.onSurface },
+  title: { ...typography.heading, color: colors.onSurface },
   description: {
-    fontFamily: fonts.body, fontSize: 14, color: colors.onSurfaceSecondary,
+    ...typography.small,
+    color: colors.onSurfaceSecondary,
     marginBottom: spacing.sm,
   },
   optionRow: {
@@ -122,10 +117,11 @@ const styles = StyleSheet.create({
   },
   optionRowSelected: { borderColor: colors.brandPrimary },
   optionText: { flex: 1 },
-  optionLabel: { fontFamily: fonts.displayBold, fontSize: 15, color: colors.onSurface },
-  optionDescription: { fontFamily: fonts.body, fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
+  optionLabel: { ...typography.small, color: colors.onSurface },
+  optionDescription: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
   errorText: {
-    fontFamily: fonts.body, fontSize: 13, color: colors.error,
+    ...typography.small,
+    color: colors.error,
     marginTop: spacing.md,
   },
 });

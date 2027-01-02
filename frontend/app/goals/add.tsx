@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
-import { colors, fonts, radius, spacing, GOAL_STATUSES } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, GOAL_STATUSES, typography } from "@/src/lib/theme";
 import DateTimeField from "@/src/components/DateTimeField";
 import { usePostCreationDecomposition } from "@/src/lib/usePostCreationDecomposition";
 import CommitmentTypeToggle from "@/src/components/CommitmentTypeToggle";
+import Tap from "@/src/components/ui/Tap";
 
 type Domain = { id: string; name: string };
 
@@ -93,9 +94,9 @@ export function GoalForm({ initial, onSubmit, headerTitle, submitLabel, testIDPr
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <View style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} testID={`${testIDPrefix}-cancel`} hitSlop={12}>
+        <Tap onPress={() => router.back()} testID={`${testIDPrefix}-cancel`} hitSlop={12}>
           <Text style={styles.cancel}>Cancel</Text>
-        </Pressable>
+        </Tap>
         <Text style={styles.headerTitle}>{headerTitle}</Text>
         <View style={{ width: 56 }} />
       </View>
@@ -117,14 +118,14 @@ export function GoalForm({ initial, onSubmit, headerTitle, submitLabel, testIDPr
             {domains.map((d) => {
               const sel = domainId === d.id;
               return (
-                <Pressable
+                <Tap
                   key={d.id}
                   onPress={() => setDomainId(d.id)}
                   style={[styles.chip, sel && styles.chipSelected]}
                   testID={`${testIDPrefix}-domain-chip-${d.name}`}
                 >
                   <Text style={[styles.chipText, sel && styles.chipTextSelected]}>{d.name}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </ScrollView>
@@ -154,14 +155,14 @@ export function GoalForm({ initial, onSubmit, headerTitle, submitLabel, testIDPr
             {GOAL_STATUSES.map((s) => {
               const sel = status === s;
               return (
-                <Pressable
+                <Tap
                   key={s}
                   onPress={() => setStatus(s)}
                   style={[styles.chip, sel && styles.chipSelected]}
                   testID={`${testIDPrefix}-status-chip-${s}`}
                 >
                   <Text style={[styles.chipText, sel && styles.chipTextSelected, { textTransform: "capitalize" }]}>{s}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </ScrollView>
@@ -179,14 +180,14 @@ export function GoalForm({ initial, onSubmit, headerTitle, submitLabel, testIDPr
             {CADENCE_OPTIONS.map((opt) => {
               const sel = cadence === opt.value;
               return (
-                <Pressable
+                <Tap
                   key={opt.value || "none"}
                   onPress={() => setCadence(opt.value)}
                   style={[styles.chip, sel && styles.chipSelected]}
                   testID={`${testIDPrefix}-cadence-${opt.value || "none"}`}
                 >
                   <Text style={[styles.chipText, sel && styles.chipTextSelected]}>{opt.label}</Text>
-                </Pressable>
+                </Tap>
               );
             })}
           </ScrollView>
@@ -222,9 +223,9 @@ export function GoalForm({ initial, onSubmit, headerTitle, submitLabel, testIDPr
         </ScrollView>
 
         <View style={styles.footer}>
-          <Pressable style={[styles.cta, busy && styles.ctaDisabled]} onPress={save} disabled={busy} testID={`${testIDPrefix}-save-button`}>
+          <Tap style={[styles.cta, busy && styles.ctaDisabled]} onPress={save} disabled={busy} testID={`${testIDPrefix}-save-button`}>
             {busy ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={styles.ctaText}>{submitLabel}</Text>}
-          </Pressable>
+          </Tap>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -258,22 +259,22 @@ export default function AddGoalScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.md },
-  cancel: { color: colors.onSurfaceSecondary, fontSize: 14 },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 18, fontWeight: "600", color: colors.onSurface },
+  cancel: { ...typography.small, color: colors.onSurfaceSecondary },
+  headerTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl },
-  label: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.lg, marginBottom: spacing.sm, letterSpacing: 0.5 },
-  titleInput: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.onSurface, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  input: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, fontSize: 15, color: colors.onSurface },
-  notes: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.sm, padding: spacing.md, fontSize: 15, color: colors.onSurface, minHeight: 120 },
+  label: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.lg, marginBottom: spacing.sm, letterSpacing: 0.5 },
+  titleInput: { ...typography.heading, color: colors.onSurface, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  input: { ...typography.small, backgroundColor: colors.surfaceSecondary, borderRadius: radius.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md,  color: colors.onSurface },
+  notes: { ...typography.small, backgroundColor: colors.surfaceSecondary, borderRadius: radius.sm, padding: spacing.md,  color: colors.onSurface, minHeight: 120 },
   chipRow: { gap: spacing.sm, paddingRight: spacing.xl },
   chip: { flexShrink: 0, height: 36, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.brandTertiary, alignItems: "center", justifyContent: "center" },
   chipSelected: { backgroundColor: colors.brandPrimary },
-  chipText: { color: colors.onBrandTertiary, fontSize: 13, fontWeight: "500" },
+  chipText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onBrandTertiary },
   chipTextSelected: { color: colors.onBrandPrimary },
-  errorText: { color: colors.error, marginTop: spacing.md, fontSize: 13 },
-  helpText: { fontSize: 11, color: colors.onSurfaceSecondary, marginTop: spacing.sm, marginBottom: 4, fontStyle: "italic", lineHeight: 16 },
+  errorText: { ...typography.small, color: colors.error, marginTop: spacing.md },
+  helpText: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.sm, marginBottom: 4, fontStyle: "italic" },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.md, paddingTop: spacing.sm },
   cta: { backgroundColor: colors.onSurface, paddingVertical: spacing.lg, borderRadius: radius.pill, alignItems: "center" },
   ctaDisabled: { opacity: 0.5 },
-  ctaText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  ctaText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
 });

@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View, Pressable } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
-import { colors, fonts, spacing } from "@/src/lib/theme";
+import { colors, fonts, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const TITLES: Record<string, string> = {
   health: "Health",
@@ -19,9 +20,9 @@ export default function LifeAreaPlaceholder() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.header}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/life"))} hitSlop={12} style={styles.back} testID="life-area-back">
+        <Tap onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)/life"))} hitSlop={12} style={styles.back} testID="life-area-back">
           <Ionicons name="chevron-back" size={24} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
       </View>
       <View style={styles.body}>
         <Text style={styles.title} testID="life-area-title">{title}</Text>
@@ -36,6 +37,6 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   back: { width: 44, height: 44, justifyContent: "center" },
   body: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, gap: spacing.sm },
-  title: { fontFamily: fonts.displayBold, fontSize: 32, fontWeight: "700", color: colors.onSurface },
-  soon: { fontSize: 15, color: colors.onSurfaceSecondary },
+  title: { ...typography.display, fontFamily: fonts.displayBold, color: colors.onSurface },
+  soon: { ...typography.small, color: colors.onSurfaceSecondary },
 });

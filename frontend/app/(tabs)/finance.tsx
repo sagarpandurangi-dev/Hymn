@@ -7,11 +7,18 @@
  * primitives and routes are unchanged.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useFocusEffect, useRouter } from "expo-router";
-import { api, PlannedItem } from "@/src/lib/api";
+import { api, PlannedItem, type FinanceHeadline } from "@/src/lib/api";
+import ShareBar from "@/src/components/ui/ShareBar";
+import UIText from "@/src/components/ui/Text";
+import Card from "@/src/components/ui/Card";
+import CountUp from "@/src/components/ui/CountUp";
+import ListRow from "@/src/components/ui/ListRow";
+import SectionLabel from "@/src/components/ui/SectionLabel";
 import PlannedItemForm from "@/src/components/finance/PlannedItemForm";
 import PlannedRow from "@/src/components/finance/PlannedRow";
 import RecentActivityList from "@/src/components/finance/RecentActivityList";
@@ -32,6 +39,8 @@ import {
   formatMoney,
   monthLabel,
 } from "@/src/lib/finance/format";
+import { typography, fonts, colors, spacing, radius } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function FinanceScreen() {
   const router = useRouter();
@@ -40,6 +49,7 @@ export default function FinanceScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [planned, setPlanned] = useState<PlannedItem[]>([]);
+  const [headline, setHeadline] = useState<FinanceHeadline | null>(null);
   const [plannedFormOpen, setPlannedFormOpen] = useState(false);
   const [plannedEditing, setPlannedEditing] = useState<PlannedItem | null>(null);
 
@@ -52,6 +62,7 @@ export default function FinanceScreen() {
       ]);
       setDash({ ...screen.dashboard, _recon_count: (recon || []).length });
       setPlanned(Array.isArray(screen.planned_upcoming) ? screen.planned_upcoming : []);
+      setHeadline(screen.headline ?? null);
     } catch (e: any) {
       setError(e?.message || "Could not load Finance");
     }
@@ -78,7 +89,7 @@ export default function FinanceScreen() {
     return (
       <SafeAreaView style={foldPageStyle} edges={["top"]} testID="finance-screen">
         <ScreenHeader />
-        <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} />
+        <SkeletonScreen kind="cards" header={false} />
       </SafeAreaView>
     );
   }
@@ -95,15 +106,15 @@ export default function FinanceScreen() {
               color={financeColors.inkFaint}
             />
             <Text style={styles.loadFailureTitle}>
-              Finance couldn’t load
+              Money couldn’t load
             </Text>
             <Text style={styles.loadFailureBody}>
-              Your financial data was not changed. Try loading Finance again.
+              Your financial data was not changed. Try again in a moment.
             </Text>
             <Text style={styles.loadFailureDetail}>
               {error}
             </Text>
-            <Pressable
+            <Tap
               style={styles.loadFailureButton}
               onPress={retryInitialLoad}
               testID="finance-retry"
@@ -111,7 +122,7 @@ export default function FinanceScreen() {
               <Text style={styles.loadFailureButtonText}>
                 Try again
               </Text>
-            </Pressable>
+            </Tap>
           </FoldCard>
         </View>
       </SafeAreaView>
@@ -134,7 +145,7 @@ export default function FinanceScreen() {
       <ScreenHeader />
       <ScrollView
         contentContainerStyle={styles.scroll}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={financeColors.inkMuted} />}
+        refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={onRefresh} />}
       >
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
@@ -166,6 +177,53 @@ export default function FinanceScreen() {
           />
         )}
 
+        {headline ? (
+          <View testID="finance-headline">
+            {headline.net_worth_label ? (
+              <>
+                <UIText variant="label" color={colors.onSurfaceSecondary}>You&apos;re worth</UIText>
+                <CountUp variant="display" style={{ marginTop: spacing.xs }} testID="finance-net-worth-label" value={headline.net_worth_label} />
+                {headline.worth_change ? (
+                  <View style={[hs.pill, { backgroundColor: headline.worth_change.direction === "up" ? colors.successSoft : colors.surfaceTertiary }]} testID="finance-worth-change">
+                    <UIText variant="small" color={headline.worth_change.direction === "up" ? colors.success : colors.onSurfaceSecondary}>{headline.worth_change.label}</UIText>
+                  </View>
+                ) : null}
+              </>
+            ) : null}
+            {headline.free_this_month ? (
+              <Card style={{ marginTop: spacing.xl }} testID="finance-left-to-spend">
+                <UIText color={colors.onSurfaceSecondary}>Free to spend this month</UIText>
+                <CountUp variant="title" style={{ fontFamily: fonts.displayBold, marginTop: spacing.xs }} value={headline.free_this_month.left_label} />
+                {headline.free_this_month.of_label ? <UIText color={colors.onSurfaceSecondary}>of {headline.free_this_month.of_label}</UIText> : null}
+                <ShareBar share={Number(headline.free_this_month.share_left ?? 0)} testID="finance-free-bar" />
+                {headline.free_this_month.note ? <UIText variant="small" color={colors.onSurfaceSecondary} style={{ marginTop: spacing.sm }}>{headline.free_this_month.note}</UIText> : null}
+              </Card>
+            ) : headline.left_to_spend_label ? (
+              <Card style={{ marginTop: spacing.xl }} testID="finance-left-to-spend">
+                <UIText color={colors.onSurfaceSecondary}>Free to spend this month</UIText>
+                <CountUp variant="title" style={{ fontFamily: fonts.displayBold, marginTop: spacing.xs }} value={headline.left_to_spend_label} />
+              </Card>
+            ) : null}
+            {(headline.coming_up ?? []).length > 0 ? (
+              <>
+                <SectionLabel>Coming up</SectionLabel>
+                {(headline.coming_up ?? []).map((c, i, arr) => (
+                  <ListRow
+                    key={`${c.title}-${i}`}
+                    title={c.title}
+                    subtitle={c.when ?? (c.date ? dateLabel(c.date) : null)}
+                    value={<UIText style={{ fontFamily: fonts.bodyBold }} color={c.direction === "in" ? colors.success : colors.onSurface}>{c.direction === "in" && c.amount_label && !c.amount_label.startsWith("+") ? `+ ${c.amount_label}` : c.amount_label ?? ""}</UIText>}
+                    valueColor={c.direction === "in" ? colors.success : colors.onSurface}
+                    last={i === arr.length - 1}
+                    index={i + 1}
+                    testID={`finance-coming-up-${i}`}
+                  />
+                ))}
+              </>
+            ) : null}
+          </View>
+        ) : null}
+
         {/* ============================================================
            1. Current Financial Position — hero net worth per currency
         ============================================================ */}
@@ -173,14 +231,14 @@ export default function FinanceScreen() {
           <View key={`pos-${cur.currency}`} style={styles.blockGap} testID={`finance-position-${cur.currency}`}>
             <FoldSectionHeader label="Position" hint={cur.currency} />
             <FoldCard>
-              <Pressable
+              <Tap
                 style={styles.heroPress}
                 onPress={() => router.push(`/finance/position/net-worth?currency=${cur.currency}`)}
                 testID={`kpi-net-worth-${cur.currency}`}
               >
                 <Text style={styles.heroLabel}>Net worth</Text>
                 <FoldAmount currency={cur.currency} value={formatMoney(cur.net_worth)} size="xl" />
-              </Pressable>
+              </Tap>
               <FoldRow
                 label="Total assets"
                 right={<FoldAmount currency={cur.currency} value={formatMoney(cur.total_assets)} />}
@@ -200,7 +258,7 @@ export default function FinanceScreen() {
             <FoldCard style={{ marginTop: financeSpace.md }}>
               <FoldRow
                 first
-                label="Liquid"
+                label="Ready to use"
                 meta="Cash & instantly available balances"
                 right={<FoldAmount currency={cur.currency} value={formatMoney(cur.liquid_assets)} />}
                 onPress={() => router.push(`/finance/position/liquidity?currency=${cur.currency}&bucket=liquid`)}
@@ -208,7 +266,7 @@ export default function FinanceScreen() {
                 testID={`kpi-liquid-${cur.currency}`}
               />
               <FoldRow
-                label="Semi-liquid"
+                label="Takes a few days"
                 meta="Days to weeks to convert"
                 right={<FoldAmount currency={cur.currency} value={formatMoney(cur.semi_liquid_assets)} />}
                 onPress={() => router.push(`/finance/position/liquidity?currency=${cur.currency}&bucket=semi_liquid`)}
@@ -216,7 +274,7 @@ export default function FinanceScreen() {
                 testID={`kpi-semi-liquid-${cur.currency}`}
               />
               <FoldRow
-                label="Illiquid"
+                label="Long-term"
                 meta="Real estate, private holdings"
                 right={<FoldAmount currency={cur.currency} value={formatMoney(cur.illiquid_assets)} />}
                 onPress={() => router.push(`/finance/position/liquidity?currency=${cur.currency}&bucket=illiquid`)}
@@ -241,8 +299,8 @@ export default function FinanceScreen() {
                 action={{ label: "Browse", onPress: () => router.push(`/finance/monthly?currency=${w.currency}`) }}
               />
               <FoldCard>
-                <FoldRow first label="Recurring income" right={<FoldAmount currency={w.currency} value={formatMoney(cm.recurring_income)} tone="positive" />} onPress={() => router.push(`/finance/monthly-drill?currency=${w.currency}&month=${cm.month}&bucket=income`)} chevron />
-                <FoldRow label="Recurring expenses" right={<FoldAmount currency={w.currency} value={formatMoney(cm.recurring_expenses)} />} onPress={() => router.push(`/finance/monthly-drill?currency=${w.currency}&month=${cm.month}&bucket=expense`)} chevron />
+                <FoldRow first label="Comes in every month" right={<FoldAmount currency={w.currency} value={formatMoney(cm.recurring_income)} tone="positive" />} onPress={() => router.push(`/finance/monthly-drill?currency=${w.currency}&month=${cm.month}&bucket=income`)} chevron />
+                <FoldRow label="Goes out every month" right={<FoldAmount currency={w.currency} value={formatMoney(cm.recurring_expenses)} />} onPress={() => router.push(`/finance/monthly-drill?currency=${w.currency}&month=${cm.month}&bucket=expense`)} chevron />
                 <FoldRow label="Debt payments" right={<FoldAmount currency={w.currency} value={formatMoney(cm.debt_payments)} />} onPress={() => router.push(`/finance/monthly-drill?currency=${w.currency}&month=${cm.month}&bucket=debt_payment`)} chevron />
                 <FoldRow label="Savings" right={<FoldAmount currency={w.currency} value={formatMoney(cm.savings)} />} onPress={() => router.push(`/finance/monthly-drill?currency=${w.currency}&month=${cm.month}&bucket=saving`)} chevron />
                 <FoldRow label="Investments" right={<FoldAmount currency={w.currency} value={formatMoney(cm.investments)} />} onPress={() => router.push(`/finance/monthly-drill?currency=${w.currency}&month=${cm.month}&bucket=investment`)} chevron />
@@ -311,7 +369,7 @@ export default function FinanceScreen() {
                         label={`Pending account (${l.currency})`}
                         meta={`${l.pending_account_events.length} spend${l.pending_account_events.length === 1 ? "" : "s"} waiting for an account`}
                         right={<FoldPill label="Assign" tone="warn" size="xs" />}
-                        onPress={() => router.push(`/finance/events`)}
+                        onPress={() => router.push(`/finance/events?lifecycle_status=pending_account_assignment`)}
                         chevron
                         testID={`pending-account-${l.currency}`}
                       />
@@ -331,10 +389,10 @@ export default function FinanceScreen() {
                 <PlannedRow key={it.id} item={it} first={idx === 0} onPress={() => { setPlannedEditing(it); setPlannedFormOpen(true); }} />
               ))
             )}
-            <Pressable onPress={() => router.push("/finance/planned")} style={styles.moreRow} testID="finance-planned-see-all">
+            <Tap onPress={() => router.push("/finance/planned")} style={styles.moreRow} testID="finance-planned-see-all">
               <Text style={styles.moreText}>See all</Text>
               <Ionicons name="chevron-forward" size={14} color={financeColors.accent} />
-            </Pressable>
+            </Tap>
           </FoldCard>
         </View>
 
@@ -483,8 +541,7 @@ function ScreenHeader() {
   return (
     <View style={styles.header}>
       <View>
-        <Text style={styles.eyebrow}>FINANCE</Text>
-        <Text style={styles.title}>Overview</Text>
+        <Text style={styles.monthLine} testID="finance-title">Money · {["January","February","March","April","May","June","July","August","September","October","November","December"][new Date().getMonth()]}</Text>
       </View>
       <HeaderAvatar />
     </View>
@@ -497,9 +554,9 @@ function EmptyState({ onOpenPortfolio }: { onOpenPortfolio: () => void }) {
       <Ionicons name="wallet-outline" size={32} color={financeColors.inkFaint} />
       <Text style={styles.emptyTitle}>Set up your portfolio first</Text>
       <Text style={styles.emptyBody}>Finance mirrors your Portfolio in real time. Add accounts and monthly commitments in Portfolio to see this dashboard populate.</Text>
-      <Pressable style={styles.emptyCta} onPress={onOpenPortfolio} testID="finance-open-portfolio">
+      <Tap style={styles.emptyCta} onPress={onOpenPortfolio} testID="finance-open-portfolio">
         <Text style={styles.emptyCtaText}>Open portfolio</Text>
-      </Pressable>
+      </Tap>
     </FoldCard>
   );
 }
@@ -517,16 +574,18 @@ const styles = StyleSheet.create({
     ...financeType.sectionLabel,
     marginBottom: 4,
   } as any,
+  monthLine: { ...typography.body, color: colors.onSurfaceSecondary },
   title: {
     ...financeType.screenTitle,
-    fontSize: 34,
+    ...typography.title,
+    
   } as any,
   scroll: {
     paddingHorizontal: financeSpace.xl,
     paddingBottom: financeSpace.xxxl * 2,
     gap: financeSpace.lg,
   },
-  error: { color: financeColors.danger, fontSize: 13 },
+  error: { ...typography.small, color: financeColors.danger },
   blockGap: { gap: 0 },
   heroPress: {
     paddingHorizontal: financeSpace.lg,
@@ -547,7 +606,7 @@ const styles = StyleSheet.create({
     paddingVertical: financeSpace.md,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: financeColors.divider,
-    backgroundColor: "#FAFAF5",
+    backgroundColor: colors.surfaceTertiary,
   },
   freeCashLabel: {
     ...financeType.sectionLabel,
@@ -562,21 +621,20 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: financeColors.divider,
   },
-  moreText: { color: financeColors.accent, fontSize: 12.5, fontWeight: "700", letterSpacing: 0.3 },
+  moreText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.accent,   letterSpacing: 0.3 },
   subHead: { paddingHorizontal: financeSpace.lg, paddingTop: financeSpace.md, paddingBottom: 6 },
-  subHeadText: { fontSize: 11.5, color: financeColors.inkMuted, fontStyle: "italic" },
-  basisNote: { fontSize: 12, color: financeColors.inkMuted, lineHeight: 17, marginTop: financeSpace.sm },
+  subHeadText: { ...typography.small, color: financeColors.inkMuted, fontStyle: "italic" },
+  basisNote: { ...typography.small, color: financeColors.inkMuted,  marginTop: financeSpace.sm },
   emptyRow: { padding: financeSpace.lg, paddingVertical: financeSpace.xl },
-  emptyRowText: { fontSize: 13, color: financeColors.inkMuted, lineHeight: 19 },
+  emptyRowText: { ...typography.small, color: financeColors.inkMuted },
   fxNotice: {
-    fontSize: 11.5,
+    ...typography.small,
     color: financeColors.inkMuted,
     fontStyle: "italic",
-    lineHeight: 16,
     paddingHorizontal: 2,
   },
   footerNote: {
-    fontSize: 10.5,
+    ...typography.small,
     color: financeColors.inkFaint,
     textAlign: "center",
     marginTop: financeSpace.md,
@@ -584,14 +642,14 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     ...financeType.screenTitle,
-    fontSize: 18,
+    ...typography.heading,
+    
     textAlign: "center",
   } as any,
   emptyBody: {
-    fontSize: 13,
+    ...typography.small,
     color: financeColors.inkMuted,
     textAlign: "center",
-    lineHeight: 19,
   },
   emptyCta: {
     backgroundColor: financeColors.ink,
@@ -600,7 +658,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     marginTop: 4,
   },
-  emptyCtaText: { color: "#FBFBF6", fontSize: 13, fontWeight: "700", letterSpacing: 0.4 },
+  emptyCtaText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.4 },
   loadFailureWrap: {
     paddingHorizontal: financeSpace.xl,
     paddingTop: financeSpace.xl,
@@ -612,19 +670,18 @@ const styles = StyleSheet.create({
   },
   loadFailureTitle: {
     ...financeType.screenTitle,
-    fontSize: 20,
+    ...typography.heading,
+    
     textAlign: "center",
   },
   loadFailureBody: {
+    ...typography.small,
     color: financeColors.inkMuted,
-    fontSize: 13,
-    lineHeight: 19,
     textAlign: "center",
   },
   loadFailureDetail: {
+    ...typography.small,
     color: financeColors.danger,
-    fontSize: 11,
-    lineHeight: 16,
     textAlign: "center",
   },
   loadFailureButton: {
@@ -635,9 +692,13 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   loadFailureButtonText: {
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: financeColors.card,
-    fontSize: 13,
-    fontWeight: "700",
     letterSpacing: 0.4,
   },
+});
+
+const hs = StyleSheet.create({
+  pill: { alignSelf: "flex-start", marginTop: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.button },
 });

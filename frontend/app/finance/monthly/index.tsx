@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -8,6 +9,8 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldAmount, FoldCard, FoldRow, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { currentMonthIso, formatMoney, monthLabel } from "@/src/lib/finance/format";
+import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 function addMonth(m: string, delta: number): string {
   const [y, mo] = m.split("-");
@@ -39,15 +42,15 @@ export default function MonthlyBrowse() {
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Monthly commitments" subtitle={currency} />
       <View style={styles.nav}>
-        <Pressable onPress={() => goto(addMonth(month, -1))} hitSlop={12} testID="month-prev" style={styles.navBtn}>
+        <Tap onPress={() => goto(addMonth(month, -1))} hitSlop={12} testID="month-prev" style={styles.navBtn}>
           <Ionicons name="chevron-back" size={18} color={financeColors.ink} />
-        </Pressable>
+        </Tap>
         <Text style={styles.monthLabel}>{monthLabel(month)}</Text>
-        <Pressable onPress={() => goto(addMonth(month, 1))} hitSlop={12} testID="month-next" style={styles.navBtn}>
+        <Tap onPress={() => goto(addMonth(month, 1))} hitSlop={12} testID="month-next" style={styles.navBtn}>
           <Ionicons name="chevron-forward" size={18} color={financeColors.ink} />
-        </Pressable>
+        </Tap>
       </View>
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
         <ScrollView contentContainerStyle={styles.scroll}>
           <FoldCard>
             {[
@@ -88,12 +91,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: financeSpace.xl,
     paddingBottom: financeSpace.md,
   },
-  navBtn: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 999, backgroundColor: "#FFFFFF", borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
-  monthLabel: { fontFamily: "Georgia", fontSize: 18, fontWeight: "700", color: financeColors.ink, letterSpacing: -0.2 },
+  navBtn: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 999, backgroundColor: colors.onBrandPrimary, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
+  monthLabel: { ...typography.heading, fontFamily: fonts.displayBold, color: financeColors.ink, letterSpacing: -0.2 },
   scroll: { padding: financeSpace.xl, paddingTop: 0, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
   freeCash: {
     marginTop: financeSpace.md,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.onBrandPrimary,
     borderRadius: 10,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: financeColors.cardBorder,
@@ -102,5 +105,5 @@ const styles = StyleSheet.create({
     gap: financeSpace.xs,
   },
   freeCashLabel: { ...financeType.sectionLabel } as any,
-  formula: { fontSize: 11.5, color: financeColors.inkMuted, textAlign: "center", fontStyle: "italic", letterSpacing: 0.3 },
+  formula: { ...typography.small, color: financeColors.inkMuted, textAlign: "center", fontStyle: "italic", letterSpacing: 0.3 },
 });

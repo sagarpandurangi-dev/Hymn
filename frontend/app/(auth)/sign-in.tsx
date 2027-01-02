@@ -1,19 +1,10 @@
 import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  ActivityIndicator,
-  ScrollView,
-} from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View, ActivityIndicator, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import { useAuth } from "@/src/lib/AuthContext";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function SignInScreen() {
   const { signIn } = useAuth();
@@ -76,25 +67,25 @@ export default function SignInScreen() {
             {error ? <Text style={styles.errorText} testID="sign-in-error">{error}</Text> : null}
 
             <Link href="/(auth)/forgot-password" asChild>
-              <Pressable testID="forgot-password-link"><Text style={styles.link}>Forgot password?</Text></Pressable>
+              <Tap testID="forgot-password-link"><Text style={styles.link}>Forgot password?</Text></Tap>
             </Link>
           </View>
         </ScrollView>
 
         <View style={styles.footer}>
-          <Pressable
+          <Tap
             style={[styles.cta, busy && styles.ctaDisabled]}
             onPress={onSubmit}
             disabled={busy}
             testID="sign-in-submit-button"
           >
-            {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.ctaText}>Sign in</Text>}
-          </Pressable>
+            {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={styles.ctaText}>Signing in…</Text></View> : <Text style={styles.ctaText}>Sign in</Text>}
+          </Tap>
 
           <View style={styles.footerRow}>
             <Text style={styles.footerText}>New here? </Text>
             <Link href="/(auth)/sign-up" asChild>
-              <Pressable testID="go-to-sign-up-link"><Text style={styles.link}>Create an account</Text></Pressable>
+              <Tap testID="go-to-sign-up-link"><Text style={styles.link}>Create an account</Text></Tap>
             </Link>
           </View>
         </View>
@@ -108,20 +99,20 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { paddingHorizontal: spacing.xl, paddingTop: spacing.xxl, paddingBottom: spacing.xl },
   hero: { alignItems: "center", marginTop: spacing.xxl, marginBottom: spacing.xxxl },
-  brand: { fontFamily: fonts.displayBold, fontSize: 44, color: colors.onSurface, fontWeight: "700" },
-  tagline: { fontFamily: fonts.body, fontSize: 14, color: colors.onSurfaceSecondary, marginTop: spacing.sm },
+  brand: { ...typography.display, fontFamily: fonts.displayBold, color: colors.onSurface },
+  tagline: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.sm },
   form: { gap: spacing.sm },
-  label: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
+  label: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
   input: {
+    ...typography.body,
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
-    fontSize: 16,
     color: colors.onSurface,
   },
-  errorText: { color: colors.error, marginTop: spacing.sm, fontSize: 13 },
-  link: { color: colors.brandPrimary, fontSize: 14, marginTop: spacing.md, fontWeight: "500" },
+  errorText: { ...typography.small, color: colors.error, marginTop: spacing.sm },
+  link: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.brandPrimary,  marginTop: spacing.md },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, gap: spacing.md },
   cta: {
     backgroundColor: colors.onSurface,
@@ -130,7 +121,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   ctaDisabled: { opacity: 0.5 },
-  ctaText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  ctaText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
   footerRow: { flexDirection: "row", justifyContent: "center", alignItems: "center" },
-  footerText: { color: colors.onSurfaceSecondary, fontSize: 14 },
+  footerText: { ...typography.small, color: colors.onSurfaceSecondary },
 });

@@ -1,7 +1,8 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { formStyles as s } from "@/src/lib/formStyles";
 import { spacing } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Option = { value: string; label: string };
 
@@ -12,7 +13,7 @@ export default function Chips({ options, selected, onToggle, testID }: { options
       {options.map((o) => {
         const on = selected.includes(o.value);
         return (
-          <Pressable
+          <Tap
             key={o.value}
             onPress={() => onToggle(o.value)}
             style={[s.chip, { minHeight: 44 }, on && s.chipSelected]}
@@ -21,7 +22,7 @@ export default function Chips({ options, selected, onToggle, testID }: { options
             testID={`${testID}-${o.value}`}
           >
             <Text style={[s.chipText, on && s.chipTextSelected]}>{o.label}</Text>
-          </Pressable>
+          </Tap>
         );
       })}
     </View>
