@@ -82,3 +82,30 @@ def test_rules(client, server):
     b = _signup(client, "b@example.com", "B")
     assert client.delete(f"/api/family/items/{item['id']}", headers=b["headers"]).status_code == 404
     assert client.delete(f"/api/family/items/{item['id']}", headers=h).status_code == 200
+
+
+def test_total_only_member_assets_and_loans_never_reach_family_totals(client, server):
+    """Security review, 2 Jan 2027: family total assets minus the full members' assets used to give away the
+    gross assets and loans of someone who shared only their net worth."""
+    db = server.db
+    a = _signup(client, "a1@example.com", "A")
+    b = _signup(client, "b1@example.com", "B")
+    _bank(db, b["id"], "5000000")
+    client.post("/api/family", headers=a["headers"])
+    inv = client.post("/api/family/invite", headers=a["headers"], json={"pamphlet_id": b["hymn_id"]}).json()
+    client.post(f"/api/family/invites/{inv['id']}/accept", headers=b["headers"], json={"share": "total"})
+    client.post("/api/family/items", headers=b["headers"], json={"side": "liability", "group": "loans",
+                                                                 "name": "Home loan", "amount": "4500000",
+                                                                 "shares": {inv["id"]: 100}})
+    fam = client.get("/api/family/net-worth", headers=a["headers"]).json()["family"]
+    assert fam["net_worth"] == "500000.00"
+    text = str(fam)
+    assert "5000000" not in text and "4500000" not in text
+
+
+def test_invites_are_limited(client, server):
+    a = _signup(client, "a2@example.com", "A")
+    client.post("/api/family", headers=a["headers"])
+    codes = [client.post("/api/family/invite", headers=a["headers"], json={"pamphlet_id": f"S{n:06d}"}).status_code
+             for n in range(21)]
+    assert codes[:20] == [404] * 20 and codes[20] == 429

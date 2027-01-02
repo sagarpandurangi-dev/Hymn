@@ -23,6 +23,7 @@ from decimal import Decimal
 from typing import Dict, List, Literal, Optional
 
 import anthropic
+from pymongo import ReturnDocument
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, ValidationError
 
@@ -162,17 +163,20 @@ async def read(body: Upload, current_user: dict = Depends(get_current_user),
     if not data or len(data) > MAX_BYTES:
         raise HTTPException(status_code=400, detail="Please use a file under 10 MB.")
     month = datetime.now(timezone.utc).strftime("%Y-%m")
-    used = (await db.lab_read_uses.find_one({"user_id": current_user["id"], "month": month}) or {}).get("count", 0)
-    if used >= allowance(current_user):
+    key = {"user_id": current_user["id"], "month": month}
+    # Count first, atomically, so parallel requests can't all pass the check (security review, 2 Jan 2027).
+    used = (await db.lab_read_uses.find_one_and_update(key, {"$inc": {"count": 1}}, upsert=True,
+                                                       return_document=ReturnDocument.AFTER))["count"]
+    if used > allowance(current_user):
+        await db.lab_read_uses.update_one(key, {"$inc": {"count": -1}})
         raise HTTPException(status_code=429, detail="You've used this month's report readings. You can still type "
                                                     "the values in.")
     try:
         report = await read_report(data, body.media_type)
     except AssistantUnavailable:
+        await db.lab_read_uses.update_one(key, {"$inc": {"count": -1}})
         raise HTTPException(status_code=503, detail="Hymn couldn't read the report right now. You can type the "
                                                     "values in instead.")
-    await db.lab_read_uses.update_one({"user_id": current_user["id"], "month": month}, {"$inc": {"count": 1}},
-                                      upsert=True)
     if not report.is_lab_report:
         return {"is_lab_report": False, "results": []}
     results = []

@@ -7,8 +7,9 @@ switch `demand_sharing_on`, 2 Jan 2027); sellers get reports once the partner ke
 ## In one line
 
 Sellers get **counts of people in groups of 20 or more**, never people. Example of everything a seller can
-receive: "20 people would like to buy a 3 BHK flat in Whitefield, Bengaluru within 100 days. Average budget
-₹1 Cr; most are in the ₹50 L–₹1 Cr range."
+receive: "20 people would like to buy a 3 BHK flat in Whitefield, Bengaluru within 100 days. Most budgets
+are in the ₹50 L–₹1 Cr range." No averages or exact budgets: comparing two close questions could give away
+one person's budget (security review, 2 Jan 2027). Time windows are fixed (30, 100, 183, 366 days).
 
 ## What leaves Hymn, and what never does
 

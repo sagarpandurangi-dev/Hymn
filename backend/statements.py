@@ -21,6 +21,8 @@ of the account, the credit column is money into it.
 """
 from __future__ import annotations
 
+import asyncio
+
 import io
 import logging
 import uuid
@@ -46,6 +48,7 @@ statements_router = APIRouter(prefix="/statements", tags=["statements"])
 
 MAX_BYTES = 10 * 1024 * 1024
 PAGES_PER_CHUNK = 4
+MAX_PAGES = 40            # a year of a busy account; more pages = more AI calls (security review, 2 Jan 2027)
 # Accounts where a credit raises what you hold (vs. lowers what you owe).
 HOLDING_KINDS = frozenset({"bank", "wallet", "investment", "other"})
 # Banks round interest and charges; a gap this small is the statement's own
@@ -339,13 +342,20 @@ async def upload_statement(
     data = await file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise HTTPException(status_code=413, detail="Statements must be 10 MB or smaller.")
-    try:
+    def _open():
         reader = open_pdf(data, password)
-        chunks = split_pages(reader)
+        if len(reader.pages) > MAX_PAGES:
+            raise StatementFileError("too_long", f"Statements can be up to {MAX_PAGES} pages. Upload a shorter period.")
+        return reader, split_pages(reader)
+
+    try:
+        reader, chunks = await asyncio.to_thread(_open)      # PDF work off the event loop
     except StatementFileError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     if not chunks:
         raise HTTPException(status_code=400, detail="That PDF has no pages.")
+    for _ in chunks[1:]:                                       # each further AI read counts against today's cap
+        await ai_budget.spend(get_db(), current_user, "light")
 
     db = get_db()
     now = _now()

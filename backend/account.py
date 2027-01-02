@@ -76,13 +76,13 @@ class DeleteAccount(BaseModel):
 
 @account_router.delete("")
 async def delete_account(body: DeleteAccount, current_user: dict = Depends(get_current_user)):
-    from server import verify_password
+    from server import verify_password_async
 
     db = get_db()
     if body.confirm != "DELETE":
         raise HTTPException(status_code=400, detail='Type DELETE to confirm.')
     hashed = current_user.get("hashed_password")
-    if not isinstance(hashed, str) or not verify_password(body.password, hashed):
+    if not await verify_password_async(body.password, hashed):
         raise HTTPException(status_code=400, detail="That password isn't right.")
     removed = await erase_user(db, current_user)
     return {"detail": "Your account and data have been deleted.", "records_removed": removed}

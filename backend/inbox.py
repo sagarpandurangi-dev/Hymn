@@ -256,7 +256,10 @@ async def create_dump(body: DumpCreate, current_user: dict = Depends(get_current
     return await _dump_response(db, dump)
 
 
-@inbox_router.post("/dumps/{dump_id}/sort")
+MAX_RESORTS = 3   # re-sorting the same dump (each is an AI call; security review, 2 Jan 2027)
+
+
+@inbox_router.post("/dumps/{dump_id}/sort", dependencies=[Depends(ai_budget.daily("light"))])
 async def resort_dump(dump_id: str, current_user: dict = Depends(get_current_user)):
     db = get_db()
     now = _now()
@@ -264,18 +267,21 @@ async def resort_dump(dump_id: str, current_user: dict = Depends(get_current_use
         {
             "id": dump_id,
             "user_id": current_user["id"],
+            "sort_attempts": {"$not": {"$gte": MAX_RESORTS}},
             "$or": [
                 {"status": "unsorted"},
                 {"status": "sorting", "sorting_started_at": {"$lt": _iso(now - STALE_SORTING)}},
             ],
         },
-        {"$set": {"status": "sorting", "sorting_started_at": _iso(now)}},
+        {"$set": {"status": "sorting", "sorting_started_at": _iso(now)}, "$inc": {"sort_attempts": 1}},
         projection={"_id": 0},
     )
     if claimed is None:
         dump = await db.inbox_dumps.find_one({"id": dump_id, "user_id": current_user["id"]}, {"_id": 0})
         if dump is None:
             raise HTTPException(status_code=404, detail="Dump not found")
+        if dump.get("sort_attempts", 0) >= MAX_RESORTS and dump["status"] == "unsorted":
+            raise HTTPException(status_code=409, detail="Hymn couldn't sort this one. It's kept as a note in your inbox.")
         raise HTTPException(status_code=409, detail=f"Dump is {dump['status']}; nothing to sort")
     fallback = await db.inbox_items.find_one({"dump_id": dump_id, "category": "unsorted"})
     if fallback is not None and fallback["status"] != "open":
@@ -581,7 +587,7 @@ async def create_weekly_insight(db, user_id: str) -> dict:
     return _public(doc)
 
 
-@inbox_router.post("/patterns", status_code=201)
+@inbox_router.post("/patterns", status_code=201, dependencies=[Depends(ai_budget.daily("light"))])
 async def generate_patterns(current_user: dict = Depends(get_current_user)):
     return await create_weekly_insight(get_db(), current_user["id"])
 

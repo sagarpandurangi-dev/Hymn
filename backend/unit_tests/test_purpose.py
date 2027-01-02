@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -147,10 +148,16 @@ def test_ordinary_links_and_emails_are_fine(client):
     assert client.post("/api/purpose/groups", headers=a["h"], json=_group(join_link="javascript:alert(1)")).status_code == 400
 
 
-def test_three_reports_hide_a_group(client):
+def _age(server, emails, days=8):
+    old = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    asyncio.run(server.db.users.update_many({"email": {"$in": emails}}, {"$set": {"created_at": old}}))
+
+
+def test_three_reports_hide_a_group(client, server):
     owner = _person(client, "owner@example.com", "Ola")
     g = client.post("/api/purpose/groups", headers=owner["h"], json=_group(cause_tag="Animals")).json()
     people = [_person(client, f"r{i}@example.com", f"R{i}") for i in range(3)]
+    _age(server, [f"r{i}@example.com" for i in range(3)])
     assert client.post(f"/api/purpose/groups/{g['id']}/report", headers=owner["h"], json={"reason": "fake"}).status_code == 400
     client.post(f"/api/purpose/groups/{g['id']}/report", headers=people[0]["h"], json={"reason": "fake"})
     again = client.post(f"/api/purpose/groups/{g['id']}/report", headers=people[0]["h"], json={"reason": "fake"})
@@ -202,3 +209,20 @@ def test_no_made_up_groups_and_old_placeholders_are_removed(server):
     asyncio.run(purpose.ensure_purpose_indexes(server.db))
     left = {g["id"] for g in asyncio.run(server.db.purpose_groups.find({}).to_list(length=None))}
     assert left == {"cur-placeholder-9", "grp-1"}
+
+
+def test_new_accounts_and_curated_groups_cant_be_hidden_by_reports(client, server):
+    """Security review, 2 Jan 2027: three throwaway accounts could hide any group, even ones Hymn checked."""
+    owner = _person(client, "owner2@example.com", "Ola")
+    g = client.post("/api/purpose/groups", headers=owner["h"], json=_group(cause_tag="Animals")).json()
+    fresh = [_person(client, f"n{i}@example.com", f"N{i}") for i in range(3)]
+    for p in fresh:
+        client.post(f"/api/purpose/groups/{g['id']}/report", headers=p["h"], json={"reason": "fake"})
+    doc = asyncio.run(server.db.purpose_groups.find_one({"id": g["id"]}))
+    assert doc["status"] == "live"                          # reports kept for the owner, group still shown
+    asyncio.run(server.db.purpose_groups.update_one({"id": g["id"]}, {"$set": {"source": "curated"}}))
+    _age(server, [f"n{i}@example.com" for i in range(3)])
+    late = _person(client, "n9@example.com", "N9")
+    _age(server, ["n9@example.com"])
+    client.post(f"/api/purpose/groups/{g['id']}/report", headers=late["h"], json={"reason": "fake"})
+    assert asyncio.run(server.db.purpose_groups.find_one({"id": g["id"]}))["status"] == "live"
