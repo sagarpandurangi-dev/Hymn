@@ -16,6 +16,8 @@ export const SCREEN_ROUTES: Record<string, string> = {
   "finance/planned": "/finance/planned",
   finance: "/(tabs)/finance",
   tasks: "/tasks",
+  "life-objects": "/finance/things",
+  "health/checkups": "/life/health/checkups",
 };
 
 export const routeFor = (screen?: string | null): string | null => (screen ? SCREEN_ROUTES[screen] ?? null : null);

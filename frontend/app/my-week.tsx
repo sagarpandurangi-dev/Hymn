@@ -12,6 +12,7 @@ import Appear from "@/src/components/ui/Appear";
 import CountUp from "@/src/components/ui/CountUp";
 import Meter from "@/src/components/ui/Meter";
 import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Card from "@/src/components/ui/Card";
 import Tap from "@/src/components/ui/Tap";
 
 const p2 = (n: number) => String(n).padStart(2, "0");
@@ -184,7 +185,11 @@ export default function MyWeekScreen() {
                 </View>
               ) : null}
 
-              <Summary spent={spent} areas={areas} />
+              {data.headline ? (
+                data.headline.lived_on_purpose_hours !== "0.0" && data.headline.text ? (
+                  <UIText variant="title" style={styles.summary} testID="week-summary">{data.headline.text}</UIText>
+                ) : null
+              ) : <Summary spent={spent} areas={areas} />}
               {areas.length ? (
                 <UIText variant="label" color={colors.onSurfaceSecondary} style={styles.barsLabel}>
                   Planned <UIText variant="label">|</UIText>  and lived
@@ -280,6 +285,12 @@ export default function MyWeekScreen() {
                 ))}
               </Section>
               </>) : null}
+              {data.next_week ? (
+                <Card style={{ marginTop: spacing.xl }} testID="week-next-week">
+                  <UIText variant="label" color={colors.onSurfaceSecondary}>Next week</UIText>
+                  <UIText style={{ marginTop: spacing.xs }}>{data.next_week.text}</UIText>
+                </Card>
+              ) : null}
             </>
           ) : null}
         </ScrollView>

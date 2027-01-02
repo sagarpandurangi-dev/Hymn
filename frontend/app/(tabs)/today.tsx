@@ -15,6 +15,8 @@ import ListRow from "@/src/components/ui/ListRow";
 import SectionLabel from "@/src/components/ui/SectionLabel";
 import Tap from "@/src/components/ui/Tap";
 import CountUp from "@/src/components/ui/CountUp";
+import NeedsYou from "@/src/components/today/NeedsYou";
+import ShareBar from "@/src/components/ui/ShareBar";
 import ThingRow, { AllDone } from "@/src/components/today/ThingRow";
 import { errorHaptic, successHaptic } from "@/src/components/ui/haptics";
 import { showToast } from "@/src/lib/toast";
@@ -82,7 +84,8 @@ export default function TodayScreenView() {
 
   const things = (data?.things ?? []).filter((t) => !goneIds.includes(t.task_id));
   const more = Number(data?.more_things ?? 0);
-  const highlight = data?.highlight ?? null;
+  const needs = data?.needs_you ?? [];
+  const highlight = needs.length ? null : data?.highlight ?? null;
   const highlightRoute = routeFor(highlight?.screen ?? highlight?.kind);
   const setupRoute = routeFor(data?.setup?.next?.screen);
   // "Good morning, Sagar" → name on its own bold line, like the mock-up.
@@ -128,6 +131,7 @@ export default function TodayScreenView() {
                 <Text variant="small" color={colors.accent}>Premium trial: {trialLeft} day{trialLeft === 1 ? "" : "s"} left</Text>
               </Tap>
             ) : null}
+            <NeedsYou items={needs} more={Number(data.needs_you_more ?? 0)} onChanged={load} />
             <SectionLabel>Your 3 things</SectionLabel>
             <View testID="card-upcoming-tasks">
               {allDone && things.length === 0 ? <AllDone /> : things.length === 0 ? (
@@ -183,8 +187,14 @@ export default function TodayScreenView() {
                 ) : null}
                 {data.money ? (
                   <Card style={styles.half} index={2} onPress={() => router.push("/(tabs)/finance")} testID="card-todays-spending">
-                    <Text color={colors.onSurfaceSecondary}>Left to spend</Text>
+                    <Text color={colors.onSurfaceSecondary}>{data.money.basis === "month" ? "Left to spend this month" : "Left to spend"}</Text>
                     <CountUp variant="title" style={styles.bold} numberOfLines={1} adjustsFontSizeToFit value={(data.money.label ?? "").replace("− ", "−")} />
+                    {data.money.basis === "month" ? (
+                      <>
+                        <ShareBar share={Number(data.money.share_left ?? 0)} testID="today-money-bar" />
+                        {data.money.of_label ? <Text variant="small" color={colors.onSurfaceSecondary} style={{ marginTop: spacing.xs }}>of {data.money.of_label}</Text> : null}
+                      </>
+                    ) : null}
                   </Card>
                 ) : null}
               </View>

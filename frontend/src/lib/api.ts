@@ -349,7 +349,14 @@ export type PlanningSpaceResponse = {
 export type FinanceHeadline = {
   net_worth_label?: string | null;
   left_to_spend_label?: string | null;
+  worth_change?: { label: string; direction?: "up" | "down" | string } | null;
+  free_this_month?: { left_label: string; of_label?: string; share_left?: number; note?: string | null } | null;
   coming_up?: { title: string; when?: string | null; amount_label?: string | null; direction?: "in" | "out" | string; date?: string | null }[];
+};
+export type NeedsYouItem = {
+  title: string; detail?: string | null; when?: string | null; days?: number | null; area?: string | null;
+  screen?: string | null; params?: Record<string, any> | null;
+  action?: { label: string; method: string; path: string; body?: any } | null;
 };
 export type TodayThing = { task_id: string; title: string; note?: string | null; done?: boolean; status?: string };
 export type TodayScreen = {
@@ -359,7 +366,9 @@ export type TodayScreen = {
   more_things?: number;
   highlight?: { kind?: string; when?: string; title: string; detail?: string; screen?: string } | null;
   free_time?: { when?: string; label?: string } | null;
-  money?: { label?: string } | null;
+  money?: { label?: string; basis?: "month" | "balance" | string; share_left?: number; of_label?: string } | null;
+  needs_you?: NeedsYouItem[];
+  needs_you_more?: number;
   review?: { open?: number } | null;
   setup?: { done: number; of: number; next?: { screen?: string; title?: string } | null } | null;
 };
@@ -614,6 +623,9 @@ export const api = {
   getFinanceDashboard: () => request<any>("/finance/dashboard", { auth: true }),
   getFinanceScreen: () =>
     request<{ dashboard: any; planned_upcoming: PlannedItem[]; planned_this_month: PlannedMonth[]; headline?: FinanceHeadline | null }>("/screens/finance", { auth: true }),
+  // Server-described action (e.g. Today "What needs you" buttons). Paths may include the /api prefix.
+  call: (method: string, path: string, body?: any) =>
+    request<any>(path.replace(/^\/api(?=\/)/, ""), { method, body: body ?? undefined, auth: true }),
   getTodayScreen: () => request<TodayScreen>("/screens/today", { auth: true }),
   // Purpose.
   getPurposeProfile: () => request<any>("/purpose/profile", { auth: true }),
