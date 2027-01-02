@@ -150,6 +150,70 @@ def build(plan: dict, done: Dict[str, Dict[str, int]]) -> dict:
     }
 
 
+_FOR = {"health": "your health", "family": "family time", "learning": "learning", "money": "money",
+        "home": "home", "personal": "yourself"}
+
+
+def _clock(hhmm: Optional[str]) -> Optional[str]:
+    """"18:00" → "6", "18:30" → "6:30" (the way people say it)."""
+    try:
+        h, m = (int(x) for x in (hhmm or "").split(":")[:2])
+    except ValueError:
+        return None
+    h12 = h % 12 or 12
+    return f"{h12}" if not m else f"{h12}:{m:02d}"
+
+
+def looking_back_and_ahead(plan: dict, done: Dict[str, Dict[str, int]], work_days: List[dict],
+                           roles: List[dict]) -> dict:
+    """The week in one sentence, and one thing to try next week (or nothing).
+
+    ``headline``: hours lived on purpose (everything tracked, less sleep) and
+    how far work ran over its plan. ``next_week``: when work ran 2+ hours over
+    and family time fell short of its plan (or had none), leave on time on
+    the day that ran over most; else the area furthest below half its plan
+    gets time booked; else null. Worked out in code, never by the AI."""
+    def total(area: str, d: dict) -> int:
+        return sum(d.get(area, {}).values())
+
+    lived = sum(sum(v.values()) for v in done.values()) - done.get("health", {}).get("Sleep", 0)
+    over = total("work", done) - total("work", plan["lines"])
+    def said(minutes: int) -> str:
+        return f"{round(minutes / 60, 1):g}"
+    text = f"You lived {said(lived)} hours on purpose this week."
+    if over >= 60:
+        text += f" Work ran {said(over)} hours over."
+    headline = {"lived_on_purpose_hours": _hours(lived), "work_over_hours": _hours(max(over, 0)), "text": text}
+
+    suggestion = None
+    family_short = total("family", done) < total("family", plan["lines"]) or not total("family", plan["lines"])
+    if over >= 120 and family_short:
+        worst = max((d for d in work_days if (d.get("extra_minutes") or 0) > 0),
+                    key=lambda d: d["extra_minutes"], default=None)
+        if worst:
+            day = date_type.fromisoformat(worst["date"]).strftime("%A")
+            end = _clock(next((r.get("end_time") for r in roles if r.get("id") == worst.get("role_id")), None))
+            suggestion = {"area": "family", "text": f"Leave {day} at {end} to get family time back." if end
+                          else f"Leave on time on {day} to get family time back."}
+        else:
+            suggestion = {"area": "family", "text": "Finish work on time one evening to get family time back."}
+    else:
+        gaps = []
+        for key, label in AREAS:
+            if key in ("work", "other", "commute"):
+                continue
+            p = total(key, plan["lines"]) - (plan["lines"].get("health", {}).get("Sleep", 0) if key == "health" else 0)
+            a = total(key, done) - (done.get("health", {}).get("Sleep", 0) if key == "health" else 0)
+            if p >= 60 and a * 2 < p:
+                gaps.append((p - a, key))
+        if gaps:
+            gap, key = max(gaps)
+            hours = max(1, round(gap / 60))
+            suggestion = {"area": key, "text": f"Book {hours} hour{'s' if hours != 1 else ''} for "
+                                               f"{_FOR.get(key, key)} into next week."}
+    return {"headline": headline, "next_week": suggestion}
+
+
 # ---------------------------------------------------------------------------
 # Route
 # ---------------------------------------------------------------------------
@@ -184,7 +248,8 @@ async def week_statements(db, uid: str, monday: date_type) -> dict:
 
     year_first = f"{monday.year}-01-01"
     # Every read at once (each is a trip to the database), then the sums.
-    (goals, blocks, reservations, week_rows, week_study, extra, year_rows, year_study) = await request_cache.together(
+    (goals, blocks, reservations, week_rows, week_study, extra, year_rows, year_study, work_days,
+     roles) = await request_cache.together(
         _areas_for_goals(db, uid),
         db.time_commitments.find({"user_id": uid}, {"_id": 0}).to_list(length=None),
         db.resource_allocations.find(
@@ -199,7 +264,9 @@ async def week_statements(db, uid: str, monday: date_type) -> dict:
         db.checkins.find({"user_id": uid, "date": {"$gte": year_first, "$lte": last}, "duration_minutes": {"$gt": 0}},
                          {"_id": 0, "goal_id": 1, "title": 1, "duration_minutes": 1}).to_list(length=None),
         db.learning_sessions.find({"user_id": uid, "date": {"$gte": year_first, "$lte": last}}, {"_id": 0})
-        .to_list(length=None))
+        .to_list(length=None),
+        db.work_days.find({"user_id": uid, "date": {"$gte": first, "$lte": last}}, {"_id": 0}).to_list(length=None),
+        db.work_roles.find({"user_id": uid}, {"_id": 0, "id": 1, "end_time": 1}).to_list(length=None))
     plan = planned(blocks, reservations, week)
 
     def tag(c):
@@ -234,4 +301,5 @@ async def week_statements(db, uid: str, monday: date_type) -> dict:
         },
         **stmts,
         "untimed_checkins": sum(1 for c in week_checkins if not c.get("duration_minutes")),
+        **looking_back_and_ahead(plan, done, work_days, roles),
     }

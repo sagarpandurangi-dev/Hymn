@@ -323,3 +323,5 @@ async def ensure_purpose_indexes(db) -> None:
     await db.purpose_groups.create_index("id", unique=True)
     await db.purpose_groups.create_index([("status", 1), ("city", 1), ("cause_tag", 1)])
     await db.purpose_reports.create_index([("group_id", 1), ("user_id", 1)], unique=True)
+    import purpose_seed
+    await purpose_seed.remove_placeholders(db)       # no made-up groups (owner, 2 Jan 2027)

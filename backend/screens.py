@@ -7,7 +7,9 @@ part.
 """
 from __future__ import annotations
 
-from datetime import date as date_type
+from datetime import date as date_type, timedelta
+from decimal import Decimal
+from typing import Optional
 
 from fastapi import APIRouter, Depends
 
@@ -35,6 +37,10 @@ async def finance_screen(current_user: dict = Depends(get_current_user)):
 
     dashboard = await finance_manager.get_dashboard(current_user=current_user)
     items = await planned_money.load_items(get_db(), current_user["id"])
+    import request_cache
+    budget, change = await request_cache.together(
+        _safe(month_budget(get_db(), current_user, date_type.today()), "month budget"),
+        _safe(worth_change(get_db(), current_user, date_type.today()), "worth change"))
     upcoming = sorted((i for i in items if i["status"] == "active"),
                       key=lambda i: i.get("date") or (i.get("start_month") or "") + "-01")[:6]
     month = date_type.today().isoformat()[:7]
@@ -53,6 +59,8 @@ async def finance_screen(current_user: dict = Depends(get_current_user)):
         "net_worth_label": display.money(row["net_worth"], row["currency"]) if row else None,
         "left_to_spend": left.get("available_unreserved") if left else None,
         "left_to_spend_label": display.money(left.get("available_unreserved"), want) if left else None,
+        "worth_change": change,              # "↑ ₹14,200 since October", or null
+        "free_this_month": budget,           # left of ₹of, with its bar and "After Rent, …", or null
         "coming_up": [{"id": i["id"], "title": i.get("title") or "", "direction": i.get("direction"),
                        "when": _when(i, today),
                        "amount_label": display.money(i.get("amount"), i.get("currency"), sign=i.get("direction") == "in")}
@@ -109,6 +117,75 @@ async def _left_to_spend(db, user: dict) -> dict:
     return {"amount": amount, "currency": row.get("currency"), "label": display.money(amount, row.get("currency"))}
 
 
+async def month_budget(db, user: dict, today) -> Optional[dict]:
+    """Free to spend this month: what comes in this month less what's planned
+    to go out (bills, EMIs, savings, set-aside spends), then less the everyday
+    spending so far. ``of`` stays put as things get paid; ``left`` goes down
+    with everyday spending only (bills already paid are taken out of what
+    was spent, as the forecast does). None when nothing is planned to come in."""
+    import money_projection
+    from money_service import monthly_actual_spending
+
+    cur = user.get("portfolio_reporting_currency") or "INR"
+    month = today.isoformat()[:7]
+    proj = await money_projection.load(db, user["id"], cur)
+    items = [i for i in proj.items if i["currency"] == cur and i["certainty"] == "sure" and i["status"] != "cancelled"]
+
+    def this_month(i) -> Decimal:
+        if i["repeat"] == "once":       # the whole amount, paid or not: the month's plan doesn't shrink
+            return i["amount"] if (i.get("date") or "")[:7] == month else Decimal(0)
+        if i["status"] != "active":
+            return Decimal(0)
+        return planned_money.amount_in_month(i, month)
+
+    income = sum((this_month(i) for i in items if i["direction"] == "in"), Decimal(0))
+    if income <= 0:
+        return None
+    outs = [(i, this_month(i)) for i in items if i["direction"] == "out"]
+    outs = [(i, a) for i, a in outs if a > 0]
+    emis = [(loan, loan.rows[month]["emi"]) for loan in proj.loans if month in loan.rows and loan.planned is None]
+    planned_out = sum((a for _, a in outs), Decimal(0)) + sum((a for _, a in emis), Decimal(0))
+    of = max(income - planned_out, Decimal(0))
+    # Bills that are part of what's been spent (monthly bills running now, yearly ones, EMIs; the forecast's rule),
+    # plus this month's one-offs.
+    bills = money_projection._bills_in(month, proj.items, proj.loans, cur, month, proj.principal_is_spending) + \
+        sum((a for i, a in outs if i["repeat"] == "once" and i["purpose"] not in ("saving", "investment")), Decimal(0))
+    spent = await monthly_actual_spending(db, user["id"], month, cur)
+    everyday = max(spent - bills, Decimal(0))
+    left = of - everyday
+    names = [i["title"] for i, a in sorted(outs, key=lambda x: -x[1]) if i["title"]][:2] + \
+        [loan.name + " EMI" for loan, _ in emis][:1]
+    note = ("After " + (", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0])) if names else ""
+    return {"currency": cur, "left": planned_money._out(left), "of": planned_money._out(of),
+            "spent": planned_money._out(everyday),
+            "left_label": display.money(left, cur), "of_label": display.money(of, cur),
+            "share_left": round(float(max(Decimal(0), min(Decimal(1), left / of))) if of > 0 else 0.0, 3),
+            "note": note}
+
+
+async def worth_change(db, user: dict, today) -> Optional[dict]:
+    """Net worth now against the end of last month, from the money book
+    (None before the money book, or when it has nothing from back then)."""
+    import ledger_sync
+    import reports
+
+    if not (await ledger_sync.sync(db, user["id"]))["converted"]:
+        return None
+    cur = user.get("portfolio_reporting_currency") or "INR"
+    accounts, _names, txs, objects = await reports._data(db, user["id"])
+    month_end = today.replace(day=1) - timedelta(days=1)
+    if not any((t.get("date") or "")[:10] <= month_end.isoformat() for t in txs):
+        return None
+    now = sum(reports.net_worth_at(txs, accounts, objects, today.isoformat(), cur).values(), Decimal(0))
+    then = sum(reports.net_worth_at(txs, accounts, objects, month_end.isoformat(), cur).values(), Decimal(0))
+    change = now - then
+    arrow = "↑" if change > 0 else "↓" if change < 0 else "="
+    since = month_end.strftime("%B")
+    label = f"{arrow} {display.money(abs(change), cur)} since {since}" if change else f"Same as the end of {since}"
+    return {"amount": planned_money._out(change), "currency": cur, "since": month_end.isoformat(),
+            "direction": "up" if change > 0 else "down" if change < 0 else "same", "label": label}
+
+
 async def _next_day_that_matters(db, user: dict, today) -> dict:
     from relationships import days_coming
     best = None
@@ -162,7 +239,8 @@ async def today_screen(current_user: dict = Depends(get_current_user)):
     # The reads that may write go first (once per request); everything else is asked together.
     await _safe(finance_manager._repair_pending_direct_payments(db, uid), "repair")
     await _safe(ledger_sync.sync(db, uid), "money book")
-    open_tasks, done_today, setup, review_open, highlight, free_time, money = await request_cache.together(
+    import moments
+    open_tasks, done_today, setup, review_open, highlight, free_time, money, budget, needs = await request_cache.together(
         db.tasks.find({"user_id": uid, "status": "todo", "due_date": {"$nin": [None, ""], "$lte": iso}},
                       {"_id": 0, "id": 1, "title": 1, "due_date": 1, "priority": 1}).to_list(length=200),
         db.tasks.find({"user_id": uid, "status": "done", "due_date": iso},
@@ -171,7 +249,16 @@ async def today_screen(current_user: dict = Depends(get_current_user)):
         db.inbox_items.count_documents({"user_id": uid, "status": "open"}),
         _safe(_next_day_that_matters(db, current_user, today), "highlight"),
         _safe(_free_today(db, current_user, now), "free time"),
-        _safe(_left_to_spend(db, current_user), "money"))
+        _safe(_left_to_spend(db, current_user), "money"),
+        _safe(month_budget(db, current_user, today), "month budget"),
+        _safe(moments.what_needs_you(db, current_user, today, now), "what needs you"))
+    if budget:
+        # Left to spend this month, with its bar (the design); else what's free in the bank today.
+        money = {"amount": budget["left"], "currency": budget["currency"], "label": budget["left_label"],
+                 "of": budget["of"], "of_label": budget["of_label"], "share_left": budget["share_left"],
+                 "basis": "month"}
+    elif money:
+        money = {**money, "basis": "balance"}
     rank = {"high": 0, "medium": 1, "low": 2}
     open_tasks.sort(key=lambda t: (t["due_date"] == iso, rank.get(t.get("priority"), 1), t["due_date"]))
     things = [{"task_id": t["id"], "title": t["title"], "done": True, "note": ""} for t in done_today[:1]]
@@ -180,6 +267,7 @@ async def today_screen(current_user: dict = Depends(get_current_user)):
                        "note": "" if t["due_date"] == iso else f"since {display.day(t['due_date'], today)}"})
     return {
         "date_label": f"{now.strftime('%A')}, {today.day} {now.strftime('%B')}",
+        "needs_you": (needs or {}).get("items") or [], "needs_you_more": (needs or {}).get("more", 0),
         "greeting": display.greeting(now.hour, current_user.get("name")),
         "things": things, "more_things": max(0, len(open_tasks) - (3 - min(1, len(done_today)))),
         "highlight": highlight,
