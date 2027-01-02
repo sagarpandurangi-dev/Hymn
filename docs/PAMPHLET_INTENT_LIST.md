@@ -204,3 +204,21 @@ Never in a record: name, phone, email, Hymn ID, health, anything about children,
 
 - Anything missing that Pamphlet's first sellers sell? (Add now: it's cheap before launch.)
 - Cities for v1: Bengaluru only, or the top 10?
+
+
+## Version 2 — everyday items (owner approved, 2 Jan 2027)
+
+For spotting everyday needs in what people write and booking them through Pamphlet with a tap
+(design: `troika-contracts/architecture/INFERENCE_AND_BOOKING.md`; the booking itself is not built).
+
+| Group | Items |
+|---|---|
+| `personal_care` | `salon` (haircut, shave), `parlour` (facial, waxing), `bridal_makeup`, `other` |
+| `vehicle_services` | `wash`, `repair` (service, puncture), `other` |
+| `food` | `meal_plan` (tiffin, meal card), `catering_small`, `other` |
+| `fashion` | `tailoring` (stitching, alterations), `other` |
+| `daily_needs` | `grocery` (kirana), `accessories` (screen guard, phone cover), `other` |
+| `religious` | `pooja` (archak, purohit, homa), `other` |
+
+All shared (counted for sellers under the same rules). Home repairs and cleaning stay under
+`home_services` (v1).

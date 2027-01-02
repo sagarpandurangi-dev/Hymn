@@ -86,7 +86,8 @@ def test_clean_intent_prefers_what_was_said_and_tidies_it():
                                                            "area": " whitefield ", "pincode": "560 066"})
     assert it == {"code": "home.buy.apartment", "attrs": {"bhk": "3"}, "category": "property", "form": "3 BHK",
                   "budget_inr": 9_500_000, "pincode": "560066", "area": "Whitefield", "city": "Bengaluru",
-                  "district": "Bengaluru Urban", "state": "Karnataka", "list_version": 1, "source": "planner"}
+                  "district": "Bengaluru Urban", "state": "Karnataka", "zone": "blr-08", "list_version": 2,
+                  "source": "planner"}
     odd = demand.clean_intent({"title": "x"}, {"category": "spaceship", "pincode": "12", "city": "Atlantis",
                                                "area": "Nowhere Nagar"})
     assert (odd["code"], odd["category"], odd["pincode"], odd["city"], odd["area"]) == (
@@ -285,3 +286,23 @@ def test_sellers_ask_by_code_and_never_for_private_ones(client, server):
     for private in ("private.health", "private.child", "finance.home_loan", "finance", "vehicle.car.tesla", "xyz"):
         assert _pull(client, code=private).status_code == 400, private
     assert _pull(client).status_code == 400
+
+
+def test_sellers_ask_by_zone_and_see_the_bigger_area_when_hidden(client, server):
+    _seed(server, 12, title="Buy a 3 BHK flat", pincode="560078", area="J P Nagar", prefix="jp")       # blr-13
+    _seed(server, 10, title="Buy a 3 BHK flat", pincode="560098", area="Rajarajeshwarinagar", prefix="rr")
+    _seed(server, 3, title="Buy a 3 BHK flat", pincode="560066", prefix="wf")                          # blr-08
+    _sharing(server)
+    zone = _pull(client, code="home", zone="blr-13").json()
+    assert zone["people"] == 20 and "JP Nagar, RR Nagar & Kengeri" in zone["text"]
+    one = _pull(client, code="home", pincode="560078").json()                  # 12 alone: hidden
+    assert one["hidden"] and one["bigger"] == {"level": "zone", "name": "JP Nagar, RR Nagar & Kengeri", "people": 20}
+    wf = _pull(client, code="home", pincode="560066").json()                   # its zone has 3; the city 25
+    assert wf["hidden"] and wf["bigger"] == {"level": "city", "name": "Bengaluru", "people": 25}
+    assert _pull(client, code="home", zone="blr-99").status_code == 400
+    areas = client.get("/api/partner/demand/areas", params={"code": "home"},
+                       headers={"X-Hymn-Partner-Key": KEY}).json()
+    assert areas["zones"] == [{"zone": "blr-13", "name": "JP Nagar, RR Nagar & Kengeri", "people": 20}]
+    zones = client.get("/api/partner/zones", params={"city": "Bangalore"}, headers={"X-Hymn-Partner-Key": KEY})
+    assert zones.status_code == 200 and len(zones.json()["zones"]) == 16
+    assert client.get("/api/partner/zones").status_code == 401

@@ -1,0 +1,214 @@
+{
+ "version": 1,
+ "zones": {
+  "blr-01": {
+   "name": "Yelahanka & Hessarghatta",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560064",
+    "560088",
+    "560089",
+    "560090",
+    "560107",
+    "560112",
+    "560119"
+   ]
+  },
+  "blr-02": {
+   "name": "Hebbal, Sahakaranagar & Airport",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560024",
+    "560063",
+    "560077",
+    "560092",
+    "560094",
+    "560300",
+    "562149",
+    "562157"
+   ]
+  },
+  "blr-03": {
+   "name": "Jalahalli & Vidyaranyapura",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560013",
+    "560057",
+    "560065",
+    "560073",
+    "560097",
+    "560115",
+    "562162"
+   ]
+  },
+  "blr-04": {
+   "name": "RT Nagar & Kalyan Nagar",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560006",
+    "560032",
+    "560043",
+    "560045",
+    "560080",
+    "560084",
+    "560113"
+   ]
+  },
+  "blr-05": {
+   "name": "Basaveshwaranagar & Peenya",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560015",
+    "560058",
+    "560079",
+    "560086",
+    "560091",
+    "560096",
+    "562130"
+   ]
+  },
+  "blr-06": {
+   "name": "Rajajinagar & Yeshwanthpur",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560010",
+    "560012",
+    "560021",
+    "560022",
+    "560023",
+    "560054",
+    "560055"
+   ]
+  },
+  "blr-07": {
+   "name": "MG Road, Shivajinagar & Malleswaram",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560001",
+    "560003",
+    "560005",
+    "560020",
+    "560033",
+    "560042",
+    "560051"
+   ]
+  },
+  "blr-08": {
+   "name": "Indiranagar, KR Puram & Whitefield",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560008",
+    "560016",
+    "560036",
+    "560038",
+    "560048",
+    "560066",
+    "560093"
+   ]
+  },
+  "blr-09": {
+   "name": "Vijayanagar & Nagarbhavi",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560026",
+    "560040",
+    "560056",
+    "560072",
+    "560085",
+    "560104",
+    "560110"
+   ]
+  },
+  "blr-10": {
+   "name": "Basavanagudi & Chickpet",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560002",
+    "560004",
+    "560009",
+    "560011",
+    "560018",
+    "560050",
+    "560053"
+   ]
+  },
+  "blr-11": {
+   "name": "Wilson Garden & Koramangala 6th Block",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560007",
+    "560025",
+    "560027",
+    "560029",
+    "560030",
+    "560047",
+    "560095"
+   ]
+  },
+  "blr-12": {
+   "name": "Koramangala, Domlur & Bellandur",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560017",
+    "560034",
+    "560037",
+    "560071",
+    "560075",
+    "560087",
+    "560103"
+   ]
+  },
+  "blr-13": {
+   "name": "JP Nagar, RR Nagar & Kengeri",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560059",
+    "560060",
+    "560061",
+    "560062",
+    "560070",
+    "560078",
+    "560098"
+   ]
+  },
+  "blr-14": {
+   "name": "HSR Layout, Jayanagar & Bannerghatta Road",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560035",
+    "560041",
+    "560068",
+    "560076",
+    "560102",
+    "560114",
+    "562125"
+   ]
+  },
+  "blr-15": {
+   "name": "Kanakapura Road & Bannerghatta",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560074",
+    "560082",
+    "560083",
+    "560108",
+    "560109",
+    "560111",
+    "560116"
+   ]
+  },
+  "blr-16": {
+   "name": "Electronics City & Anekal",
+   "city": "Bengaluru",
+   "pincodes": [
+    "560081",
+    "560099",
+    "560100",
+    "560105",
+    "560500",
+    "562106",
+    "562107"
+   ]
+  }
+ }
+}

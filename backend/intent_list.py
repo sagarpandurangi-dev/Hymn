@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 from typing import Dict, List, Optional, Tuple
 
-LIST_VERSION = 1
+LIST_VERSION = 2            # 2: everyday items (owner approved, 2 Jan 2027)
 
 # Attribute choices (fixed values only).
 ATTRS: Dict[str, List[str]] = {
@@ -157,6 +157,36 @@ _ITEMS: List[Tuple[str, str, str, List[str]]] = [
     ("finance.insurance.motor", "motor insurance", "buy", []),
     ("finance.other", "a loan or insurance", "get", []),
 
+    # Everyday local buying (v2): spotted in what people write, booked through Pamphlet with a tap.
+    ("personal_care", "personal care", "book", []),
+    ("personal_care.salon", "a haircut", "get", []),
+    ("personal_care.parlour", "a parlour visit", "book", []),
+    ("personal_care.bridal_makeup", "bridal makeup", "book", []),
+    ("personal_care.other", "personal care", "book", []),
+
+    ("vehicle_services", "vehicle care", "book", []),
+    ("vehicle_services.wash", "a vehicle wash", "get", []),
+    ("vehicle_services.repair", "a vehicle service", "get", []),
+    ("vehicle_services.other", "vehicle care", "book", []),
+
+    ("food", "food", "order", []),
+    ("food.meal_plan", "a meal plan or tiffin", "get", []),
+    ("food.catering_small", "catering for a small event", "book", []),
+    ("food.other", "food", "order", []),
+
+    ("fashion", "clothing services", "get", []),
+    ("fashion.tailoring", "tailoring", "get", []),
+    ("fashion.other", "clothing services", "get", []),
+
+    ("daily_needs", "daily needs", "buy", []),
+    ("daily_needs.grocery", "groceries", "order", []),
+    ("daily_needs.accessories", "phone accessories", "buy", []),
+    ("daily_needs.other", "daily needs", "buy", []),
+
+    ("religious", "religious services", "book", []),
+    ("religious.pooja", "a pooja or priest", "book", []),
+    ("religious.other", "religious services", "book", []),
+
     ("private", "something personal", "do", []),
     ("private.health", "a health goal", "reach", []),
     ("private.child", "a child", "plan for", []),
@@ -237,6 +267,16 @@ def clean_attrs(code: str, given: Optional[dict]) -> dict:
 # ---------------------------------------------------------------------------
 
 _RULES: List[Tuple[str, str]] = [
+    ("personal_care.bridal_makeup", r"\bbridal (make ?up|makeup)\b|\bmake ?up artist\b"),
+    ("personal_care.salon", r"\b(hair ?cut|haircut|salon|barber|shave|trim my (hair|beard)|hair ?colou?r)\b"),
+    ("personal_care.parlour", r"\b(parlou?r|facial|waxing|threading|manicure|pedicure|spa)\b"),
+    ("vehicle_services.wash", r"\b(car|bike|scooter) (wash\w*|clean\w*)\b|\bwash (the|my) (car|bike)\b"),
+    ("vehicle_services.repair", r"\b(car|bike|scooter|vehicle) (service|servicing|repair)\b|\bpuncture\b"),
+    ("food.meal_plan", r"\b(tiffin|meal (card|plan)|dabba)\b"),
+    ("fashion.tailoring", r"\b(tailor|stitch\w*|alteration\w*|blouse)\b"),
+    ("daily_needs.grocery", r"\b(kirana|grocer\w*|vegetables|provisions)\b"),
+    ("daily_needs.accessories", r"\b(screen ?guard|phone (cover|case)|charger|tempered glass)\b"),
+    ("religious.pooja", r"\b(archak|purohit|priest|pandit ?ji|homa|havan)\b"),
     ("home_services.movers", r"\b(packers|movers|shifting house|relocat\w*)\b"),
     ("home_services.pest_control", r"\bpest control\b"),
     ("home_services.cleaning", r"\bdeep clean\w*\b"),
