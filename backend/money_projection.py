@@ -158,9 +158,8 @@ def _bills_in(month: str, items: List[dict], loans: List[Loan], currency: str, t
               principal_is_spending: bool) -> Decimal:
     """Planned bills that were part of what was spent in a past ``month``.
     A monthly bill running now is taken to have been running then, even if
-    it was only typed in this month."""
-    import planned_money
-
+    it was only typed in this month; a yearly bill, in its month of the year
+    before its first due date."""
     tied = {id(loan.planned) for loan in loans if loan.planned}
     total = ZERO
     for i in items:
@@ -171,7 +170,11 @@ def _bills_in(month: str, items: List[dict], loans: List[Loan], currency: str, t
             if i["start_month"] <= this_month and (not i.get("end_month") or i["end_month"] >= month):
                 total += i["amount"]
         elif i["repeat"] == "yearly":
-            total += planned_money.amount_in_month(i, month)
+            # Likewise a yearly bill typed in with its next due date was paid a year before it.
+            start = i.get("start_month") or ""
+            if (start[5:7] == month[5:7] and start <= _next(month, 12)
+                    and (not i.get("end_month") or i["end_month"] >= month)):
+                total += i["amount"]
     for loan in loans:
         row = loan.rows.get(month)
         if row:
