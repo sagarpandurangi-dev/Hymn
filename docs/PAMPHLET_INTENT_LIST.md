@@ -4,8 +4,9 @@ One list both apps use. Hymn records what a person intends to buy or do with a *
 list**, never free text; Pamphlet's sellers pick the same codes for what they sell. Matching is code
 to code, so "2bhk", "2 BHK flat" and "two bedroom" are all `home.buy.apartment` + `bhk: 2`.
 
-Status: **draft for the owner's review** — nothing is built yet, seller sharing stays off until the
-legal review.
+Status: **v1 built in Hymn** (`backend/intent_list.py`: these 94 items plus the 21 group and in-between codes
+they roll up to; places from India Post's pincode directory, `backend/places.py`). The owner can still add
+items (a new list version). Seller sharing stays off until the legal review: `docs/PAMPHLET_SHARING.md`.
 
 ## How a record looks
 

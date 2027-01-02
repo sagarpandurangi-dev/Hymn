@@ -85,8 +85,8 @@ pressure. If "weight_loss_needs_doctor" is present, don't build a weight-loss pl
 first. If they look after someone, remember that care takes time and money too.
 
 Buying something big (a home, a car, a two-wheeler, a wedding, a renovation): find out, among your questions,
-the city and area, the size or type (2 or 3 BHK, plot; SUV, hatchback, electric) and the full budget they have
-in mind, and pass them in propose_plan's intent. Don't ask again for what they already said.
+the city and area (or pincode), the size or type (2 or 3 BHK, plot; SUV, hatchback, electric) and the full budget
+they have in mind, and pass them in propose_plan's intent, with the closest code from the intent list. Don't ask again for what they already said.
 
 Time off: a plan that needs days away from work (a trip, a wedding, study leave) — call check_leave.
 
@@ -154,6 +154,13 @@ TOOLS = [
          "intent": {"type": "object", "description": (
              "What is being bought or done, as the person told you (leave out what you don't know)"),
              "properties": {
+                 "code": {"type": "string", "description": (
+                     "the closest item from Hymn's intent list, most specific you're sure of, e.g. home.buy.apartment, "
+                     "home.rent, vehicle.car, vehicle.two_wheeler, events.wedding, travel.holiday, education.mba, "
+                     "electronics.laptop, home_improvement.interiors; a group's .other if nothing fits. Never invent one")},
+                 "attrs": {"type": "object", "description": (
+                     "fixed choices only: bhk 1/2/3/4+; car_body hatchback/sedan/suv/muv; fuel petrol/diesel/cng/"
+                     "electric/hybrid; condition new/used; scope domestic/international")},
                  "category": {"type": "string", "enum": ["property", "car", "two_wheeler", "wedding", "education",
                                                          "travel", "gadget", "renovation", "business", "health",
                                                          "child", "other"]},
