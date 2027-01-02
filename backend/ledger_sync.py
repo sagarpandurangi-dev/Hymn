@@ -154,18 +154,27 @@ async def is_converted(db, user_id: str) -> bool:
     return bool(await db.ledger_transactions.find_one({"user_id": user_id, "provenance": "conversion"}, {"_id": 1}))
 
 
+def _done(result):
+    import asyncio
+    f = asyncio.get_running_loop().create_future()
+    f.set_result(result)
+    return f
+
+
 async def sync(db, user_id: str) -> dict:
     """Bring the ledger up to date with the old records. Cheap no-op for
     users who haven't converted."""
     import request_cache
 
-    remembered = request_cache.get(("sync", user_id))
-    if remembered is not None:
-        return remembered
-    result = await _sync(db, user_id)
-    if result["created"] or result["voided"] or result["linked"]:
-        request_cache.forget(user_id)
-    request_cache.put(("sync", user_id), result)
+    async def run() -> dict:
+        result = await _sync(db, user_id)
+        if result["created"] or result["voided"] or result["linked"]:
+            request_cache.forget(user_id)
+        return result
+
+    result = await request_cache.once(("sync", user_id), run)
+    # Kept for the rest of the request, also when it wrote (and forgot the rest).
+    request_cache.put(("sync", user_id), _done(result))
     return result
 
 

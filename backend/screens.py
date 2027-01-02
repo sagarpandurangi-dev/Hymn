@@ -88,8 +88,10 @@ def _local(user: dict):
 
 async def _free_today(db, user: dict, now) -> dict:
     from life_plans import free_slots
-    blocks = await db.time_commitments.find({"user_id": user["id"]}, {"_id": 0}).to_list(length=None)
-    bookings = await db.resource_allocations.find({"user_id": user["id"]}, {"_id": 0}).to_list(length=None)
+    import request_cache
+    blocks, bookings = await request_cache.together(
+        db.time_commitments.find({"user_id": user["id"]}, {"_id": 0}).to_list(length=None),
+        db.resource_allocations.find({"user_id": user["id"]}, {"_id": 0}).to_list(length=None))
     slots = free_slots([now.date()], blocks, bookings, "06:00", "23:00", 15, now=now)
     minutes = sum(s["minutes"] for s in slots)
     return {"minutes": minutes, "label": display.duration(minutes),
@@ -153,25 +155,36 @@ async def today_screen(current_user: dict = Depends(get_current_user)):
     now = _local(current_user)
     today = now.date()
     iso = today.isoformat()
-    open_tasks = await db.tasks.find({"user_id": uid, "status": "todo", "due_date": {"$nin": [None, ""], "$lte": iso}},
-                                     {"_id": 0, "id": 1, "title": 1, "due_date": 1, "priority": 1}).to_list(length=200)
+    import finance_manager
+    import ledger_sync
+    import request_cache
+
+    # The reads that may write go first (once per request); everything else is asked together.
+    await _safe(finance_manager._repair_pending_direct_payments(db, uid), "repair")
+    await _safe(ledger_sync.sync(db, uid), "money book")
+    open_tasks, done_today, setup, review_open, highlight, free_time, money = await request_cache.together(
+        db.tasks.find({"user_id": uid, "status": "todo", "due_date": {"$nin": [None, ""], "$lte": iso}},
+                      {"_id": 0, "id": 1, "title": 1, "due_date": 1, "priority": 1}).to_list(length=200),
+        db.tasks.find({"user_id": uid, "status": "done", "due_date": iso},
+                      {"_id": 0, "id": 1, "title": 1}).to_list(length=20),
+        _safe(account.setup(current_user=current_user), "setup"),
+        db.inbox_items.count_documents({"user_id": uid, "status": "open"}),
+        _safe(_next_day_that_matters(db, current_user, today), "highlight"),
+        _safe(_free_today(db, current_user, now), "free time"),
+        _safe(_left_to_spend(db, current_user), "money"))
     rank = {"high": 0, "medium": 1, "low": 2}
     open_tasks.sort(key=lambda t: (t["due_date"] == iso, rank.get(t.get("priority"), 1), t["due_date"]))
-    done_today = await db.tasks.find({"user_id": uid, "status": "done", "due_date": iso},
-                                     {"_id": 0, "id": 1, "title": 1}).to_list(length=20)
     things = [{"task_id": t["id"], "title": t["title"], "done": True, "note": ""} for t in done_today[:1]]
     for t in open_tasks[: 3 - len(things)]:
         things.append({"task_id": t["id"], "title": t["title"], "done": False,
                        "note": "" if t["due_date"] == iso else f"since {display.day(t['due_date'], today)}"})
-    setup = await _safe(account.setup(current_user=current_user), "setup")
-    review_open = await db.inbox_items.count_documents({"user_id": uid, "status": "open"})
     return {
         "date_label": f"{now.strftime('%A')}, {today.day} {now.strftime('%B')}",
         "greeting": display.greeting(now.hour, current_user.get("name")),
         "things": things, "more_things": max(0, len(open_tasks) - (3 - min(1, len(done_today)))),
-        "highlight": await _safe(_next_day_that_matters(db, current_user, today), "highlight"),
-        "free_time": await _safe(_free_today(db, current_user, now), "free time"),
-        "money": await _safe(_left_to_spend(db, current_user), "money"),
+        "highlight": highlight,
+        "free_time": free_time,
+        "money": money,
         "review": {"open": review_open} if review_open else None,
         "setup": None if not setup or setup.get("complete") else {
             "done": setup["done"], "of": setup["of"],
@@ -259,12 +272,19 @@ async def life_screen(current_user: dict = Depends(get_current_user)):
     status: good · attention · setup (not started) · quiet (nothing to say)."""
     db = get_db()
     today = _local(current_user).date()
-    areas = []
-    for key, title, screen, fn in (("health", "Health", "health", _area_health),
-                                   ("family", "Family", "people", _area_family),
-                                   ("learning", "Learning", "learning", _area_learning),
-                                   ("work", "Work", "work", _area_work),
-                                   ("plans", "Plans", "planner", _area_plans)):
-        got = await _safe(fn(db, current_user, today), key) or {"line": "", "status": "quiet"}
-        areas.append({"key": key, "title": title, "screen": screen, **got})
+    import finance_manager
+    import ledger_sync
+    import request_cache
+
+    parts = (("health", "Health", "health", _area_health),
+             ("family", "Family", "people", _area_family),
+             ("learning", "Learning", "learning", _area_learning),
+             ("work", "Work", "work", _area_work),
+             ("plans", "Plans", "planner", _area_plans))
+    # Plans check money: the reads that may write go first, then every area is asked together.
+    await _safe(finance_manager._repair_pending_direct_payments(db, current_user["id"]), "repair")
+    await _safe(ledger_sync.sync(db, current_user["id"]), "money book")
+    got = await request_cache.together(*(_safe(fn(db, current_user, today), key) for key, _t, _s, fn in parts))
+    areas = [{"key": key, "title": title, "screen": screen, **(g or {"line": "", "status": "quiet"})}
+             for (key, title, screen, _fn), g in zip(parts, got)]
     return {"areas": areas, "cards": areas}          # the app (design pass) reads "cards"

@@ -537,12 +537,14 @@ async def load_account_positions(db, user_id: str) -> list[dict]:
 async def load_availability(db, user_id: str) -> dict:
     """Load the full availability breakdown used by every current-money
     / available-money surface."""
-    accounts = await _load_user_accounts(db, user_id)
-    applied_events, all_events = await _load_applied_and_all_events(db, user_id)
+    import request_cache
+
+    accounts, (applied_events, all_events), from_ledger, reserved_totals = await request_cache.together(
+        _load_user_accounts(db, user_id), _load_applied_and_all_events(db, user_id),
+        ledger_balances(db, user_id), _load_reserved_totals(db, user_id))
     rows = summarise_effective_balances(accounts, applied_events)
-    rows = apply_ledger_balances(rows, await ledger_balances(db, user_id))
+    rows = apply_ledger_balances(rows, from_ledger)
     liquid_totals = sum_liquid_effective_by_currency(rows)
-    reserved_totals = await _load_reserved_totals(db, user_id)
     by_cur_raw = compute_available_unreserved(liquid_totals, reserved_totals)
     by_currency = {
         cur: {

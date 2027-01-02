@@ -1809,11 +1809,20 @@ async def _repair_pending_direct_payments(
     }
     if commitment_id:
         query["commitment_id"] = commitment_id
-    pending = await db.financial_events.find(
-        query, {"_id": 0},
-    ).sort([("created_at", 1), ("id", 1)]).to_list(length=None)
-    for ev in pending:
-        await _finalize_direct_payment_event(db, user_id, ev)
+
+    async def repair() -> None:
+        pending = await db.financial_events.find(
+            query, {"_id": 0},
+        ).sort([("created_at", 1), ("id", 1)]).to_list(length=None)
+        for ev in pending:
+            await _finalize_direct_payment_event(db, user_id, ev)
+
+    if commitment_id:
+        await repair()
+        return
+    # Once per read request: parts of a screen that ask together share one repair.
+    import request_cache
+    await request_cache.once(("repair", user_id), repair)
 
 
 
@@ -3102,16 +3111,19 @@ async def _forecast_12_months(db, user_id: str) -> dict:
     import money_projection
     import planned_money
 
-    pos = await _current_position(db, user_id)
-    planned = await planned_money.load_items(db, user_id)
+    import ledger_sync
+    import request_cache
+
+    # The reads that may write go first (once per request), then the rest together.
+    await _repair_pending_direct_payments(db, user_id)
+    await ledger_sync.sync(db, user_id)
+    pos, planned, reserved_docs = await request_cache.together(
+        _current_position(db, user_id), planned_money.load_items(db, user_id),
+        # Reserved commitments per (currency, due_month) — read from allocation model
+        _find_commitment_allocations(db, {"user_id": user_id, "state": {"$in": ["reserved", "partial", "expired"]}}))
     liquid_by_cur = {c["currency"]: _decimal_from_stored(c["liquid_assets"]) for c in pos["currencies"]}
     assets_by_cur = {c["currency"]: _decimal_from_stored(c["total_assets"]) for c in pos["currencies"]}
     liab_by_cur = {c["currency"]: _decimal_from_stored(c["total_liabilities"]) for c in pos["currencies"]}
-
-    # Reserved commitments per (currency, due_month) — read from allocation model
-    reserved_docs = await _find_commitment_allocations(
-        db, {"user_id": user_id, "state": {"$in": ["reserved", "partial", "expired"]}},
-    )
 
     current_month = _today_iso()[:7]
     months = [current_month]
@@ -3124,6 +3136,8 @@ async def _forecast_12_months(db, user_id: str) -> dict:
         all_currencies.add(c.get("currency") or "")
     all_currencies.update(i["currency"] for i in planned if i["currency"] and i["status"] == "active")
     all_currencies.discard("")
+    projections = dict(zip(sorted(all_currencies), await request_cache.together(
+        *(money_projection.load(db, user_id, cur, planned) for cur in sorted(all_currencies)))))
 
     for cur in sorted(all_currencies):
         # Bucket reserved commitments by month
@@ -3139,7 +3153,7 @@ async def _forecast_12_months(db, user_id: str) -> dict:
         rolling_net_worth = assets_by_cur.get(cur, Decimal(0)) - liab_by_cur.get(cur, Decimal(0))
 
         rolling_liabilities = liab_by_cur.get(cur, Decimal(0))
-        projection = await money_projection.load(db, user_id, cur, planned)
+        projection = projections[cur]
         usual, history = projection.usual, projection.history_months
 
         rows = []
@@ -4303,27 +4317,34 @@ async def get_dashboard(current_user: dict = Depends(get_current_user)):
         },
     )
 
-    position = await _current_position(db, user_id)
-    reserved = await _reserved_totals(db, user_id)
-    liquidity = await _available_liquidity(db, user_id)
-    # Rolling 12-month positions for the primary currency (first found).
-    monthly_windows = []
-    for cur_row in position["currencies"]:
-        cur = cur_row["currency"]
-        month = today[:7]
-        window = []
-        for _ in range(12):
-            window.append(await _monthly_summary(db, user_id, month, cur))
-            month = _next_month(month)
-        monthly_windows.append({"currency": cur, "months": window})
-    forecast = await _forecast_12_months(db, user_id)
-    # On the money book, recent activity is its latest entries (same shape).
+    import ledger_sync
     import money_service
-    events = await money_service.ledger_recent(db, user_id, 20)
-    if events is None:
-        events = await _recent_events(db, user_id, 20)
-    # Commitments (active + terminal, capped) — read from allocation model + drafts.
-    all_commitments = await _read_all_commitments(db, user_id)
+    import request_cache
+
+    # The two reads that may write go first, so everything after reads settled records.
+    await _repair_pending_direct_payments(db, user_id)
+    await ledger_sync.sync(db, user_id)
+
+    async def recent():
+        # On the money book, recent activity is its latest entries (same shape).
+        got = await money_service.ledger_recent(db, user_id, 20)
+        return got if got is not None else await _recent_events(db, user_id, 20)
+
+    # Independent reads, asked together (each is a trip to the database).
+    position, reserved, liquidity, forecast, events, all_commitments = await request_cache.together(
+        _current_position(db, user_id), _reserved_totals(db, user_id), _available_liquidity(db, user_id),
+        _forecast_12_months(db, user_id), recent(),
+        # Commitments (active + terminal, capped) — read from allocation model + drafts.
+        _read_all_commitments(db, user_id))
+    # Rolling 12-month positions for the primary currency (first found).
+    months = [today[:7]]
+    for _ in range(11):
+        months.append(_next_month(months[-1]))
+    currencies = [c["currency"] for c in position["currencies"]]
+    summaries = await request_cache.together(*(_monthly_summary(db, user_id, m, cur)
+                                               for cur in currencies for m in months))
+    monthly_windows = [{"currency": cur, "months": list(summaries[n * 12:(n + 1) * 12])}
+                       for n, cur in enumerate(currencies)]
     all_commitments.sort(key=lambda d: (d.get("due_date") or "", d.get("created_at") or ""))
     active_commitments = [
         _project_commitment(d) for d in all_commitments

@@ -139,11 +139,14 @@ async def _loans(db, user_id: str, currency: str) -> List[Loan]:
     import life_objects
     from portfolio_manager import LIABILITY_ACCOUNT_TYPES
 
-    docs = await db.life_objects.find({"user_id": user_id, "type": "liability", "ended_on": None,
-                                       "currency": currency}, {"_id": 0}).to_list(length=None)
-    owed = {a["id"] for a in await db.financial_accounts.find(
-        {"user_id": user_id, "account_type": {"$in": list(LIABILITY_ACCOUNT_TYPES)}},
-        {"_id": 0, "id": 1}).to_list(length=None)}
+    import request_cache
+
+    docs, owed = await request_cache.together(
+        db.life_objects.find({"user_id": user_id, "type": "liability", "ended_on": None,
+                              "currency": currency}, {"_id": 0}).to_list(length=None),
+        db.financial_accounts.find({"user_id": user_id, "account_type": {"$in": list(LIABILITY_ACCOUNT_TYPES)}},
+                                   {"_id": 0, "id": 1}).to_list(length=None))
+    owed = {a["id"] for a in owed}
     out = []
     for d in docs:
         rows = {r["date"][:7]: {"date": r["date"], "emi": Decimal(r["emi"]), "interest": Decimal(r["interest"])}
@@ -199,10 +202,12 @@ async def load(db, user_id: str, currency: str, items: Optional[List[dict]] = No
 
     # On the money book repaying principal isn't spending; in the older records the whole EMI is.
     converted = (await ledger_sync.sync(db, user_id))["converted"] if loans else False
+    import request_cache
+
+    months = [_next(this_month, -n) for n in range(1, finance_manager.FORECAST_HISTORY_MONTHS + 1)]
+    spending = await request_cache.together(*(monthly_actual_spending(db, user_id, m, currency) for m in months))
     past: List[Tuple[Decimal, Decimal]] = []
-    for n in range(1, finance_manager.FORECAST_HISTORY_MONTHS + 1):
-        m = _next(this_month, -n)
-        spent = await monthly_actual_spending(db, user_id, m, currency)
+    for m, spent in zip(months, spending):
         if spent > 0:     # months with nothing recorded don't drag the average down
             past.append((spent, _bills_in(m, items, loans, currency, this_month, not converted)))
     usual = sum((s for s, _ in past), ZERO) / len(past) if past else ZERO

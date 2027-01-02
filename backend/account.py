@@ -132,8 +132,19 @@ async def setup(current_user: dict = Depends(get_current_user)):
     db = get_db()
     uid = current_user["id"]
 
-    async def has(coll: str, extra: dict | None = None) -> bool:
+    import request_cache
+
+    async def one(coll: str, extra: dict | None = None) -> bool:
         return bool(await db[coll].find_one({"user_id": uid, **(extra or {})}, {"_id": 1}))
+
+    # Every check at once (each is a trip to the database), then read by name.
+    asks = {"financial_accounts": None, "work_roles": None, "time_commitments": None, "people": None,
+            "life_plans": None, "learning_journeys": None, "goals": None, "health_profiles": {"consent": True},
+            "inbox_dumps": None, "ledger_transactions": {"provenance": "conversion"}}
+    found = dict(zip(asks, await request_cache.together(*(one(c, x) for c, x in asks.items()))))
+
+    async def has(coll: str, extra: dict | None = None) -> bool:
+        return found[coll]
 
     steps = [
         {"key": "timezone", "area": "you", "title": "Set your time zone",
@@ -161,5 +172,4 @@ async def setup(current_user: dict = Depends(get_current_user)):
     done = sum(1 for s in required if s["done"])
     nxt = next((s for s in steps if not s["done"] and not s.get("optional")), None)
     return {"steps": steps, "done": done, "of": len(required), "complete": done == len(required),
-            "next": nxt, "money_book_switched": bool(await db.ledger_transactions.find_one(
-                {"user_id": uid, "provenance": "conversion"}, {"_id": 1}))}
+            "next": nxt, "money_book_switched": found["ledger_transactions"]}

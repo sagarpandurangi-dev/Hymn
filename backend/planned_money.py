@@ -174,13 +174,19 @@ def month_totals(items: List[dict], month: str, currency: str) -> dict:
 async def load_items(db, user_id: str) -> List[dict]:
     import finance_manager
 
-    items = [from_native(d) for d in await db.planned_money.find({"user_id": user_id}).to_list(length=None)]
-    items += [from_monthly(d) for d in await db.monthly_money_commitments.find(
-        {"user_id": user_id}, {"_id": 0}).to_list(length=None)]
-    items += [from_commitment(d) for d in await finance_manager._read_all_commitments(db, user_id)]
-    items += [from_expected_income(d) for d in await db.expected_incomes.find(
-        {"user_id": user_id}, {"_id": 0}).to_list(length=None)]
-    return items
+    import request_cache
+
+    async def read() -> List[dict]:
+        native, monthly, commitments, expected = await request_cache.together(
+            db.planned_money.find({"user_id": user_id}).to_list(length=None),
+            db.monthly_money_commitments.find({"user_id": user_id}, {"_id": 0}).to_list(length=None),
+            finance_manager._read_all_commitments(db, user_id),
+            db.expected_incomes.find({"user_id": user_id}, {"_id": 0}).to_list(length=None))
+        return ([from_native(d) for d in native] + [from_monthly(d) for d in monthly]
+                + [from_commitment(d) for d in commitments] + [from_expected_income(d) for d in expected])
+
+    # Read once per request (a screen asks several times); each caller gets its own copies.
+    return [dict(i) for i in await request_cache.once(("planned", user_id), read)]
 
 
 def public(item: dict) -> dict:

@@ -39,3 +39,40 @@ def forget(user_id: str) -> None:
     if memo:
         for key in [k for k in memo if isinstance(k, tuple) and len(k) > 1 and k[1] == user_id]:
             del memo[key]
+
+
+async def once(key, factory):
+    """``await factory()`` at most once per request for ``key``, even when
+    several parts of a screen ask at the same moment: the others wait for
+    the first one's answer. Outside a request it just runs. A failure isn't
+    remembered, so the next ask tries again."""
+    import asyncio
+
+    memo = _memo.get()
+    if memo is None:
+        return await factory()
+    running = memo.get(key)
+    if running is None:
+        running = asyncio.ensure_future(factory())
+        memo[key] = running
+    try:
+        result = await running
+    except BaseException:
+        if memo.get(key) is running:
+            del memo[key]
+        raise
+    return result
+
+
+async def together(*coros):
+    """Run independent reads at the same time (each is a trip to the
+    database in another city) and return their answers in order.
+
+    Only inside a read request, where ``once`` makes the reads that may
+    write (ledger sync, repairs) happen once. Anywhere else (changes,
+    nudges) they run one after another, as before."""
+    import asyncio
+
+    if _memo.get() is None:
+        return [await c for c in coros]
+    return list(await asyncio.gather(*coros))
