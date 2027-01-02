@@ -69,7 +69,8 @@ def test_old_categories_map_onto_the_list():
 def test_pincode_library():
     wf = places.lookup("560 066")
     assert wf == {"pincode": "560066", "area": "Whitefield", "city": "Bengaluru", "district": "Bengaluru Urban",
-                  "state": "Karnataka", "lat": wf["lat"], "lng": wf["lng"]} and wf["lat"]
+                  "state": "Karnataka", "lat": wf["lat"], "lng": wf["lng"], "zone": "blr-08",
+                  "zone_name": "Indiranagar, KR Puram & Whitefield"} and wf["lat"]
     assert places.lookup("000000") is None and places.lookup("12") is None
     for typed, city in {"Bangalore": "Bengaluru", "bombay": "Mumbai", "Gurgaon": "Gurugram", "madras": "Chennai",
                         "Pune": "Pune"}.items():
@@ -78,7 +79,8 @@ def test_pincode_library():
     assert places.resolve(area="white field", city="bangalore")["pincode"] == "560066"
     assert places.resolve(area="Koramangala", city="Bengaluru")["pincode"] == "560034"
     assert places.resolve(city="Bombay") == {"pincode": "", "area": "", "city": "Mumbai", "district": "",
-                                             "state": "", "lat": None, "lng": None, "known": True}
+                                             "state": "", "lat": None, "lng": None, "zone": "", "zone_name": "",
+                                             "known": True}
     assert places.resolve(city="Atlantis", area="Nowhere")["known"] is False
     assert "India Post" in places.ATTRIBUTION and "Open Data License" in places.ATTRIBUTION
 
@@ -114,3 +116,34 @@ def test_list_grows_only_from_numbers():
     one = rows[:50] + [{"code": "vehicle.other", "user_id": "solo", "_title": "my secret thing"}]
     words = [w["word"] for w in demand.grow_buckets(one)[0]["common_words"]]
     assert "secret" not in words                                              # one person's words never shown
+
+
+def test_locations_fixed_where_the_source_is_wrong():
+    gpo = places.lookup("560001")                          # the source's mean put it south of Bannerghatta Road
+    assert abs(gpo["lat"] - 12.98) < 0.02 and abs(gpo["lng"] - 77.595) < 0.02
+    assert abs(places.lookup("560071")["lat"] - 12.961) < 0.01   # Domlur: 100 km off in the source
+
+
+def test_zones_cover_bengaluru_once_each():
+    import gzip
+    import json
+    from pathlib import Path
+    data = json.load(gzip.open(Path(places.__file__).parent / "data" / "pincodes.json.gz", "rt"))
+    blr = {p for p, r in data.items() if r[1] == "BENGALURU URBAN"}
+    zones = places.zones("Bengaluru")
+    seen = [p for z in zones for p in z["pincodes"]]
+    assert sorted(seen) == sorted(blr) and len(seen) == len(set(seen))        # every pincode, exactly once
+    assert all(3 <= len(z["pincodes"]) <= 8 for z in zones)
+    assert places.zone_of("560078")["name"] == "JP Nagar, RR Nagar & Kengeri"
+    assert places.zone_of("400001") is None                                      # Mumbai: no zones yet
+
+
+def test_everyday_items_v2():
+    assert L.LIST_VERSION == 2
+    for words, code in {"haircut this weekend": "personal_care.salon", "get my car washed": "vehicle_services.wash",
+                        "bike service due": "vehicle_services.repair", "tiffin from monday": "food.meal_plan",
+                        "need a tailor for my blouse": "fashion.tailoring", "order from kirana": "daily_needs.grocery",
+                        "buy a screen guard": "daily_needs.accessories", "call the purohit": "religious.pooja",
+                        "buy a new car": "vehicle.car", "new iphone": "electronics.phone"}.items():
+        assert L.guess(words)[0] == code, words
+    assert L.shareable("personal_care.salon") and L.describe("personal_care.salon") == "a haircut"

@@ -140,7 +140,7 @@ def clean_intent(plan: dict, given: Optional[dict]) -> dict:
     return {"code": code, "attrs": attrs, "category": intent_list.old_category(code), "form": form_of(code, attrs),
             "budget_inr": budget if budget and budget > 0 else None,
             "pincode": place["pincode"], "area": place["area"], "city": place["city"],
-            "district": place["district"], "state": place["state"],
+            "district": place["district"], "state": place["state"], "zone": place["zone"],
             "list_version": intent_list.LIST_VERSION, "source": "planner" if given else "guess"}
 
 
@@ -190,7 +190,8 @@ async def _rows(db, today: date_type, shareable_only: bool) -> List[dict]:
         days = _days_until(p.get("target_date"), today)
         if days is None or days < 0:
             continue
-        row = {**it, "user_id": p["user_id"], "days": days}
+        zone = places.zone_of(it.get("pincode"))
+        row = {**it, "user_id": p["user_id"], "days": days, "zone": zone["id"] if zone else ""}
         if not shareable_only:
             row["_title"] = p.get("title") or ""          # only ever counted across many people (admin)
         out.append(row)
@@ -199,13 +200,14 @@ async def _rows(db, today: date_type, shareable_only: bool) -> List[dict]:
 
 def _match(rows: List[dict], category: Optional[str], city: Optional[str], area: Optional[str],
            form: Optional[str], within_days: Optional[int], code: Optional[str] = None,
-           pincode: Optional[str] = None) -> List[dict]:
+           pincode: Optional[str] = None, zone: Optional[str] = None) -> List[dict]:
     def eq(a, b):
         return not b or (a or "").lower() == b.strip().lower()
     want_city = places.city_name(city) or city if city else None
     return [r for r in rows if eq(r["category"], category) and eq(r["city"], want_city) and eq(r["area"], area)
             and eq(r["form"], form) and (within_days is None or r["days"] <= within_days)
-            and (not code or intent_list.within(r["code"], code)) and eq(r.get("pincode"), pincode)]
+            and (not code or intent_list.within(r["code"], code)) and eq(r.get("pincode"), pincode)
+            and eq(r.get("zone"), zone)]
 
 
 def _seller_count(n: int) -> int:
@@ -446,25 +448,66 @@ def _for_seller(summary: dict) -> dict:
     return out
 
 
+def _bigger_area(rows: List[dict], category, code, form, within_days, pincode, area, zone, city,
+                 vmin: int) -> Optional[dict]:
+    """When a small place is hidden, the next bigger place that has enough people (zone, then city):
+    {level, name, people}. Never a number under the minimum."""
+    place = places.lookup(pincode) if pincode else None
+    zid = (zone or {}).get("id") or (place or {}).get("zone") or ""
+    if not zid and area:
+        found = places.find(area, city, limit=1)
+        zid = found[0]["zone"] if found else ""
+    town = (zone or {}).get("city") or (place or {}).get("city") or places.city_name(city) or ""
+    steps = []
+    if zid and (pincode or area):
+        steps.append(("zone", zid, places.zone(zid)["name"]))
+    if town and (pincode or area or zone):
+        steps.append(("city", town, town))
+    for level, key, name in steps:
+        picked = _match(rows, category, town if level == "city" else None, None, form, within_days, code=code,
+                        zone=key if level == "zone" else None)
+        n = len({r["user_id"] for r in picked})
+        if n >= vmin:
+            return {"level": level, "name": name, "people": _seller_count(n)}
+    return None
+
+
+@partner_router.get("/zones")
+async def partner_zones(city: Optional[str] = None, x_hymn_partner_key: Optional[str] = Header(default=None)):
+    """The fixed neighbourhood zones sellers can ask by (each a set of neighbouring pincodes)."""
+    await _partner_ok(get_db(), x_hymn_partner_key)
+    return {"zones": places.zones(city)}
+
+
 @partner_router.get("/demand")
 async def partner_demand(code: Optional[str] = None, category: Optional[str] = None, city: Optional[str] = None,
-                         area: Optional[str] = None, pincode: Optional[str] = None, form: Optional[str] = None,
-                         within_days: Optional[int] = Query(None, ge=1, le=3650),
+                         area: Optional[str] = None, pincode: Optional[str] = None, zone: Optional[str] = None,
+                         form: Optional[str] = None, within_days: Optional[int] = Query(None, ge=1, le=3650),
                          x_hymn_partner_key: Optional[str] = Header(default=None)):
     """For Pamphlet: one anonymous demand report (only people who agreed, only big enough groups).
     Ask by ``code`` from the intent list (e.g. vehicle.car; a group code covers everything under it)."""
     db = get_db()
     s = await _partner_ok(db, x_hymn_partner_key)
     code = _shared_code_or_category(code, category)
-    rows = _match(await _rows(db, date_type.today(), shareable_only=True), category if not code else None, city,
-                  area, form, within_days, code=code, pincode=pincode)
-    summary = _for_seller(summarise(rows, int(s["demand_min_count"]), within_days))
-    where = ", ".join(x for x in (area or (places.lookup(pincode) or {}).get("area"),
-                                  places.city_name(city) or city) if x)
+    z = places.zone(zone) if zone else None
+    if zone and not z:
+        raise HTTPException(status_code=400, detail="Unknown zone (GET /api/partner/zones)")
+    everyone = await _rows(db, date_type.today(), shareable_only=True)
+    cat = category if not code else None
+    rows = _match(everyone, cat, city, area, form, within_days, code=code, pincode=pincode,
+                  zone=z["id"] if z else None)
+    vmin = int(s["demand_min_count"])
+    summary = _for_seller(summarise(rows, vmin, within_days))
+    if summary.get("hidden"):
+        summary["bigger"] = _bigger_area(everyone, cat, code, form, within_days, pincode, area, z, city, vmin)
+    where = ", ".join(x for x in (area or (places.lookup(pincode) or {}).get("area") or (z or {}).get("name"),
+                                  places.city_name(city) or city or (z or {}).get("city")) if x)
     await db.partner_requests.insert_one({"at": datetime.now(timezone.utc).isoformat(), "code": code,
                                           "category": category, "city": city, "area": area, "pincode": pincode,
+                                          "zone": zone,
                                           "form": form, "within_days": within_days, "people": summary.get("people")})
-    return {"code": code, "category": category, "city": city, "area": area, "pincode": pincode, "form": form,
+    return {"code": code, "category": category, "city": city, "area": area, "pincode": pincode, "zone": zone,
+            "form": form,
             "within_days": within_days, "list_version": intent_list.LIST_VERSION, **summary,
             "text": report_text(category or "other", where, within_days, summary, code=code)}
 
@@ -484,6 +527,12 @@ async def partner_areas(code: Optional[str] = None, category: Optional[str] = No
         if r["city"]:
             groups.setdefault((r["city"], r["area"], r.get("pincode") or ""), set()).add(r["user_id"])
     vmin = int(s["demand_min_count"])
-    return {"code": code, "category": category, "areas": sorted(
+    by_zone: Dict[str, set] = {}
+    for r in rows:
+        if r.get("zone"):
+            by_zone.setdefault(r["zone"], set()).add(r["user_id"])
+    zone_rows = sorted(({"zone": zid, "name": places.zone(zid)["name"], "people": _seller_count(len(u))}
+                        for zid, u in by_zone.items() if len(u) >= vmin), key=lambda x: -x["people"])
+    return {"code": code, "category": category, "zones": zone_rows, "areas": sorted(
         ({"city": c, "area": a, "pincode": p, "people": _seller_count(len(u))}
          for (c, a, p), u in groups.items() if len(u) >= vmin), key=lambda x: -x["people"])}

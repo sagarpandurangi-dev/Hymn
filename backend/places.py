@@ -6,7 +6,12 @@ finds one), and the area, city, district and state come from India Post's direct
 
 Data: India Post, All India Pincode Directory (data.gov.in), Government Open Data License – India
 (attribution: ``ATTRIBUTION``); built into ``data/pincodes.json.gz`` by ``tools/build_pincodes.py``.
-Loaded once, on first use.
+Loaded once, on first use. Locations (lat/lng) are approximate (median of the post offices, with hand
+corrections in ``tools/build_pincodes.py``): fine for grouping, not for street distance.
+
+Zones (``data/zones.json``, ``tools/build_zones.py``): fixed, non-overlapping groups of neighbouring
+pincodes (Bengaluru: 16 zones of about 7 pincodes). "Near me" demand is asked for by zone, never by a
+free radius, so overlapping questions can't be subtracted to single anyone out.
 """
 from __future__ import annotations
 
@@ -85,14 +90,47 @@ def _areas() -> Dict[str, List[str]]:
     return out
 
 
+_ZONES_FILE = Path(__file__).resolve().parent / "data" / "zones.json"
+
+
+@lru_cache(maxsize=1)
+def _zones() -> Dict[str, dict]:
+    with open(_ZONES_FILE, encoding="utf-8") as f:
+        return json.load(f)["zones"]
+
+
+@lru_cache(maxsize=1)
+def _zone_of_pin() -> Dict[str, str]:
+    return {p: zid for zid, z in _zones().items() for p in z["pincodes"]}
+
+
+def zone_of(pincode: Optional[str]) -> Optional[dict]:
+    """{id, name} of the fixed neighbourhood zone a pincode belongs to (Bengaluru so far), else None."""
+    zid = _zone_of_pin().get(str(pincode or ""))
+    return {"id": zid, "name": _zones()[zid]["name"]} if zid else None
+
+
+def zones(city: Optional[str] = None) -> List[dict]:
+    """The zones (of one city): [{id, name, city, pincodes}]."""
+    name = city_name(city) if city else None
+    return [{"id": zid, **z} for zid, z in _zones().items() if not name or z["city"] == name]
+
+
+def zone(zone_id: Optional[str]) -> Optional[dict]:
+    z = _zones().get((zone_id or "").strip().lower())
+    return {"id": zone_id.strip().lower(), **z} if z else None
+
+
 def lookup(pincode: Optional[str]) -> Optional[dict]:
     """{pincode, area, city, district, state, lat, lng} or None for an unknown pincode."""
     pin = re.sub(r"\D", "", str(pincode or ""))
     row = _data().get(pin) if len(pin) == 6 else None
     if not row:
         return None
+    z = zone_of(pin)
     return {"pincode": pin, "area": row[0], "city": city_of(row[1]), "district": _title(row[1]),
-            "state": _title(row[2]), "lat": row[3], "lng": row[4]}
+            "state": _title(row[2]), "lat": row[3], "lng": row[4], "zone": z["id"] if z else "",
+            "zone_name": z["name"] if z else ""}
 
 
 def city_key(name: Optional[str]) -> Optional[str]:
@@ -141,4 +179,4 @@ def resolve(pincode: Optional[str] = None, city: Optional[str] = None, area: Opt
         return {**hit, "known": True}
     name = city_name(city)
     return {"pincode": "", "area": "", "city": name or "", "district": "", "state": "", "lat": None,
-            "lng": None, "known": bool(name)}
+            "lng": None, "zone": "", "zone_name": "", "known": bool(name)}

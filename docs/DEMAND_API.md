@@ -45,7 +45,12 @@ checklist. The plan's `target_date` gives "when".
 | Route | What |
 |---|---|
 | `GET /api/partner/demand?code=&city=&area=&pincode=&form=&within_days=` (or the older `category=`) | `people` (or `hidden: true`), `when` (within 100 days / 6 months / a year / later), `budget` {average, median, most_common_range}, `forms` [{form, share %}], `areas`, and `text`: "25 people would like to buy a home in Whitefield, Bengaluru within 100 days. Average budget: ₹1 Cr; most are in the ₹50 L–₹1 Cr range. Most want 3 BHK (64%). Focus on 3 BHK around … to get the most from your time and effort." |
-| `GET /api/partner/demand/areas?code=&city=&within_days=` | the city/area/pincode groups big enough for a report |
+| `GET /api/partner/demand/areas?code=&city=&within_days=` | `zones` [{zone, name, people}] and `areas` [{city, area, pincode, people}] big enough for a report |
+| `GET /api/partner/zones?city=` | the fixed neighbourhood zones (Bengaluru: 16, ids `blr-01`…), each a set of neighbouring pincodes |
+
+`/api/partner/demand` also takes `zone=`. Free radius searches are not offered (overlapping searches could
+be subtracted). When a group is hidden, `bigger` gives the next bigger place with 20+ people
+(`{level: "zone"|"city", name, people}`), or null.
 
 A group code covers everything under it (`home` counts flats, villas and rentals). Errors: 401 wrong or
 missing key; 503 sharing switched off; 400 a code or category that isn't on the list or isn't shared.
