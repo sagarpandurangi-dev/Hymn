@@ -339,12 +339,15 @@ async def week(week_start: Optional[str] = Query(None), current_user: dict = Dep
             return float(areas.get(area, {}).get(f, 0) or 0)
         return {"work_planned": hours("work", "planned_hours"), "work_actual": hours("work", "actual_hours"),
                 "commute": hours("commute", "actual_hours"), "family": hours("family", "actual_hours")}
-    this, last = await numbers(monday), await numbers(monday - timedelta(days=7))
+    import request_cache
+    this, last, consented = await request_cache.together(
+        numbers(monday), numbers(monday - timedelta(days=7)),
+        db.health_profiles.find_one({"user_id": uid, "consent": True}, {"_id": 1}))
     over = round(this["work_actual"] - this["work_planned"], 1)
     out = {"week_start": monday.isoformat(), **this, "over_plan_hours": over,
            "in_its_box": over * 60 <= IN_BOX_MINUTES, "last_week": last,
            "family_change_hours": round(this["family"] - last["family"], 1)}
-    if await db.health_profiles.find_one({"user_id": uid, "consent": True}, {"_id": 1}):
+    if consented:
         import health
         rows = await db.health_measurements.find({"user_id": uid, "metric": {"$in": ["sleep_hours", "stress"]}},
                                                  {"_id": 0}).to_list(length=None)

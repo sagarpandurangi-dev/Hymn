@@ -151,12 +151,15 @@ class Money:
             import planned_money
             from money_service import load_availability, planned_set_asides
 
-            avail = (await load_availability(self.db, self.user_id))["by_currency"].get(currency, {})
-            now = Decimal(avail.get("available_unreserved", 0))
-            items = await planned_money.load_items(self.db, self.user_id)
+            import request_cache
+
+            avail, items, set_asides = await request_cache.together(
+                load_availability(self.db, self.user_id), planned_money.load_items(self.db, self.user_id),
+                planned_set_asides(self.db, self.user_id))
+            now = Decimal(avail["by_currency"].get(currency, {}).get("available_unreserved", 0))
             if self.plan_id:
                 # Money set aside for this very plan is held for it: count it as there.
-                now += sum((i["remaining"] for i in await planned_set_asides(self.db, self.user_id)
+                now += sum((i["remaining"] for i in set_asides
                             if i.get("life_plan_id") == self.plan_id and i["currency"] == currency), ZERO)
                 # A plan's own savings are money kept for it, not money gone.
                 items = [i for i in items if i.get("life_plan_id") != self.plan_id]
@@ -499,7 +502,8 @@ async def list_plans(current_user: dict = Depends(get_current_user)):
     db = get_db()
     plans = await db.life_plans.find({"user_id": current_user["id"], "status": "active"}, {"_id": 0}) \
         .sort("target_date", 1).to_list(length=None)
-    return [await _evaluated(db, current_user["id"], p, compare=False) for p in plans]
+    import request_cache
+    return await request_cache.together(*(_evaluated(db, current_user["id"], p, compare=False) for p in plans))
 
 
 @life_plans_router.get("/{plan_id}")

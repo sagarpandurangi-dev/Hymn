@@ -440,18 +440,16 @@ async def record(db, user_id: str, draft: Draft, *, provenance: str = "user",
 async def load_transactions(db, user_id: str, *, account_id: Optional[str] = None) -> List[dict]:
     import request_cache
 
-    if not account_id:
-        remembered = request_cache.get(("txs", user_id))
-        if remembered is not None:
-            return list(remembered)
-    query: Dict[str, Any] = {"user_id": user_id, "status": "posted"}
+    async def read() -> List[dict]:
+        query: Dict[str, Any] = {"user_id": user_id, "status": "posted"}
+        if account_id:
+            query["postings.account_id"] = account_id
+        rows = await db.ledger_transactions.find(query).sort("date", 1).to_list(length=None)
+        return [_load(r) for r in rows]
+
     if account_id:
-        query["postings.account_id"] = account_id
-    rows = await db.ledger_transactions.find(query).sort("date", 1).to_list(length=None)
-    txs = [_load(r) for r in rows]
-    if not account_id:
-        request_cache.put(("txs", user_id), txs)
-    return list(txs)
+        return await read()
+    return list(await request_cache.once(("txs", user_id), read))
 
 
 async def balances(db, user_id: str, as_of: str) -> List[dict]:

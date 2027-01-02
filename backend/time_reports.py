@@ -155,11 +155,12 @@ def build(plan: dict, done: Dict[str, Dict[str, int]]) -> dict:
 # ---------------------------------------------------------------------------
 
 async def _areas_for_goals(db, user_id: str) -> Dict[str, Tuple[str, str]]:
-    domains = {d["id"]: d.get("name", "") for d in await db.domains.find(
-        {"user_id": user_id}, {"_id": 0, "id": 1, "name": 1}).to_list(length=None)}
-    return {g["id"]: (area_of_domain(domains.get(g.get("domain_id"), "")), g.get("title") or "")
-            for g in await db.goals.find({"user_id": user_id}, {"_id": 0, "id": 1, "domain_id": 1, "title": 1})
-            .to_list(length=None)}
+    import request_cache
+    domains, goals = await request_cache.together(
+        db.domains.find({"user_id": user_id}, {"_id": 0, "id": 1, "name": 1}).to_list(length=None),
+        db.goals.find({"user_id": user_id}, {"_id": 0, "id": 1, "domain_id": 1, "title": 1}).to_list(length=None))
+    domains = {d["id"]: d.get("name", "") for d in domains}
+    return {g["id"]: (area_of_domain(domains.get(g.get("domain_id"), "")), g.get("title") or "") for g in goals}
 
 
 @time_reports_router.get("")
@@ -178,40 +179,46 @@ async def week_statements(db, uid: str, monday: date_type) -> dict:
     week = [monday + timedelta(days=i) for i in range(7)]
     first, last = week[0].isoformat(), week[-1].isoformat()
 
-    goals = await _areas_for_goals(db, uid)
-    blocks = await db.time_commitments.find({"user_id": uid}, {"_id": 0}).to_list(length=None)
-    reservations = await db.resource_allocations.find(
-        {"user_id": uid, "resource_type": "time", "status": {"$in": ["reserved", "consumed"]}},
-        {"_id": 0}).to_list(length=None)
+    import request_cache
+    import work
+
+    year_first = f"{monday.year}-01-01"
+    # Every read at once (each is a trip to the database), then the sums.
+    (goals, blocks, reservations, week_rows, week_study, extra, year_rows, year_study) = await request_cache.together(
+        _areas_for_goals(db, uid),
+        db.time_commitments.find({"user_id": uid}, {"_id": 0}).to_list(length=None),
+        db.resource_allocations.find(
+            {"user_id": uid, "resource_type": "time", "status": {"$in": ["reserved", "consumed"]}},
+            {"_id": 0}).to_list(length=None),
+        db.checkins.find({"user_id": uid, "date": {"$gte": first, "$lte": last}},
+                         {"_id": 0, "goal_id": 1, "title": 1, "duration_minutes": 1}).to_list(length=None),
+        db.learning_sessions.find({"user_id": uid, "date": {"$gte": first, "$lte": last}}, {"_id": 0})
+        .to_list(length=None),
+        # Work days that ran over (or ended early) change the Work hours actually spent.
+        work.overtime_minutes(db, uid, first, last),
+        db.checkins.find({"user_id": uid, "date": {"$gte": year_first, "$lte": last}, "duration_minutes": {"$gt": 0}},
+                         {"_id": 0, "goal_id": 1, "title": 1, "duration_minutes": 1}).to_list(length=None),
+        db.learning_sessions.find({"user_id": uid, "date": {"$gte": year_first, "$lte": last}}, {"_id": 0})
+        .to_list(length=None))
     plan = planned(blocks, reservations, week)
 
     def tag(c):
         area, title = goals.get(c.get("goal_id"), ("other", ""))
         return {**c, "_area": area, "_label": title or c.get("title") or "Check-ins"}
 
-    week_checkins = [tag(c) for c in await db.checkins.find(
-        {"user_id": uid, "date": {"$gte": first, "$lte": last}},
-        {"_id": 0, "goal_id": 1, "title": 1, "duration_minutes": 1}).to_list(length=None)]
+    week_checkins = [tag(c) for c in week_rows]
     # Study sessions from learning journeys count as Learning time.
     week_checkins += [{"_area": "learning", "_label": s.get("title") or "Study", "duration_minutes": s["minutes"]}
-                      async for s in db.learning_sessions.find(
-                          {"user_id": uid, "date": {"$gte": first, "$lte": last}}, {"_id": 0})]
+                      for s in week_study]
     done = actual(plan, week_checkins)
-    # Work days that ran over (or ended early) change the Work hours actually spent.
-    import work
-    extra = await work.overtime_minutes(db, uid, first, last)
     if extra:
         done["work"]["Overtime" if extra > 0 else "Shorter days"] += extra
     stmts = build(plan, done)
 
     fixed_total = sum(plan["fixed"].values())
     planned_total = sum(sum(v.values()) for v in plan["lines"].values())
-    year_checkins = [tag(c) for c in await db.checkins.find(
-        {"user_id": uid, "date": {"$gte": f"{monday.year}-01-01", "$lte": last}, "duration_minutes": {"$gt": 0}},
-        {"_id": 0, "goal_id": 1, "title": 1, "duration_minutes": 1}).to_list(length=None)]
-    year_checkins += [{"_area": "learning", "duration_minutes": s["minutes"]}
-                      async for s in db.learning_sessions.find(
-                          {"user_id": uid, "date": {"$gte": f"{monday.year}-01-01", "$lte": last}}, {"_id": 0})]
+    year_checkins = [tag(c) for c in year_rows]
+    year_checkins += [{"_area": "learning", "duration_minutes": s["minutes"]} for s in year_study]
     assets: Dict[str, int] = defaultdict(int)
     for c in year_checkins:
         assets[c["_area"]] += int(c["duration_minutes"])
