@@ -234,7 +234,7 @@ def summarise(rows: List[dict], min_count: int, within_days: Optional[int] = Non
                          "most_common_range": Counter(_band(b) for b in budgets).most_common(1)[0][0],
                          "with_budget": len(budgets)}
     total_forms = sum(forms.values())
-    out["forms"] = [{"form": f, "share": round(100 * c / total_forms)} for f, c in forms.most_common(4)]
+    out["forms"] = [{"form": f, "share": round(100 * c / total_forms), "count": c} for f, c in forms.most_common(4)]
     # Areas only when that area alone is a big enough group.
     out["areas"] = [{"area": a, "people": c} for a, c in areas.most_common(10) if c >= min_count]
     return out
@@ -251,8 +251,10 @@ def report_text(category: str, where: str, within_days: Optional[int], s: dict, 
     when = f" within {within_days} days" if within_days else ""
     place = f" in {where}" if where else ""
     lines = [f"{s['people']} people would like to {c['verb']} {c['label']}{place}{when}."]
-    if s.get("budget"):
+    if s.get("budget") and s["budget"].get("average"):
         lines.append(f"Average budget: {s['budget']['average']}; most are in the {s['budget']['most_common_range']} range.")
+    elif s.get("budget"):
+        lines.append(f"Most budgets are in the {s['budget']['most_common_range']} range.")
     if s.get("forms"):
         top = s["forms"][0]
         lines.append(f"Most want {top['form']} ({top['share']}%).")
@@ -437,7 +439,7 @@ def _shared_code_or_category(code: Optional[str], category: Optional[str]) -> Op
     return None
 
 
-def _for_seller(summary: dict) -> dict:
+def _for_seller(summary: dict, vmin: int) -> dict:
     """Counts rounded down to a multiple of SELLER_ROUND (so comparing two questions can't single anyone out)."""
     if summary.get("hidden"):
         return summary
@@ -445,7 +447,25 @@ def _for_seller(summary: dict) -> dict:
            "areas": [{**a, "people": _seller_count(a["people"])} for a in summary.get("areas", [])]}
     if out.get("when"):
         out["when"] = {k: _seller_count(v) for k, v in out["when"].items()}
+    # No exact budget figures: an average and a count of budgets let two questions that differ by one plan
+    # give away that person's exact budget (security review, 2 Jan 2027). Only the most common range, and
+    # only when enough people gave one.
+    b = summary.get("budget")
+    out["budget"] = ({"most_common_range": b["most_common_range"]}
+                     if b and b.get("with_budget", 0) >= vmin else None)
+    out["forms"] = [{"form": f["form"], "share": int(round(f["share"] / 10.0) * 10)}
+                    for f in summary.get("forms", []) if f.get("count", 0) >= SELLER_ROUND]
     return out
+
+
+# Sellers ask "within how many days" from these windows only, so windows one day apart can't be compared.
+SELLER_WINDOWS = (30, 100, 183, 366)
+
+
+def _seller_window(days: Optional[int]) -> Optional[int]:
+    if days is None:
+        return None
+    return next((w for w in SELLER_WINDOWS if days <= w), None)
 
 
 def _bigger_area(rows: List[dict], category, code, form, within_days, pincode, area, zone, city,
@@ -489,6 +509,7 @@ async def partner_demand(code: Optional[str] = None, category: Optional[str] = N
     db = get_db()
     s = await _partner_ok(db, x_hymn_partner_key)
     code = _shared_code_or_category(code, category)
+    within_days = _seller_window(within_days)
     z = places.zone(zone) if zone else None
     if zone and not z:
         raise HTTPException(status_code=400, detail="Unknown zone (GET /api/partner/zones)")
@@ -497,7 +518,7 @@ async def partner_demand(code: Optional[str] = None, category: Optional[str] = N
     rows = _match(everyone, cat, city, area, form, within_days, code=code, pincode=pincode,
                   zone=z["id"] if z else None)
     vmin = int(s["demand_min_count"])
-    summary = _for_seller(summarise(rows, vmin, within_days))
+    summary = _for_seller(summarise(rows, vmin, within_days), vmin)
     if summary.get("hidden"):
         summary["bigger"] = _bigger_area(everyone, cat, code, form, within_days, pincode, area, z, city, vmin)
     where = ", ".join(x for x in (area or (places.lookup(pincode) or {}).get("area") or (z or {}).get("name"),
@@ -520,6 +541,7 @@ async def partner_areas(code: Optional[str] = None, category: Optional[str] = No
     db = get_db()
     s = await _partner_ok(db, x_hymn_partner_key)
     code = _shared_code_or_category(code, category)
+    within_days = _seller_window(within_days)
     rows = _match(await _rows(db, date_type.today(), shareable_only=True), category if not code else None, city,
                   None, None, within_days, code=code)
     groups: Dict[tuple, set] = {}

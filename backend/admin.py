@@ -52,6 +52,9 @@ def admin_emails() -> set:
     return {e.strip().lower() for e in os.environ.get("HYMN_ADMIN_EMAILS", "").split(",") if e.strip()}
 
 
+RESET_PAUSE_HOURS = 72   # after a security-question reset (a guessed answer mustn't open the admin page)
+
+
 async def require_admin(token: str = Depends(oauth2_scheme), user: dict = Depends(get_current_user)) -> dict:
     from jose import JWTError, jwt
     from server import JWT_ALG, JWT_SECRET
@@ -64,6 +67,10 @@ async def require_admin(token: str = Depends(oauth2_scheme), user: dict = Depend
         iat = None
     if not iat or _now() - datetime.fromtimestamp(int(iat), timezone.utc) > timedelta(hours=FRESH_LOGIN_HOURS):
         raise HTTPException(status_code=401, detail="Please sign in again to use the admin page.")
+    reset = user.get("password_reset_at")
+    if reset and _now() - datetime.fromisoformat(reset) < timedelta(hours=RESET_PAUSE_HOURS):
+        raise HTTPException(status_code=403, detail="The admin page opens again 3 days after a password reset "
+                                                    "by security question.")
     return user
 
 

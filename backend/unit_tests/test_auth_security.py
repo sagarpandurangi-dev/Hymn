@@ -153,3 +153,32 @@ def test_tokens_issued_before_versioning_still_work(client, server):
         server.JWT_SECRET, algorithm=server.JWT_ALG,
     )
     assert _me(client, legacy).status_code == 200
+
+
+def test_signups_are_limited_per_address(client, server, monkeypatch):
+    """Security review, 2 Jan 2027: sign-up was open to scripts (each costs two slow password hashes)."""
+    import auth_throttle
+    monkeypatch.setitem(auth_throttle.LIMITS, "signup", [(timedelta(hours=1), 3)])
+    ok = [client.post("/api/auth/signup", headers={"X-Forwarded-For": "1.2.3.4, 9.9.9.9"},
+                      json={"name": "A", "email": f"s{i}@example.com", "password": PASSWORD,
+                            "security_question": "Q?", "security_answer": "A"}).status_code for i in range(4)]
+    assert ok == [201, 201, 201, 429]
+    # A forged first entry doesn't help: the last one (added by Railway) is the address counted.
+    assert client.post("/api/auth/signup", headers={"X-Forwarded-For": "5.5.5.5, 9.9.9.9"},
+                       json={"name": "A", "email": "s9@example.com", "password": PASSWORD,
+                             "security_question": "Q?", "security_answer": "A"}).status_code == 429
+    assert client.post("/api/auth/signup", headers={"X-Forwarded-For": "8.8.8.8"},
+                       json={"name": "A", "email": "s8@example.com", "password": PASSWORD,
+                             "security_question": "Q?", "security_answer": "A"}).status_code == 201
+
+
+def test_admin_page_pauses_after_a_security_question_reset(client, server, monkeypatch):
+    monkeypatch.setenv("HYMN_ADMIN_EMAILS", "boss@example.com")
+    _signup(client, email="boss@example.com")
+    r = client.post("/api/auth/forgot-password", json={"email": "boss@example.com", "security_answer": ANSWER,
+                                                       "new_password": "another-long-password"})
+    assert r.status_code == 200, r.text
+    tok = client.post("/api/auth/login", json={"email": "boss@example.com",
+                                               "password": "another-long-password"}).json()["access_token"]
+    r = client.get("/api/admin/overview", headers={"Authorization": f"Bearer {tok}"})
+    assert r.status_code == 403 and "3 days" in r.json()["detail"]

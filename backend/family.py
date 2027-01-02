@@ -25,6 +25,7 @@ from typing import Any, Dict, Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+import auth_throttle
 import hymn_ids
 import reports
 from deps import get_current_user, get_db
@@ -113,6 +114,9 @@ async def get_family(current_user: dict = Depends(get_current_user)):
 async def invite(body: InviteRequest, current_user: dict = Depends(get_current_user)):
     db = get_db()
     h = await _require_household(db, current_user["id"])
+    # Each try counts, found or not, so invites can't be used to walk through IDs (security review, 2 Jan 2027).
+    await auth_throttle.check(db, "family_invite", current_user["id"], key="user")
+    await auth_throttle.record_failure(db, "family_invite", current_user["id"], key="user")
     target = await hymn_ids.resolve(db, body.pamphlet_id.upper())
     if not target:
         raise HTTPException(status_code=404, detail="No one has that Pamphlet ID.")
@@ -253,8 +257,14 @@ async def family_net_worth(currency: str = "INR", as_of: Optional[str] = None,
                 part = Decimal(it["amount"]) * pct / 100
                 (assets if it["side"] == "asset" else liabilities)[it["group"]] += part
         ta, tl = sum(assets.values(), ZERO), sum(liabilities.values(), ZERO)
-        family_assets += ta
-        family_liabilities += tl
+        if m["share"] == "full":
+            family_assets += ta
+            family_liabilities += tl
+        else:
+            # Only their net worth reaches the family totals: adding their assets and loans separately let
+            # others subtract them out (security review, 2 Jan 2027).
+            family_assets += max(ta - tl, ZERO)
+            family_liabilities += max(tl - ta, ZERO)
         if m["share"] == "full":  # someone sharing only a total never shows up in the group lines
             for g, v in assets.items():
                 family["assets"][g] += v

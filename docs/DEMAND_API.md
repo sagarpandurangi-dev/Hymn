@@ -44,11 +44,11 @@ checklist. The plan's `target_date` gives "when".
 
 | Route | What |
 |---|---|
-| `GET /api/partner/demand?code=&city=&area=&pincode=&form=&within_days=` (or the older `category=`) | `people` (or `hidden: true`), `when` (within 100 days / 6 months / a year / later), `budget` {average, median, most_common_range}, `forms` [{form, share %}], `areas`, and `text`: "25 people would like to buy a home in Whitefield, Bengaluru within 100 days. Average budget: ₹1 Cr; most are in the ₹50 L–₹1 Cr range. Most want 3 BHK (64%). Focus on 3 BHK around … to get the most from your time and effort." |
+| `GET /api/partner/demand?code=&city=&area=&pincode=&form=&within_days=` (or the older `category=`) | `people` (or `hidden: true`), `when` (within 100 days / 6 months / a year / later), `budget` {most_common_range} (only when 20+ gave a budget; no average, median or count: two close questions could give away one person's budget), `forms` [{form, share % to the nearest 10}], `areas`, and `text`: "25 people would like to buy a home in Whitefield, Bengaluru within 100 days. Most budgets are in the ₹50 L–₹1 Cr range. Most want 3 BHK (60%). Focus on 3 BHK around … to get the most from your time and effort." |
 | `GET /api/partner/demand/areas?code=&city=&within_days=` | `zones` [{zone, name, people}] and `areas` [{city, area, pincode, people}] big enough for a report |
 | `GET /api/partner/zones?city=` | the fixed neighbourhood zones (Bengaluru: 16, ids `blr-01`…), each a set of neighbouring pincodes |
 
-`/api/partner/demand` also takes `zone=`. Free radius searches are not offered (overlapping searches could
+`within_days` snaps up to 30, 100, 183 or 366 (so 60 and 61 give the same answer). `/api/partner/demand` also takes `zone=`. Free radius searches are not offered (overlapping searches could
 be subtracted). When a group is hidden, `bigger` gives the next bigger place with 20+ people
 (`{level: "zone"|"city", name, people}`), or null.
 

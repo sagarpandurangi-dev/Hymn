@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, Depends, HTTPException, Query, status
+from fastapi import FastAPI, APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -578,6 +578,29 @@ def verify_password(password: str, stored_hash) -> bool:
         return False
 
 
+# bcrypt takes ~0.3 s of CPU; run it off the event loop so sign-ups and logins can't stall everyone
+# (security review, 2 Jan 2027).
+_DUMMY_HASH = pwd_context.hash("not-a-real-password-used-for-timing")
+
+
+async def hash_password_async(p: str) -> str:
+    return await asyncio.to_thread(hash_password, p)
+
+
+async def verify_password_async(password: str, stored_hash) -> bool:
+    if not isinstance(stored_hash, str) or not stored_hash:
+        await asyncio.to_thread(verify_password, password, _DUMMY_HASH)     # same time for unknown emails
+        return False
+    return await asyncio.to_thread(verify_password, password, stored_hash)
+
+
+def client_ip(request: Request) -> str:
+    """The caller's address: Railway appends it as the last X-Forwarded-For entry (earlier ones can be forged)."""
+    fwd = request.headers.get("x-forwarded-for", "")
+    last = fwd.split(",")[-1].strip() if fwd else ""
+    return last or (request.client.host if request.client else "unknown")
+
+
 def _validate_new_password(password: str) -> None:
     """400 with a readable message (the client shows ``detail`` as-is)."""
     if not (MIN_PASSWORD_LENGTH <= len(password) <= MAX_PASSWORD_LENGTH):
@@ -885,8 +908,11 @@ async def root():
 
 
 @api_router.post("/auth/signup", response_model=TokenResponse, status_code=201)
-async def signup(body: SignUpRequest):
+async def signup(body: SignUpRequest, request: Request):
     email = body.email.lower().strip()
+    ip = client_ip(request)
+    await auth_throttle.check(db, "signup", ip, key="ip")
+    await auth_throttle.record_failure(db, "signup", ip, key="ip")        # every attempt counts
     existing = await db.users.find_one({"email": email})
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -901,9 +927,9 @@ async def signup(body: SignUpRequest):
         "id": user_id,
         "email": email,
         "name": name,
-        "hashed_password": hash_password(body.password),
+        "hashed_password": await hash_password_async(body.password),
         "security_question": body.security_question.strip(),
-        "hashed_security_answer": hash_password(body.security_answer.strip().lower()),
+        "hashed_security_answer": await hash_password_async(body.security_answer.strip().lower()),
         "token_version": 0,
         "created_at": now,
         "updated_at": now,
@@ -936,7 +962,7 @@ async def login(body: LoginRequest):
     invalid_credentials = HTTPException(status_code=400, detail="Incorrect email or password")
     await auth_throttle.check(db, "login", email)
     hashed = user.get("hashed_password") if user else None
-    if not isinstance(hashed, str) or not hashed or not verify_password(body.password, hashed):
+    if not await verify_password_async(body.password, hashed):
         await auth_throttle.record_failure(db, "login", email)
         raise invalid_credentials
     await auth_throttle.clear(db, "login", email)
@@ -968,9 +994,9 @@ async def forgot_password(body: ForgotPasswordRequest):
     # Batch 2B5 — missing / empty / non-string / malformed hashes now
     # behave exactly like an incorrect answer via the hardened
     # verify_password helper.
-    if not user or not verify_password(
-        body.security_answer.strip().lower(), user.get("hashed_security_answer"),
-    ):
+    if not await verify_password_async(
+        body.security_answer.strip().lower(), (user or {}).get("hashed_security_answer"),
+    ) or not user:
         await auth_throttle.record_failure(db, "forgot_password", email)
         raise invalid
     _validate_new_password(body.new_password)
@@ -979,8 +1005,11 @@ async def forgot_password(body: ForgotPasswordRequest):
     await db.users.update_one(
         {"id": user["id"]},
         {"$set": {
-            "hashed_password": hash_password(body.new_password),
+            "hashed_password": await hash_password_async(body.new_password),
             "updated_at": datetime.now(timezone.utc).isoformat(),
+            # Admin powers pause for a while after a security-question reset, so a guessed answer
+            # can't take over the admin page (security review, 2 Jan 2027).
+            "password_reset_at": datetime.now(timezone.utc).isoformat(),
         },
          "$inc": {"token_version": 1}},
     )
@@ -2996,6 +3025,8 @@ api_router.include_router(invites_router)
 api_router.include_router(billing_router)
 api_router.include_router(billing_admin_router)
 api_router.include_router(demand_router)
+from timezones import router as timezones_router  # noqa: E402
+api_router.include_router(timezones_router)
 api_router.include_router(demand_admin_router)
 api_router.include_router(partner_router)
 api_router.include_router(purpose_router)
@@ -3054,6 +3085,8 @@ async def _usage(request, call_next):
         metering.count_request(uid, feature, 500)
         await metering.record_error(db, request.method, getattr(request.scope.get("route"), "path", None), 500, uid)
         raise
+    if request.scope.get("route") is None:        # no such page: don't store made-up paths as features
+        feature = "unknown"
     metering.count_request(uid, feature, response.status_code, app_version=request.headers.get("x-app-version"))
     if response.status_code >= 500:
         await metering.record_error(db, request.method, getattr(request.scope.get("route"), "path", None),

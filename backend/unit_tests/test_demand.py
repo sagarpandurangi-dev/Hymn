@@ -148,10 +148,11 @@ def test_the_owners_example_report(client, server):
     r = _pull(client, category="property", city="Bengaluru", area="Whitefield", within_days=100)
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["people"] == 25 and body["budget"]["average"] == "₹1 Cr"
+    assert body["people"] == 25 and set(body["budget"]) == {"most_common_range"}     # a range, never an average
     assert body["forms"][0] == {"form": "3 BHK", "share": 100}
     assert body["text"].startswith("25 people would like to buy a home in Whitefield, Bengaluru within 100 days.")
-    assert "Average budget: ₹1 Cr" in body["text"] and "Focus on 3 BHK" in body["text"]
+    assert "Most budgets are in the" in body["text"] and "Focus on 3 BHK" in body["text"]
+    assert "Average" not in body["text"]
 
 
 def test_nothing_personal_ever_reaches_pamphlet(client, server):
@@ -306,3 +307,18 @@ def test_sellers_ask_by_zone_and_see_the_bigger_area_when_hidden(client, server)
     zones = client.get("/api/partner/zones", params={"city": "Bangalore"}, headers={"X-Hymn-Partner-Key": KEY})
     assert zones.status_code == 200 and len(zones.json()["zones"]) == 16
     assert client.get("/api/partner/zones").status_code == 401
+
+
+def test_two_close_questions_cant_single_out_one_persons_budget_or_date(client, server):
+    """Security review, 2 Jan 2027: asking within_days=61 then 60 used to differ by one plan, and the exact
+    average budget and budget count gave away that person's budget and date."""
+    _seed(server, 22, budget=10_000_000, days=30, prefix="a")
+    _seed(server, 1, budget=13_370_000, days=61, prefix="b")
+    _sharing(server)
+    wide = _pull(client, category="property", within_days=61).json()
+    narrow = _pull(client, category="property", within_days=60).json()
+    assert wide == {**narrow}                                       # both snap to the same 100-day window
+    assert wide["within_days"] == 100
+    for key in ("average", "average_inr", "median", "with_budget"):
+        assert key not in (wide["budget"] or {})
+    assert all(set(f) == {"form", "share"} and f["share"] % 10 == 0 for f in wide["forms"])

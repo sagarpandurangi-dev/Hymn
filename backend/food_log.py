@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Dict, List, Literal, Optional
 
+from pymongo import ReturnDocument
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
@@ -154,18 +155,21 @@ async def photo(body: Photo, current_user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=400, detail="Please use a photo under 5 MB.")
     month = datetime.now(timezone.utc).strftime("%Y-%m")
     allowance = photo_allowance(current_user)
-    used = await db.food_photo_uses.find_one({"user_id": current_user["id"], "month": month}) or {}
-    if used.get("count", 0) >= allowance:
+    key = {"user_id": current_user["id"], "month": month}
+    # Count first, atomically, so parallel requests can't all pass the check (security review, 2 Jan 2027).
+    used = await db.food_photo_uses.find_one_and_update(key, {"$inc": {"count": 1}}, upsert=True,
+                                                        return_document=ReturnDocument.AFTER)
+    if used["count"] > allowance:
+        await db.food_photo_uses.update_one(key, {"$inc": {"count": -1}})
         raise HTTPException(status_code=429, detail="You've used this month's food photos. You can still search "
                                                     "and add foods by name.")
     try:
         reading = await food_ai.read_photo(image, body.media_type)
     except AssistantUnavailable:
+        await db.food_photo_uses.update_one(key, {"$inc": {"count": -1}})
         raise HTTPException(status_code=503, detail="Hymn couldn't read the photo right now. "
                                                     "Please add the food by name.")
-    await db.food_photo_uses.update_one({"user_id": current_user["id"], "month": month}, {"$inc": {"count": 1}},
-                                        upsert=True)
-    left = max(0, allowance - used.get("count", 0) - 1)
+    left = max(0, allowance - used["count"])
     if reading.kind == "not_food":
         return {"kind": "not_food", "items": [], "label": None, "photos_left": left}
     if reading.kind == "label":

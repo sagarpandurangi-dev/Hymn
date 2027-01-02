@@ -7,6 +7,7 @@ so nothing here opens a socket or needs a running MongoDB.
 from __future__ import annotations
 
 import os
+os.environ.setdefault("HYMN_SIGNUPS_PER_HOUR", "100000")   # tests sign up many accounts
 import sys
 from pathlib import Path
 

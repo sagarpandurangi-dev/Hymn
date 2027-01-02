@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 from urllib.parse import urlparse
 
@@ -268,7 +268,13 @@ async def report(group_id: str, body: ReportIn, current_user: dict = Depends(get
         return {"reported": True, "already": True, "message": "Thanks, you've already reported this group."}
     await db.purpose_reports.insert_one({"group_id": group_id, "user_id": uid, "reason": body.reason, "at": _now()})
     count = len({r["user_id"] async for r in db.purpose_reports.find({"group_id": group_id}, {"user_id": 1})})
-    hide = count >= HIDE_AT
+    # Reports from accounts under a week old don't count towards hiding, and groups Hymn checked are never
+    # hidden by reports alone (the owner reviews them) — security review, 2 Jan 2027.
+    week_ago = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
+    reporters = [r["user_id"] async for r in db.purpose_reports.find({"group_id": group_id}, {"user_id": 1})]
+    settled = {u["id"] async for u in db.users.find({"id": {"$in": reporters}, "created_at": {"$lte": week_ago}},
+                                                    {"_id": 0, "id": 1})}
+    hide = len(settled) >= HIDE_AT and g.get("source") != "curated"
     await db.purpose_groups.update_one({"id": group_id}, {"$set": {
         "report_count": count, **({"status": "hidden"} if hide else {}), "updated_at": _now()}})
     return {"reported": True, "already": False, "message": "Thanks. Hymn will take a look."}

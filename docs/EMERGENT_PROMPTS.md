@@ -435,6 +435,32 @@ Build Purpose (Life tab → Purpose): find local groups already doing work you c
 Tell me what you changed.
 ```
 
+## U. Welcome fixes from the first test run
+
+```text
+Do not modify anything under backend/. Do not change the backend URL in frontend/src/lib/api.ts.
+Keep testing light: one quick check per change with the existing QA account. Don't create new accounts, don't run long test suites, and don't add anything not listed here. Don't add new libraries.
+
+Three fixes to the welcome screens, from a tester's notes.
+
+1. Time zone: search by city (src/components/welcome/IntroSteps.tsx, TimezoneStep).
+- Add to api.ts: searchTimezones(q) → GET /api/timezones/search?q=<q> → { results: [{ label, zone, offset, now }] }.
+- When "Change" is open and the box has 2 or more letters, call it (wait 300 ms after the last keystroke) and show each result as a row: label in bold, and "offset · now" underneath in small soft text (e.g. "UTC+5:30 · 14:05"). Tapping a row sets the zone to result.zone, shows result.label in the top box instead of the zone name, and closes the list.
+- Placeholder: "Search your city, e.g. Bengaluru or Dubai". With an empty box, keep showing the current list. If the search returns nothing, show "No match. Try a nearby big city." 
+- Keep saving with updateNudgeSettings({ timezone: zone }) as today.
+
+2. Time boxes (src/components/DateTimeField.tsx, the web part). In the welcome "Do you work?" step, Start and End show two clock icons and only part of the box opens the time picker.
+- On web, don't show our own Ionicons clock or calendar icon (the browser already draws one). Keep the clear (x) button when clearable.
+- Make the input fill the whole box (width 100%), and make a tap anywhere on the box open the browser's picker: keep a ref to the input and on press call input.showPicker() when it exists, else focus it.
+- The phone (native) part stays as it is.
+
+3. Don't push "Add bank account" (src/components/welcome/FinalSteps.tsx, MoneyStep).
+- Title: "Your money". Subtitle: "Optional. You can add accounts any time from Money."
+- Main button: "Continue" (goes to the next step). Under it, a plain text link "Add a bank account now" that opens the same AccountEditor as today. After adding, keep the green tick row.
+
+Tell me what you changed.
+```
+
 ## Later: in-app purchases (with the native build)
 
 When the native build exists: install react-native-purchases (RevenueCat), configure it with the RevenueCat public SDK keys, call Purchases.logIn(<the Hymn user id from GET /api/auth/me>) after sign-in, show the "premium" offering's monthly and yearly packages on the Premium screen instead of the website buttons on Android/iPhone, buy with Purchases.purchasePackage, then reload GET /api/billing (the server learns about the purchase from RevenueCat). "Restore purchases" → Purchases.restorePurchases.

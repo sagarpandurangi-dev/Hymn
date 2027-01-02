@@ -101,7 +101,7 @@ def test_places_route(client):
 def test_sellers_get_rounded_counts():
     assert [demand._seller_count(n) for n in (20, 22, 24, 25, 39)] == [20, 20, 20, 25, 35]
     s = demand._for_seller({"people": 23, "hidden": False, "areas": [{"area": "X", "people": 21}],
-                            "when": {"within_90_days": 23}})
+                            "when": {"within_90_days": 23}}, 20)
     assert s["people"] == 20 and s["areas"][0]["people"] == 20 and s["when"]["within_90_days"] == 20
 
 
