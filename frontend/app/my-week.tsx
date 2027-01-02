@@ -22,7 +22,7 @@ const weekRange = (a?: string, b?: string) => {
   if (!a || !b) return "";
   const [, am, ad] = a.split("-").map(Number);
   const [, bm, bd] = b.split("-").map(Number);
-  return am === bm ? `${ad} – ${bd} ${FULL_MONTHS[bm - 1]}` : `${ad} ${FULL_MONTHS[am - 1]} – ${bd} ${FULL_MONTHS[bm - 1]}`;
+  return am === bm ? `${ad} – ${bd} ${FULL_MONTHS[bm - 1]}` : `${ad} ${FULL_MONTHS[am - 1].slice(0, 3)} – ${bd} ${FULL_MONTHS[bm - 1].slice(0, 3)}`;
 };
 const addDays = (s: string, n: number) => {
   const [y, m, d] = s.split("-").map(Number);
