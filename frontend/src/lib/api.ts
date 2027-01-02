@@ -643,6 +643,8 @@ export const api = {
   bookLeave: (body: { role_id: string; type: string; from: string; to: string; half_day: boolean; reason: string }) =>
     request<any>("/work/leave", { method: "POST", body, auth: true }),
   cancelLeave: (id: string) => request<any>(`/work/leave/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  listLeave: (roleId: string) => request<any[]>(`/work/leave?role_id=${encodeURIComponent(roleId)}`, { auth: true }),
+  listWins: (roleId: string) => request<any[]>(`/work/wins?role_id=${encodeURIComponent(roleId)}`, { auth: true }),
   addWin: (body: { role_id: string; date: string; text: string }) => request<any>("/work/wins", { method: "POST", body, auth: true }),
   deleteWin: (id: string) => request<any>(`/work/wins/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
   appraisalPack: (id: string) => request<any>(`/work/roles/${encodeURIComponent(id)}/appraisal-pack`, { auth: true }),

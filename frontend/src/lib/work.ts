@@ -1,6 +1,5 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
-/** Work helpers: labels and a small on-phone record of bookings and wins (the server has no list for these). */
+/** Work helpers: labels and formatting. */
 
 export const ROLE_TYPES = [
   { code: "salaried", label: "Salaried job" },
@@ -42,18 +41,3 @@ export const days = (v: any) => {
 };
 
 export const roleName = (r: any) => [r?.title, r?.organisation].filter(Boolean).join(" · ") || roleTypeLabel(r?.type);
-
-type Saved = { id: string; [k: string]: any };
-const key = (kind: "leave" | "wins", roleId: string) => `hymn.work.${kind}.${roleId}`;
-
-export async function loadSaved(kind: "leave" | "wins", roleId: string): Promise<Saved[]> {
-  try {
-    const v = await AsyncStorage.getItem(key(kind, roleId));
-    return v ? JSON.parse(v) : [];
-  } catch {
-    return [];
-  }
-}
-export async function saveSaved(kind: "leave" | "wins", roleId: string, list: Saved[]) {
-  await AsyncStorage.setItem(key(kind, roleId), JSON.stringify(list.slice(0, 100))).catch(() => undefined);
-}

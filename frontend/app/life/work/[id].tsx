@@ -17,7 +17,7 @@ import { successHaptic } from "@/src/components/ui/haptics";
 import DateTimeField from "@/src/components/DateTimeField";
 import { Chip, Chips, LinkButton, ls } from "@/src/components/learning/bits";
 import { todayIso } from "@/src/lib/learning";
-import { days, hasLeave, hrs, loadSaved, roleName, roleTypeLabel, saveSaved } from "@/src/lib/work";
+import { days, hasLeave, hrs, roleName, roleTypeLabel } from "@/src/lib/work";
 import { formatDay } from "@/src/lib/format";
 import { showToast } from "@/src/lib/toast";
 import { colors, fonts, spacing, typography } from "@/src/lib/theme";
@@ -40,7 +40,10 @@ function LeaveSection({ role, onChanged }: { role: any; onChanged: () => void })
   const [result, setResult] = useState<any>(null);
   const [booked, setBooked] = useState<any[]>([]);
 
-  useFocusEffect(useCallback(() => { loadSaved("leave", role.id).then(setBooked); }, [role.id]));
+  const loadBooked = useCallback(async () => {
+    try { setBooked(await api.listLeave(role.id)); } catch { /* keep what is shown */ }
+  }, [role.id]);
+  useFocusEffect(useCallback(() => { loadBooked(); }, [loadBooked]));
 
   const book = async () => {
     if (!type || !from) { setError("Pick the leave type and the first day."); return; }
@@ -48,9 +51,7 @@ function LeaveSection({ role, onChanged }: { role: any; onChanged: () => void })
     try {
       const res = await api.bookLeave({ role_id: role.id, type, from, to: to || from, half_day: half, reason: reason.trim() });
       setResult(res);
-      const next = [res, ...booked];
-      setBooked(next);
-      saveSaved("leave", role.id, next);
+      loadBooked();
       successHaptic();
       setFrom(""); setTo(""); setHalf(false); setReason("");
       onChanged();
@@ -61,9 +62,7 @@ function LeaveSection({ role, onChanged }: { role: any; onChanged: () => void })
   const cancel = (b: any) => confirmThen("Cancel this leave?", `${formatDay(b.from)}${b.to && b.to !== b.from ? ` – ${formatDay(b.to)}` : ""}`, "Cancel leave", async () => {
     try {
       await api.cancelLeave(b.id);
-      const next = booked.filter((x) => x.id !== b.id);
-      setBooked(next);
-      saveSaved("leave", role.id, next);
+      loadBooked();
       showToast("Leave cancelled.");
       onChanged();
     } catch (e) { showToast((e as ApiError).message || "Couldn't cancel it."); }
@@ -110,7 +109,7 @@ function LeaveSection({ role, onChanged }: { role: any; onChanged: () => void })
       ) : null}
       {booked.filter((b) => b.status !== "cancelled").length > 0 ? (
         <View style={{ marginTop: spacing.md }}>
-          <Text variant="small" color={colors.onSurfaceSecondary}>Booked from this phone</Text>
+          <Text variant="small" color={colors.onSurfaceSecondary}>Booked</Text>
           {booked.filter((b) => b.status !== "cancelled").map((b, i, arr) => (
             <ListRow
               key={b.id}
@@ -135,7 +134,7 @@ function WinsSection({ role, showPack }: { role: any; showPack: boolean }) {
   const [pack, setPack] = useState<any>(null);
 
   const loadPack = useCallback(async () => {
-    setWins(await loadSaved("wins", role.id));
+    api.listWins(role.id).then(setWins).catch(() => undefined);
     if (showPack) setPack(await api.appraisalPack(role.id).catch(() => null));
   }, [role.id, showPack]);
   useFocusEffect(useCallback(() => { loadPack(); }, [loadPack]));
@@ -144,9 +143,8 @@ function WinsSection({ role, showPack }: { role: any; showPack: boolean }) {
     if (!text.trim()) { setError("Write a line about what went well."); return; }
     setBusy(true); setError("");
     try {
-      const w = await api.addWin({ role_id: role.id, date: todayIso(), text: text.trim() });
-      const next = [w, ...wins];
-      setWins(next); saveSaved("wins", role.id, next);
+      await api.addWin({ role_id: role.id, date: todayIso(), text: text.trim() });
+      api.listWins(role.id).then(setWins).catch(() => undefined);
       setText(""); successHaptic(); showToast("Saved. Nice work.");
       if (showPack) setPack(await api.appraisalPack(role.id).catch(() => pack));
     } catch (e) { setError((e as ApiError).message || "Couldn't save that."); }
@@ -156,8 +154,7 @@ function WinsSection({ role, showPack }: { role: any; showPack: boolean }) {
   const remove = async (w: any) => {
     try {
       await api.deleteWin(w.id);
-      const next = wins.filter((x) => x.id !== w.id);
-      setWins(next); saveSaved("wins", role.id, next);
+      api.listWins(role.id).then(setWins).catch(() => undefined);
       showToast("Deleted.");
       if (showPack) setPack(await api.appraisalPack(role.id).catch(() => pack));
     } catch (e) { showToast((e as ApiError).message || "Couldn't delete it."); }
