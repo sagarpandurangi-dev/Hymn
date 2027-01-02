@@ -1,7 +1,7 @@
 # How Hymn shares plans with sellers (through Pamphlet)
 
-Draft for the owner and the legal review (DPDP Act 2023 and Rules 2025). **Nothing is shared today**: the admin
-switch `demand_sharing_on` stays off until a lawyer has read this. Code: `backend/demand.py`,
+Draft for the legal review (DPDP Act 2023 and Rules 2025). The owner has switched sharing **on** (admin
+switch `demand_sharing_on`, 2 Jan 2027); sellers get reports once the partner key is issued. Code: `backend/demand.py`,
 `backend/intent_list.py`, `backend/places.py`; list: `docs/PAMPHLET_INTENT_LIST.md`; API: `docs/DEMAND_API.md`.
 
 ## In one line
