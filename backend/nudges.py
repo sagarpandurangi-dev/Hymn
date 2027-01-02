@@ -374,7 +374,8 @@ async def _plan_check(db, user: dict, settings: dict, now: datetime) -> Optional
         if not evaluated["drift"]:
             continue
         first = evaluated["drift"][0]
-        gap = f" — short by ₹{float(first['gap']):,.0f}" if first.get("gap") not in (None, "0", 0) else ""
+        gap = f" — short by ₹{float(first['gap']):,.0f}" if first.get("gap") not in (None, "0", 0) \
+            and first.get("kind") == "money" else ""
         body = f"{first['what']} has slipped{gap}. Open the plan to see your options."
         return await _claim(db, user["id"], "plan_drift", f"plan_drift:{plan['id']}:{local.strftime('%Y-%m')}",
                             f"{plan['title']} needs attention", body,

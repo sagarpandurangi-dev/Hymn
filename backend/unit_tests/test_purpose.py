@@ -189,5 +189,16 @@ def test_seed_is_safe_to_rerun_and_keeps_admin_status(client, server):
     assert asyncio.run(server.db.purpose_groups.count_documents({})) == 4
     assert asyncio.run(server.db.purpose_groups.find_one({"id": "cur-a"}))["status"] == "hidden"
     boss = _person(client, BOSS, "Boss")
-    assert client.post("/api/admin/purpose/seed", headers=boss["h"]).json()["seeded"] == len(purpose_seed.GROUPS)
-    assert all(g["name"].startswith("[Placeholder]") for g in purpose_seed.GROUPS)
+    assert client.post("/api/admin/purpose/seed", headers=boss["h"]).json()["seeded"] == len(purpose_seed.GROUPS) == 0
+
+
+def test_no_made_up_groups_and_old_placeholders_are_removed(server):
+    import purpose
+    assert purpose_seed.GROUPS == []
+    asyncio.run(server.db.purpose_groups.insert_many([
+        {"id": "cur-placeholder-1", "name": "[Placeholder] x", "source": "curated", "status": "live"},
+        {"id": "cur-placeholder-9", "name": "Someone's real group", "source": "community", "status": "live"},
+        {"id": "grp-1", "name": "Real", "source": "community", "status": "live"}]))
+    asyncio.run(purpose.ensure_purpose_indexes(server.db))
+    left = {g["id"] for g in asyncio.run(server.db.purpose_groups.find({}).to_list(length=None))}
+    assert left == {"cur-placeholder-9", "grp-1"}

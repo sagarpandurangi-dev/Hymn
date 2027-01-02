@@ -327,7 +327,7 @@ async def benchmark(db, user_id: str, plan: dict, today: date_type, now: datetim
     # Drift: what was on track when the plan was accepted and isn't any more.
     at_accept = plan.get("accepted_statuses") or {}
     drift = [{"requirement_id": r["id"], "what": r["what"], "was": at_accept[r["id"]], "now": r["status"],
-              "gap": r.get("gap")}
+              "gap": r.get("gap"), "kind": r["kind"]}
              for r in out if r["id"] in at_accept and r["status"] == "short" and at_accept[r["id"]] != "short"]
     return {**plan, "requirements": out, "verdict": verdict, "drift": drift}
 

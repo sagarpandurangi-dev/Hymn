@@ -39,8 +39,9 @@ A group card: `id, name, cause_tag, area, city, commitment, commitment_label, de
 `GET /api/admin/purpose?status=` (default: waiting + hidden, with report reasons and counts), `PATCH
 /api/admin/purpose/{id}` `{status: live|hidden}` (approving clears old reports), `POST /api/admin/purpose/seed`
 (adds or refreshes the curated groups in `purpose_seed.py`; keeps a status set on the admin page). Every change is
-in the admin log. The seed file has 6 rows marked **[Placeholder]**: replace them with the real ~30 Bengaluru
-groups before seeding production.
+in the admin log. There are no curated groups for now (owner, 2 Jan 2027: no made-up groups): groups come from
+people. The old placeholder rows are deleted at startup. Add a row to `purpose_seed.py` only for a real group
+the owner has checked.
 
 Not built, by decision: chat, member lists, RSVPs, events, calendars, donations, AI matching, maps, more cities
 than a city field, organisers claiming a group.

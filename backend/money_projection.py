@@ -68,6 +68,7 @@ class Projection:
     today: str
     rest_of_month: Decimal
     notes: List[str] = field(default_factory=list)
+    principal_is_spending: bool = True    # the older records count a whole EMI as spending
 
     def month(self, month: str) -> Month:
         import planned_money
@@ -224,4 +225,5 @@ async def load(db, user_id: str, currency: str, items: Optional[List[dict]] = No
                      "whole EMI lowers your projected net worth.")
     return Projection(currency=currency, items=items, loans=loans, usual=usual, history_months=len(past),
                       everyday=max(usual - bills, ZERO), this_month=this_month, today=today,
-                      rest_of_month=finance_manager._rest_of_month_share(), notes=notes)
+                      rest_of_month=finance_manager._rest_of_month_share(), notes=notes,
+                      principal_is_spending=not converted)
