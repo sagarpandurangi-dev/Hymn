@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { formatDay } from "@/src/lib/format";
 import {
   ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from "react-native";
@@ -8,7 +10,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from "react-native-draggable-flatlist";
 import { api } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 // ─────────────────────────────── Types ────────────────────────────────
 type GoalMeta = {
@@ -170,7 +173,7 @@ export default function GoalsMergeWizardScreen() {
     const dupBadge = preview?.duplicates.some((grp) => grp.includes(item.id)) ? "DUPLICATE?" : null;
     return (
       <ScaleDecorator>
-        <Pressable
+        <Tap
           onLongPress={drag}
           delayLongPress={150}
           disabled={isActive}
@@ -224,7 +227,7 @@ export default function GoalsMergeWizardScreen() {
               testID={`merge-action-delete-${item.id}`}
             />
           </View>
-        </Pressable>
+        </Tap>
       </ScaleDecorator>
     );
   };
@@ -234,16 +237,16 @@ export default function GoalsMergeWizardScreen() {
       <GestureHandlerRootView style={styles.flex}>
         {/* Header */}
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()} testID="merge-back" hitSlop={12}>
+          <Tap onPress={() => router.back()} testID="merge-back" hitSlop={12}>
             <Ionicons name="close" size={22} color={colors.onSurface} />
-          </Pressable>
+          </Tap>
           <View style={{ flex: 1, marginLeft: spacing.md }}>
             <Text style={styles.headerLabel}>MERGE GOALS</Text>
             <Text style={styles.headerTitle} numberOfLines={1}>
               {goalIds.length} goals · {preview?.outcomes.length || 0} outcomes
             </Text>
           </View>
-          <Pressable
+          <Tap
             onPress={apply}
             disabled={!canApply || applying}
             style={[styles.applyBtn, (!canApply || applying) && { opacity: 0.4 }]}
@@ -254,11 +257,11 @@ export default function GoalsMergeWizardScreen() {
             ) : (
               <Text style={styles.applyBtnText}>Apply</Text>
             )}
-          </Pressable>
+          </Tap>
         </View>
 
         {loading ? (
-          <View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+          <View style={styles.center}><SkeletonScreen kind="list" header={false} /></View>
         ) : error ? (
           <View style={styles.center}><Text style={styles.errorText}>{error}</Text></View>
         ) : preview ? (
@@ -269,7 +272,7 @@ export default function GoalsMergeWizardScreen() {
               <Text style={styles.sectionHint}>Hymn picked the richest by metadata; you can override.</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.survivorRow}>
                 {preview.goals.map((g) => (
-                  <Pressable
+                  <Tap
                     key={g.id}
                     onPress={() => setSurvivor(g.id)}
                     style={[styles.survivorCard, survivor === g.id && styles.survivorCardSelected]}
@@ -279,7 +282,7 @@ export default function GoalsMergeWizardScreen() {
                     <Text style={styles.survivorMeta}>
                       {g.outcome_count}o · {g.task_count}t · {g.checkins_count}ci · score {g.richness_score}
                     </Text>
-                  </Pressable>
+                  </Tap>
                 ))}
               </ScrollView>
             </View>
@@ -301,18 +304,18 @@ export default function GoalsMergeWizardScreen() {
                     <View key={`${t.kind}-${t.id}`} style={styles.tradeoffPill}>
                       <Text style={styles.tradeoffText}>
                         {t.action === "postpone" ? "Postpone" : "Cancel"} · {t.title}
-                        {t.new_due_date ? ` → ${t.new_due_date}` : ""}
+                        {t.new_due_date ? ` → ${formatDay(t.new_due_date)}` : ""}
                       </Text>
-                      <Pressable onPress={() => removeTradeoff(t.kind, t.id)} hitSlop={6}>
+                      <Tap onPress={() => removeTradeoff(t.kind, t.id)} hitSlop={6}>
                         <Ionicons name="close-circle" size={14} color={colors.onSurfaceSecondary} />
-                      </Pressable>
+                      </Tap>
                     </View>
                   ))}
                 </View>
-                <Pressable onPress={openTradeoffs} style={styles.addTradeoffBtn} testID="merge-add-tradeoff">
+                <Tap onPress={openTradeoffs} style={styles.addTradeoffBtn} testID="merge-add-tradeoff">
                   <Ionicons name="add-circle-outline" size={16} color={colors.brandPrimary} />
                   <Text style={styles.addTradeoffText}>Postpone or cancel something</Text>
-                </Pressable>
+                </Tap>
               </View>
             ) : null}
 
@@ -350,7 +353,7 @@ export default function GoalsMergeWizardScreen() {
                 {outcomes
                   .filter((o) => o.id !== nestPickerFor && (rules[o.id]?.action ?? "keep") !== "delete")
                   .map((o) => (
-                    <Pressable
+                    <Tap
                       key={o.id}
                       style={styles.pickerRow}
                       onPress={() => {
@@ -361,12 +364,12 @@ export default function GoalsMergeWizardScreen() {
                     >
                       <Text style={styles.pickerTitle} numberOfLines={2}>{o.title}</Text>
                       <Text style={styles.pickerMeta}>{o.source_goal_title}</Text>
-                    </Pressable>
+                    </Tap>
                   ))}
               </ScrollView>
-              <Pressable onPress={() => setNestPickerFor(null)} style={styles.modalCancel}>
+              <Tap onPress={() => setNestPickerFor(null)} style={styles.modalCancel}>
                 <Text style={styles.modalCancelText}>Cancel</Text>
-              </Pressable>
+              </Tap>
             </Pressable>
           </Pressable>
         </Modal>
@@ -391,7 +394,7 @@ function ActionChip({
   icon, label, active, onPress, danger, testID,
 }: { icon: any; label: string; active: boolean; onPress: () => void; danger?: boolean; testID?: string }) {
   return (
-    <Pressable
+    <Tap
       onPress={onPress}
       style={[
         styles.chip,
@@ -408,7 +411,7 @@ function ActionChip({
         styles.chipText,
         active && { color: danger ? colors.onError : colors.onBrandPrimary },
       ]}>{label}</Text>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -450,7 +453,7 @@ function TradeoffPickerModal({
             <>
               <ScrollView style={{ maxHeight: 260 }}>
                 {items.map((it) => (
-                  <Pressable
+                  <Tap
                     key={`${it.kind}-${it.id}`}
                     style={[styles.pickerRow, selected?.id === it.id && { backgroundColor: colors.brandPrimary + "20" }]}
                     onPress={() => setSelected(it)}
@@ -458,7 +461,7 @@ function TradeoffPickerModal({
                   >
                     <Text style={styles.pickerMeta}>{it.kind.toUpperCase()}</Text>
                     <Text style={styles.pickerTitle} numberOfLines={2}>{it.title}</Text>
-                  </Pressable>
+                  </Tap>
                 ))}
                 {items.length === 0 ? <Text style={styles.helpText}>No postponable items in your portfolio.</Text> : null}
               </ScrollView>
@@ -478,7 +481,7 @@ function TradeoffPickerModal({
                       testID="merge-tradeoff-date-input"
                     />
                   ) : null}
-                  <Pressable
+                  <Tap
                     onPress={() => {
                       if (!selected) return;
                       if (action === "postpone" && !/^\d{4}-\d{2}-\d{2}$/.test(customDate)) return;
@@ -489,14 +492,14 @@ function TradeoffPickerModal({
                     testID="merge-tradeoff-confirm"
                   >
                     <Text style={styles.modalConfirmText}>Add tradeoff</Text>
-                  </Pressable>
+                  </Tap>
                 </View>
               ) : null}
             </>
           )}
-          <Pressable onPress={onCancel} style={styles.modalCancel}>
+          <Tap onPress={onCancel} style={styles.modalCancel}>
             <Text style={styles.modalCancelText}>Done</Text>
-          </Pressable>
+          </Tap>
         </Pressable>
       </Pressable>
     </Modal>
@@ -511,39 +514,39 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderStrong,
   },
-  headerLabel: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 17, color: colors.onSurface, fontWeight: "600" },
+  headerLabel: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
+  headerTitle: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
   applyBtn: { backgroundColor: colors.brandPrimary, paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.pill },
-  applyBtnText: { color: colors.onBrandPrimary, fontWeight: "700", fontSize: 13 },
+  applyBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl },
-  errorText: { color: colors.error, textAlign: "center", padding: spacing.md, fontSize: 13 },
+  errorText: { ...typography.small, color: colors.error, textAlign: "center", padding: spacing.md },
   section: { paddingHorizontal: spacing.xl, marginTop: spacing.md },
-  sectionLabel: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1.5, fontWeight: "600" },
-  sectionHint: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
+  sectionLabel: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
+  sectionHint: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
   survivorRow: { gap: spacing.sm, paddingVertical: spacing.sm, paddingRight: spacing.md },
   survivorCard: {
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.md,
     borderWidth: 2, borderColor: "transparent", minWidth: 180, maxWidth: 240,
   },
   survivorCardSelected: { borderColor: colors.brandPrimary },
-  survivorTitle: { fontSize: 14, color: colors.onSurface, fontWeight: "600" },
-  survivorMeta: { fontSize: 11, color: colors.onSurfaceSecondary, marginTop: 4 },
+  survivorTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  survivorMeta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 4 },
   conflictBox: {
     marginHorizontal: spacing.xl, marginTop: spacing.md,
     backgroundColor: colors.warning + "18", borderRadius: radius.md,
     padding: spacing.md, borderLeftWidth: 3, borderLeftColor: colors.warning,
   },
   conflictHeader: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 },
-  conflictTitle: { color: colors.onSurface, fontWeight: "600", fontSize: 13 },
-  conflictDetail: { color: colors.onSurfaceSecondary, fontSize: 12, lineHeight: 17, marginTop: 2 },
+  conflictTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  conflictDetail: { ...typography.small, color: colors.onSurfaceSecondary,   marginTop: 2 },
   tradeoffList: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: spacing.sm },
   tradeoffPill: {
     flexDirection: "row", alignItems: "center", gap: 4,
     backgroundColor: colors.surface, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill,
   },
-  tradeoffText: { fontSize: 12, color: colors.onSurface },
+  tradeoffText: { ...typography.small, color: colors.onSurface },
   addTradeoffBtn: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: spacing.sm },
-  addTradeoffText: { color: colors.brandPrimary, fontSize: 13, fontWeight: "500" },
+  addTradeoffText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.brandPrimary },
   dragArea: { flex: 1 },
   outcomeCard: {
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.md,
@@ -553,12 +556,12 @@ const styles = StyleSheet.create({
   outcomeCardDelete: { opacity: 0.55, borderWidth: 1, borderColor: colors.error, borderStyle: "dashed" },
   outcomeCardNested: { borderLeftWidth: 3, borderLeftColor: colors.brandPrimary, marginLeft: 20 },
   outcomeTop: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 },
-  outcomeSource: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1, flex: 1 },
+  outcomeSource: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1, flex: 1 },
   dupBadge: { backgroundColor: colors.warning + "22", paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
-  dupBadgeText: { fontSize: 9, color: colors.warning, fontWeight: "700", letterSpacing: 0.5 },
-  outcomeTitle: { fontSize: 15, color: colors.onSurface, fontWeight: "600", lineHeight: 20 },
-  outcomeMeta: { fontSize: 11, color: colors.onSurfaceSecondary, marginTop: 2 },
-  nestedNote: { fontSize: 11, color: colors.brandPrimary, marginTop: 4, fontStyle: "italic" },
+  dupBadgeText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.warning,  letterSpacing: 0.5 },
+  outcomeTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  outcomeMeta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
+  nestedNote: { ...typography.small, color: colors.brandPrimary, marginTop: 4, fontStyle: "italic" },
   actionRow: { flexDirection: "row", gap: 6, marginTop: spacing.sm, flexWrap: "wrap" },
   chip: {
     flexDirection: "row", alignItems: "center", gap: 4,
@@ -567,24 +570,25 @@ const styles = StyleSheet.create({
   },
   chipActive: { backgroundColor: colors.brandPrimary },
   chipActiveDanger: { backgroundColor: colors.error },
-  chipText: { fontSize: 12, color: colors.onSurface },
+  chipText: { ...typography.small, color: colors.onSurface },
   modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", padding: spacing.xl },
   modalCard: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.xl, gap: spacing.md },
   modalCardLg: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.xl, gap: spacing.md, maxHeight: "80%" },
-  modalTitle: { fontFamily: fonts.displayBold, fontSize: 17, color: colors.onSurface, fontWeight: "600" },
+  modalTitle: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
   pickerRow: {
     padding: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.borderStrong,
   },
-  pickerTitle: { fontSize: 14, color: colors.onSurface, marginTop: 2 },
-  pickerMeta: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1 },
-  helpText: { fontSize: 12, color: colors.onSurfaceSecondary, textAlign: "center", marginTop: spacing.md },
+  pickerTitle: { ...typography.small, color: colors.onSurface, marginTop: 2 },
+  pickerMeta: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1 },
+  helpText: { ...typography.small, color: colors.onSurfaceSecondary, textAlign: "center", marginTop: spacing.md },
   dateInput: {
+    ...typography.small,
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.md,
-    padding: spacing.md, color: colors.onSurface, fontSize: 14,
+    padding: spacing.md, color: colors.onSurface,
   },
   modalConfirm: { backgroundColor: colors.brandPrimary, padding: spacing.md, borderRadius: radius.pill, alignItems: "center" },
   modalConfirmText: { color: colors.onBrandPrimary, fontWeight: "600" },
   modalCancel: { paddingVertical: spacing.sm, alignItems: "center" },
-  modalCancelText: { color: colors.onSurfaceSecondary, fontSize: 13 },
+  modalCancelText: { ...typography.small, color: colors.onSurfaceSecondary },
 });

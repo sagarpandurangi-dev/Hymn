@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import Shake from "@/src/components/ui/Shake";
+import { formatMoney as fmtMoney } from "@/src/lib/format";
+import { Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import Switch from "@/src/components/ui/Switch";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
@@ -11,6 +14,8 @@ import { CURRENCY_LABEL } from "@/src/lib/portfolio/constants";
 import { FoldAmount, FoldCard, FoldPill, FoldRow, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { dateLabel, formatMoney, stateLabel } from "@/src/lib/finance/format";
+import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const PRIORITIES = ["low", "medium", "high", "critical"];
 
@@ -174,9 +179,9 @@ export default function NewCommitment() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.label}>CURRENCY</Text>
-                <Pressable style={styles.input} onPress={() => setPickerOpen(true)} testID="fc-currency">
+                <Tap style={styles.input} onPress={() => setPickerOpen(true)} testID="fc-currency">
                   <Text style={{ color: financeColors.ink }}>{CURRENCY_LABEL(currency)}</Text>
-                </Pressable>
+                </Tap>
               </View>
             </View>
             <Text style={styles.label}>DUE DATE</Text>
@@ -184,9 +189,9 @@ export default function NewCommitment() {
             <Text style={styles.label}>PRIORITY</Text>
             <View style={styles.chipRow}>
               {PRIORITIES.map((p) => (
-                <Pressable key={p} style={[styles.chip, priority === p && styles.chipSel]} onPress={() => setPriority(p)} testID={`fc-priority-${p}`}>
+                <Tap key={p} style={[styles.chip, priority === p && styles.chipSel]} onPress={() => setPriority(p)} testID={`fc-priority-${p}`}>
                   <Text style={[styles.chipText, priority === p && styles.chipTextSel]}>{p}</Text>
-                </Pressable>
+                </Tap>
               ))}
             </View>
             <View style={styles.switchRow}>
@@ -206,10 +211,10 @@ export default function NewCommitment() {
             ) : null}
           </FoldCard>
 
-          {error ? <Text style={styles.error}>{error}</Text> : null}
-          <Pressable onPress={startAssessment} disabled={saving} style={[styles.cta, saving && { opacity: 0.5 }]} testID="fc-continue">
+          <Shake error={error} />
+          <Tap onPress={startAssessment} disabled={saving} style={[styles.cta, saving && { opacity: 0.5 }]} testID="fc-continue">
             <Text style={styles.ctaText}>{saving ? "Preparing…" : "Assess & reserve"}</Text>
-          </Pressable>
+          </Tap>
           <Text style={styles.note}>Nothing is reserved until you confirm on the assessment sheet.</Text>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -222,7 +227,7 @@ export default function NewCommitment() {
           <View style={styles.sheetCard}>
             <View style={styles.sheetHead}>
               <Text style={styles.sheetTitle}>Decision assessment</Text>
-              <Pressable onPress={editDraft} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Pressable>
+              <Tap onPress={editDraft} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Tap>
             </View>
             {assessment ? (
               <View style={{ gap: financeSpace.xs }}>
@@ -256,19 +261,19 @@ export default function NewCommitment() {
                   <>
                     <Text style={styles.subTitle}>AFFECTED COMMITMENTS</Text>
                     {assessment.affected_commitments.slice(0, 6).map((c: any) => (
-                      <Text key={c.id} style={styles.itemLine}>• {c.title} · {c.currency} {formatMoney(c.amount)} · due {dateLabel(c.due_date)} · {c.priority} · {stateLabel(c.state)}</Text>
+                      <Text key={c.id} style={styles.itemLine}>• {c.title} · {fmtMoney(c.amount, c.currency)} · due {dateLabel(c.due_date)} · {c.priority} · {stateLabel(c.state)}</Text>
                     ))}
                   </>
                 ) : null}
               </View>
             ) : null}
             <View style={{ flexDirection: "row", gap: financeSpace.sm, flexWrap: "wrap", marginTop: financeSpace.md }}>
-              <Pressable style={styles.secondary} onPress={editDraft} testID="fc-edit"><Text style={styles.secondaryText}>Edit</Text></Pressable>
-              <Pressable style={styles.secondary} onPress={openRebalance} testID="fc-rebalance"><Text style={styles.secondaryText}>Rebalance</Text></Pressable>
+              <Tap style={styles.secondary} onPress={editDraft} testID="fc-edit"><Text style={styles.secondaryText}>Edit</Text></Tap>
+              <Tap style={styles.secondary} onPress={openRebalance} testID="fc-rebalance"><Text style={styles.secondaryText}>Rebalance</Text></Tap>
               {assessment?.classification === "safe" ? (
-                <Pressable style={styles.primary} onPress={proceedReserve} testID="fc-confirm"><Text style={styles.primaryText}>Confirm & reserve</Text></Pressable>
+                <Tap style={styles.primary} onPress={proceedReserve} testID="fc-confirm"><Text style={styles.primaryText}>Confirm & reserve</Text></Tap>
               ) : (
-                <Pressable style={styles.warnBtn} onPress={() => setConfirmOverrideOpen(true)} testID="fc-proceed-anyway"><Text style={styles.warnBtnText}>Proceed anyway</Text></Pressable>
+                <Tap style={styles.warnBtn} onPress={() => setConfirmOverrideOpen(true)} testID="fc-proceed-anyway"><Text style={styles.warnBtnText}>Proceed anyway</Text></Tap>
               )}
             </View>
           </View>
@@ -281,7 +286,7 @@ export default function NewCommitment() {
           <View style={[styles.sheetCard, { maxHeight: "80%" }]}>
             <View style={styles.sheetHead}>
               <Text style={styles.sheetTitle}>Rebalance</Text>
-              <Pressable onPress={() => setRebalanceOpen(false)} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Pressable>
+              <Tap onPress={() => setRebalanceOpen(false)} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Tap>
             </View>
             <Text style={styles.sheetBody}>Select commitments to postpone or cancel. Nothing is applied until you confirm. Linked tasks stay active; cancel them separately if desired.</Text>
             <ScrollView style={{ maxHeight: 380 }} contentContainerStyle={{ gap: financeSpace.sm }}>
@@ -289,22 +294,22 @@ export default function NewCommitment() {
                 <FoldCard key={r.id} style={styles.rebCard}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.rebTitle}>{r.title}</Text>
-                    <Text style={styles.rebMeta}>{r.currency} {formatMoney(r.amount)} · due {dateLabel(r.due_date)} · {r.priority} · {r.fixed_or_flexible || "—"}</Text>
+                    <Text style={styles.rebMeta}>{fmtMoney(r.amount, r.currency)} · due {dateLabel(r.due_date)} · {r.priority} · {r.fixed_or_flexible || "—"}</Text>
                   </View>
                   <View style={{ flexDirection: "row", gap: 6 }}>
-                    <Pressable style={[styles.chipSmall, rebalanceSel[r.id] === "postpone" && styles.chipSel]} onPress={() => setRebalanceSel((s) => ({ ...s, [r.id]: s[r.id] === "postpone" ? undefined : "postpone" }))}>
+                    <Tap style={[styles.chipSmall, rebalanceSel[r.id] === "postpone" && styles.chipSel]} onPress={() => setRebalanceSel((s) => ({ ...s, [r.id]: s[r.id] === "postpone" ? undefined : "postpone" }))}>
                       <Text style={[styles.chipText, rebalanceSel[r.id] === "postpone" && styles.chipTextSel]}>Postpone</Text>
-                    </Pressable>
-                    <Pressable style={[styles.chipSmall, rebalanceSel[r.id] === "cancel" && styles.chipDanger]} onPress={() => setRebalanceSel((s) => ({ ...s, [r.id]: s[r.id] === "cancel" ? undefined : "cancel" }))}>
-                      <Text style={[styles.chipText, rebalanceSel[r.id] === "cancel" && { color: "#FFFFFF" }]}>Cancel</Text>
-                    </Pressable>
+                    </Tap>
+                    <Tap style={[styles.chipSmall, rebalanceSel[r.id] === "cancel" && styles.chipDanger]} onPress={() => setRebalanceSel((s) => ({ ...s, [r.id]: s[r.id] === "cancel" ? undefined : "cancel" }))}>
+                      <Text style={[styles.chipText, rebalanceSel[r.id] === "cancel" && { color: colors.onBrandPrimary }]}>Cancel</Text>
+                    </Tap>
                   </View>
                 </FoldCard>
               ))}
             </ScrollView>
-            <Pressable style={[styles.primary, saving && { opacity: 0.5 }]} disabled={saving} onPress={applyRebalance} testID="fc-apply-rebalance">
+            <Tap style={[styles.primary, saving && { opacity: 0.5 }]} disabled={saving} onPress={applyRebalance} testID="fc-apply-rebalance">
               <Text style={styles.primaryText}>Apply selected & re-assess</Text>
-            </Pressable>
+            </Tap>
           </View>
         </View>
       </Modal>
@@ -315,14 +320,14 @@ export default function NewCommitment() {
           <View style={styles.sheetCard}>
             <View style={styles.sheetHead}>
               <Text style={styles.sheetTitle}>Proceed with warning</Text>
-              <Pressable onPress={() => setConfirmOverrideOpen(false)} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Pressable>
+              <Tap onPress={() => setConfirmOverrideOpen(false)} hitSlop={12}><Ionicons name="close" size={20} color={financeColors.ink} /></Tap>
             </View>
             <Text style={styles.sheetBody}>You are proceeding despite a {assessment?.classification === "warning" ? "warning" : "severe risk"} in the forecast. The exact assessment, forecast snapshot and confidence will be logged. Your choice remains final.</Text>
             <Text style={styles.label}>OPTIONAL COMMENT</Text>
             <TextInput value={overrideComment} onChangeText={setOverrideComment} multiline style={[styles.input, { minHeight: 60 }]} placeholder="Why are you proceeding?" placeholderTextColor={financeColors.inkFaint} testID="fc-override-comment" />
-            <Pressable style={[styles.warnBtn, saving && { opacity: 0.5 }]} disabled={saving} onPress={proceedWithOverride} testID="fc-override-confirm">
+            <Tap style={[styles.warnBtn, saving && { opacity: 0.5 }]} disabled={saving} onPress={proceedWithOverride} testID="fc-override-confirm">
               <Text style={styles.warnBtnText}>Confirm and reserve</Text>
-            </Pressable>
+            </Tap>
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -334,47 +339,47 @@ const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
   formCard: { padding: financeSpace.lg, gap: 4 },
   label: { ...financeType.sectionLabel, marginTop: financeSpace.md, marginBottom: financeSpace.xs } as any,
-  help: { fontSize: 11, color: financeColors.inkMuted },
+  help: { ...typography.small, color: financeColors.inkMuted },
   input: {
-    backgroundColor: "#FBFBF6",
+    ...typography.small,
+    backgroundColor: colors.onBrandPrimary,
     borderRadius: financeRadius.sm,
     paddingHorizontal: financeSpace.md,
     paddingVertical: financeSpace.md,
-    fontSize: 15,
     color: financeColors.ink,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: financeColors.cardBorder,
   },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: financeSpace.sm, marginTop: 4 },
-  chip: { paddingHorizontal: financeSpace.md, paddingVertical: financeSpace.sm, borderRadius: financeRadius.pill, backgroundColor: "#FBFBF6", borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
-  chipSmall: { paddingHorizontal: financeSpace.md, paddingVertical: 6, borderRadius: financeRadius.pill, backgroundColor: "#FBFBF6", borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
+  chip: { paddingHorizontal: financeSpace.md, paddingVertical: financeSpace.sm, borderRadius: financeRadius.pill, backgroundColor: colors.onBrandPrimary, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
+  chipSmall: { paddingHorizontal: financeSpace.md, paddingVertical: 6, borderRadius: financeRadius.pill, backgroundColor: colors.onBrandPrimary, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder },
   chipSel: { backgroundColor: financeColors.ink, borderColor: financeColors.ink },
   chipDanger: { backgroundColor: financeColors.danger, borderColor: financeColors.danger },
-  chipText: { fontSize: 12.5, color: financeColors.ink, fontWeight: "500" },
-  chipTextSel: { color: "#FBFBF6", fontWeight: "700" },
+  chipText: { ...typography.small, fontFamily: fonts.bodyMedium, color: financeColors.ink },
+  chipTextSel: { color: colors.onBrandPrimary, fontWeight: "700" },
   switchRow: { flexDirection: "row", alignItems: "center", gap: financeSpace.md, marginTop: financeSpace.md },
-  error: { color: financeColors.danger, fontSize: 13, marginTop: financeSpace.xs, paddingHorizontal: 2 },
+  error: { ...typography.small, color: financeColors.danger,  marginTop: financeSpace.xs, paddingHorizontal: 2 },
   cta: { backgroundColor: financeColors.ink, paddingVertical: financeSpace.md, borderRadius: financeRadius.pill, alignItems: "center", marginTop: financeSpace.md },
-  ctaText: { color: "#FBFBF6", fontSize: 14, fontWeight: "700", letterSpacing: 0.4 },
-  note: { textAlign: "center", fontSize: 11, color: financeColors.inkFaint, marginTop: financeSpace.sm, fontStyle: "italic", letterSpacing: 0.3 },
+  ctaText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.4 },
+  note: { ...typography.small, textAlign: "center",  color: financeColors.inkFaint, marginTop: financeSpace.sm, fontStyle: "italic", letterSpacing: 0.3 },
   sheetWrap: { flex: 1, backgroundColor: "rgba(20,20,18,0.4)", justifyContent: "flex-end" },
   sheetCard: { backgroundColor: financeColors.page, borderTopLeftRadius: financeRadius.lg, borderTopRightRadius: financeRadius.lg, padding: financeSpace.xl, paddingBottom: financeSpace.xxxl, gap: financeSpace.sm },
   sheetHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sheetTitle: { ...financeType.screenTitle, fontSize: 18 } as any,
+  sheetTitle: { ...financeType.screenTitle, ...typography.heading,  } as any,
   sheetBody: { ...financeType.body, color: financeColors.inkMuted } as any,
   primary: { backgroundColor: financeColors.ink, paddingVertical: financeSpace.md, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, alignItems: "center", flex: 1 },
-  primaryText: { color: "#FBFBF6", fontSize: 13, fontWeight: "700", letterSpacing: 0.4 },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.4 },
   secondary: { paddingVertical: financeSpace.md, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, alignItems: "center" },
-  secondaryText: { color: financeColors.ink, fontSize: 13, fontWeight: "600" },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   warnBtn: { backgroundColor: financeColors.danger, paddingVertical: financeSpace.md, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, alignItems: "center", flex: 1 },
-  warnBtnText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700", letterSpacing: 0.4 },
-  foot: { fontSize: 11, color: financeColors.inkFaint, marginTop: financeSpace.xs, fontStyle: "italic" },
-  warnLine: { fontSize: 12, color: financeColors.danger, fontWeight: "600" },
+  warnBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.4 },
+  foot: { ...typography.small, color: financeColors.inkFaint, marginTop: financeSpace.xs, fontStyle: "italic" },
+  warnLine: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.danger },
   subTitle: { ...financeType.sectionLabel, marginTop: financeSpace.sm } as any,
-  itemLine: { fontSize: 12, color: financeColors.ink, lineHeight: 18 },
+  itemLine: { ...typography.small, color: financeColors.ink },
   rebCard: { flexDirection: "row", alignItems: "center", gap: financeSpace.sm, padding: financeSpace.md },
-  rebTitle: { fontSize: 13, fontWeight: "600", color: financeColors.ink },
-  rebMeta: { fontSize: 11, color: financeColors.inkMuted, marginTop: 2 },
+  rebTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  rebMeta: { ...typography.small, color: financeColors.inkMuted, marginTop: 2 },
   calibChip: {
     flexDirection: "row",
     alignItems: "center",
@@ -382,8 +387,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: financeSpace.sm,
     paddingVertical: 4,
     borderRadius: financeRadius.pill,
-    backgroundColor: "#EFEFE9",
+    backgroundColor: colors.surfaceTertiary,
     alignSelf: "flex-start",
   },
-  calibText: { fontSize: 11, color: financeColors.ink, fontWeight: "600", flexShrink: 1 },
+  calibText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink,  flexShrink: 1 },
 });

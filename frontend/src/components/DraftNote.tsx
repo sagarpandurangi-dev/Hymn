@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 
 /** Small amber note; show when the API says rules_reviewed / values_reviewed is false. */
 export default function DraftNote({ text = "Draft — not yet reviewed by a doctor", testID = "draft-note" }: { text?: string; testID?: string }) {
@@ -26,5 +26,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
-  text: { color: colors.onSurface, fontSize: 12, fontWeight: "600" },
+  text: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
 });

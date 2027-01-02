@@ -1,16 +1,9 @@
 import { useMemo, useState } from "react";
-import {
-  FlatList,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { FlatList, Modal, StyleSheet, Text, TextInput, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import { ISO_4217_CURRENCIES } from "@/src/lib/portfolio/constants";
+import Tap from "@/src/components/ui/Tap";
 
 type Props = {
   visible: boolean;
@@ -39,9 +32,9 @@ export default function CurrencyPickerModal({ visible, selected, onSelect, onClo
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} transparent={false}>
       <View style={styles.wrap} testID={testID || "currency-picker"}>
         <View style={styles.header}>
-          <Pressable onPress={onClose} hitSlop={12} testID="currency-picker-close">
+          <Tap onPress={onClose} hitSlop={12} testID="currency-picker-close">
             <Ionicons name="close" size={22} color={colors.onSurface} />
-          </Pressable>
+          </Tap>
           <Text style={styles.title}>Select Currency</Text>
           <View style={{ width: 22 }} />
         </View>
@@ -68,7 +61,7 @@ export default function CurrencyPickerModal({ visible, selected, onSelect, onClo
             renderItem={({ item }) => {
               const isSel = selected === item.code;
               return (
-                <Pressable
+                <Tap
                   style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }, isSel && styles.rowSelected]}
                   onPress={() => {
                     onSelect(item.code);
@@ -81,7 +74,7 @@ export default function CurrencyPickerModal({ visible, selected, onSelect, onClo
                     <Text style={styles.name}>{item.name}</Text>
                   </View>
                   {isSel && <Ionicons name="checkmark" size={18} color={colors.brandPrimary} />}
-                </Pressable>
+                </Tap>
               );
             }}
           />
@@ -101,7 +94,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xxxl,
     paddingBottom: spacing.md,
   },
-  title: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "700" },
+  title: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   searchWrap: {
     flexDirection: "row",
     alignItems: "center",
@@ -113,7 +106,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.sm,
   },
-  search: { flex: 1, fontSize: 15, color: colors.onSurface },
+  search: { ...typography.small, flex: 1,  color: colors.onSurface },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -123,6 +116,6 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   rowSelected: { backgroundColor: colors.surfaceSecondary },
-  code: { fontSize: 15, color: colors.onSurface, fontWeight: "600" },
-  name: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
+  code: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  name: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
 });

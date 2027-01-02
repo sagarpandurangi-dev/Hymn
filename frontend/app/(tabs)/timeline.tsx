@@ -1,22 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Keyboard,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, Keyboard, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
 import { durationSuffix } from "@/src/components/DurationPicker";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import HeaderAvatar from "@/src/components/HeaderAvatar";
+import Tap from "@/src/components/ui/Tap";
 
 type EventItem = {
   id: string;
@@ -167,22 +159,22 @@ export default function TimelineScreen() {
           testID="timeline-search-input"
         />
         {query.length > 0 ? (
-          <Pressable onPress={() => setQuery("")} hitSlop={12} testID="timeline-search-clear">
+          <Tap onPress={() => setQuery("")} hitSlop={12} testID="timeline-search-clear">
             <Ionicons name="close-circle" size={16} color={colors.onSurfaceTertiary} />
-          </Pressable>
+          </Tap>
         ) : searching ? (
           <ActivityIndicator size="small" color={colors.brandPrimary} />
         ) : null}
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={styles.center}><SkeletonScreen kind="list" header={false} /></View>
       ) : error ? (
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
-          <Pressable onPress={() => load()} testID="timeline-retry-button" style={styles.retry}>
+          <Tap onPress={() => load()} testID="timeline-retry-button" style={styles.retry}>
             <Text style={styles.retryText}>Retry</Text>
-          </Pressable>
+          </Tap>
         </View>
       ) : events.length === 0 ? (
         isSearchActive ? (
@@ -196,15 +188,15 @@ export default function TimelineScreen() {
             <Ionicons name="book-outline" size={40} color={colors.onSurfaceTertiary} />
             <Text style={styles.emptyTitle}>Your timeline is waiting.</Text>
             <Text style={styles.emptyText}>Record what happened today.</Text>
-            <Pressable onPress={() => router.push("/checkin/life")} style={styles.emptyCta} testID="timeline-empty-add-button">
+            <Tap onPress={() => router.push("/checkin/life")} style={styles.emptyCta} testID="timeline-empty-add-button">
               <Text style={styles.emptyCtaText}>Add check-in</Text>
-            </Pressable>
+            </Tap>
           </View>
         )
       ) : (
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brandPrimary} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={onRefresh} />}
           keyboardShouldPersistTaps="handled"
         >
           {isSearchActive && (
@@ -217,7 +209,7 @@ export default function TimelineScreen() {
               <Text style={styles.groupHeader}>{formatDateLabel(g.date)}</Text>
               <View style={styles.groupList}>
                 {g.items.map((e) => (
-                  <Pressable
+                  <Tap
                     key={e.id}
                     style={styles.row}
                     onPress={() => router.push(`/checkin/${e.id}`)}
@@ -235,7 +227,7 @@ export default function TimelineScreen() {
                       {highlight(e.title, debounced, styles.rowTitle, styles.hit, 1)}
                       {e.notes ? highlight(e.notes, debounced, styles.rowNotes, styles.hit, 2) : null}
                     </View>
-                  </Pressable>
+                  </Tap>
                 ))}
               </View>
             </View>
@@ -249,7 +241,7 @@ export default function TimelineScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.sm },
-  title: { fontFamily: fonts.displayBold, fontSize: 32, color: colors.onSurface, fontWeight: "700" },
+  title: { ...typography.display, fontFamily: fonts.displayBold, color: colors.onSurface },
   searchWrap: {
     flexDirection: "row",
     alignItems: "center",
@@ -261,9 +253,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.pill,
   },
-  searchInput: { flex: 1, fontSize: 15, color: colors.onSurface, paddingVertical: 0 },
+  searchInput: { ...typography.small, flex: 1,  color: colors.onSurface, paddingVertical: 0 },
   resultCount: {
-    fontSize: 12,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.sm,
@@ -275,26 +267,28 @@ const styles = StyleSheet.create({
   retry: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.surfaceSecondary, borderRadius: radius.pill },
   retryText: { color: colors.onSurface },
   emptyWrap: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.xl, gap: spacing.sm },
-  emptyTitle: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.onSurface, marginTop: spacing.lg, fontWeight: "600", textAlign: "center" },
-  emptyText: { fontSize: 14, color: colors.onSurfaceSecondary, textAlign: "center" },
+  emptyTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface, marginTop: spacing.lg,  textAlign: "center" },
+  emptyText: { ...typography.small, color: colors.onSurfaceSecondary, textAlign: "center" },
   emptyCta: { marginTop: spacing.lg, backgroundColor: colors.onSurface, paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: radius.pill },
   emptyCtaText: { color: colors.onSurfaceInverse, fontWeight: "600" },
   group: { marginTop: spacing.lg },
   groupHeader: {
-    fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "600",
+    ...typography.heading,
+    fontFamily: fonts.displayBold,
+    color: colors.onSurface,
     paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, backgroundColor: colors.surface,
   },
   groupList: { paddingHorizontal: spacing.xl },
   row: { flexDirection: "row", paddingVertical: spacing.md, gap: spacing.md },
   rowTime: { width: 52, paddingTop: 2 },
-  time: { fontSize: 12, color: colors.onSurfaceTertiary },
+  time: { ...typography.small, color: colors.onSurfaceTertiary },
   dotColumn: { width: 12, alignItems: "center", paddingTop: 6 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brandPrimary },
   dotLine: { flex: 1, width: 1, backgroundColor: colors.border, marginTop: 4 },
   rowBody: { flex: 1 },
-  rowType: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1, marginBottom: 2 },
-  rowTitle: { fontSize: 16, color: colors.onSurface, fontWeight: "500" },
-  rowNotes: { fontSize: 13, color: colors.onSurfaceSecondary, marginTop: 2 },
+  rowType: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1, marginBottom: 2 },
+  rowTitle: { ...typography.body, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  rowNotes: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
   // Highlighted matched substring — kept intentionally subtle so it reads
   // as emphasis, not as a colour explosion.
   hit: { backgroundColor: colors.brandTertiary, color: colors.onSurface, fontWeight: "700" },

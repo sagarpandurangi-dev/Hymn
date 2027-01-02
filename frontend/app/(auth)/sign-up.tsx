@@ -1,19 +1,10 @@
 import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  ActivityIndicator,
-  ScrollView,
-} from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View, ActivityIndicator, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import { useAuth } from "@/src/lib/AuthContext";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function SignUpScreen() {
   const { signUp } = useAuth();
@@ -22,6 +13,7 @@ export default function SignUpScreen() {
   const [password, setPassword] = useState("");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
+  const [invite, setInvite] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -37,7 +29,7 @@ export default function SignUpScreen() {
     }
     setBusy(true);
     try {
-      await signUp(name.trim(), email.trim().toLowerCase(), password, question.trim(), answer.trim());
+      await signUp(name.trim(), email.trim().toLowerCase(), password, question.trim(), answer.trim(), invite.trim() || undefined);
     } catch (e: any) {
       setError(e?.message || "Sign up failed");
     } finally {
@@ -111,23 +103,35 @@ export default function SignUpScreen() {
             testID="sign-up-security-answer-input"
           />
 
+          <Text style={styles.label}>Invite code (optional)</Text>
+          <TextInput
+            style={styles.input}
+            value={invite}
+            onChangeText={setInvite}
+            placeholder="If a friend gave you one"
+            placeholderTextColor={colors.onSurfaceTertiary}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            testID="sign-up-invite-input"
+          />
+
           {error ? <Text style={styles.errorText} testID="sign-up-error">{error}</Text> : null}
         </ScrollView>
 
         <View style={styles.footer}>
-          <Pressable
+          <Tap
             style={[styles.cta, busy && styles.ctaDisabled]}
             onPress={onSubmit}
             disabled={busy}
             testID="sign-up-submit-button"
           >
-            {busy ? <ActivityIndicator color={colors.onBrandPrimary} /> : <Text style={styles.ctaText}>Create account</Text>}
-          </Pressable>
+            {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={styles.ctaText}>Creating…</Text></View> : <Text style={styles.ctaText}>Create account</Text>}
+          </Tap>
 
           <View style={styles.footerRow}>
             <Text style={styles.footerText}>Already have an account? </Text>
             <Link href="/(auth)/sign-in" asChild>
-              <Pressable testID="go-to-sign-in-link"><Text style={styles.link}>Sign in</Text></Pressable>
+              <Tap testID="go-to-sign-in-link"><Text style={styles.link}>Sign in</Text></Tap>
             </Link>
           </View>
         </View>
@@ -141,23 +145,23 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.xl },
   hero: { alignItems: "center", marginTop: spacing.lg, marginBottom: spacing.xl },
-  brand: { fontFamily: fonts.displayBold, fontSize: 44, color: colors.onSurface, fontWeight: "700" },
-  tagline: { fontFamily: fonts.body, fontSize: 14, color: colors.onSurfaceSecondary, marginTop: spacing.sm },
-  label: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.lg, marginBottom: spacing.xs, letterSpacing: 0.5 },
+  brand: { ...typography.display, fontFamily: fonts.displayBold, color: colors.onSurface },
+  tagline: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.sm },
+  label: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.lg, marginBottom: spacing.xs, letterSpacing: 0.5 },
   input: {
+    ...typography.body,
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
-    fontSize: 16,
     color: colors.onSurface,
   },
-  errorText: { color: colors.error, marginTop: spacing.md, fontSize: 13 },
-  link: { color: colors.brandPrimary, fontSize: 14, fontWeight: "500" },
+  errorText: { ...typography.small, color: colors.error, marginTop: spacing.md },
+  link: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.brandPrimary },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, gap: spacing.md },
   cta: { backgroundColor: colors.onSurface, paddingVertical: spacing.lg, borderRadius: radius.pill, alignItems: "center" },
   ctaDisabled: { opacity: 0.5 },
-  ctaText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  ctaText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
   footerRow: { flexDirection: "row", justifyContent: "center", alignItems: "center" },
-  footerText: { color: colors.onSurfaceSecondary, fontSize: 14 },
+  footerText: { ...typography.small, color: colors.onSurfaceSecondary },
 });

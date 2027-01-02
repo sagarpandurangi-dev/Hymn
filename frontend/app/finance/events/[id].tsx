@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { formatMoney as fmtMoney } from "@/src/lib/format";
+import { statusWords } from "@/src/lib/format";
+import { Alert, ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -9,6 +12,8 @@ import FinanceHeader from "@/src/components/finance/FinanceHeader";
 import { FoldCard, FoldRow, foldPageStyle } from "@/src/components/finance/foldUi";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
 import { formatMoney } from "@/src/lib/finance/format";
+import { typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 // Correction 3: pending-event resolution journey.
 //
@@ -111,7 +116,7 @@ export default function PendingEventDetail() {
   if (loading || !ev) return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Pending event" />
-      <ActivityIndicator style={{ marginTop: 40 }} color={financeColors.ink} />
+      <SkeletonScreen kind="detail" header={false} />
     </SafeAreaView>
   );
 
@@ -120,9 +125,9 @@ export default function PendingEventDetail() {
       <FinanceHeader title="Pending event" subtitle={ev.description || ""} />
       <ScrollView contentContainerStyle={{ padding: financeSpace.lg, gap: financeSpace.md }}>
         <FoldCard>
-          <FoldRow label="Amount" right={<Text style={styles.value}>{ev.currency} {formatMoney(ev.amount)}</Text>} />
+          <FoldRow label="Amount" right={<Text style={styles.value}>{fmtMoney(ev.amount, ev.currency)}</Text>} />
           <FoldRow label="Direction" right={<Text style={styles.value}>{ev.direction}</Text>} />
-          <FoldRow label="Status" right={<Text style={styles.value}>{ev.lifecycle_status}</Text>} />
+          <FoldRow label="Status" right={<Text style={styles.value}>{statusWords(ev.lifecycle_status)}</Text>} />
         </FoldCard>
 
         <Text style={styles.reason} testID="pending-event-reason">{reason}</Text>
@@ -130,21 +135,21 @@ export default function PendingEventDetail() {
         {ev.lifecycle_status !== "pending_deduplication" ? (
           <>
             <Text style={styles.label}>PAYING ACCOUNT</Text>
-            <Pressable style={styles.input} onPress={() => setAccountPickerOpen(true)} testID="pending-event-account">
+            <Tap style={styles.input} onPress={() => setAccountPickerOpen(true)} testID="pending-event-account">
               <Text style={{ color: accountId ? financeColors.ink : financeColors.inkFaint }}>{accountLabel}</Text>
-            </Pressable>
+            </Tap>
 
             <Text style={styles.label}>WHEN IT OCCURRED (DATE)</Text>
             <DateTimeField mode="date" value={eventDate} onChange={setEventDate} testID="pending-event-date" />
 
-            <Pressable style={[styles.primary, (!canSave || busy) && { opacity: 0.5 }]} onPress={save} disabled={!canSave || busy} testID="pending-event-save">
+            <Tap style={[styles.primary, (!canSave || busy) && { opacity: 0.5 }]} onPress={save} disabled={!canSave || busy} testID="pending-event-save">
               <Text style={styles.primaryText}>Save and apply</Text>
-            </Pressable>
+            </Tap>
           </>
         ) : (
-          <Pressable style={styles.primary} onPress={() => router.push("/finance/reconciliation")} testID="pending-event-open-dedupe">
+          <Tap style={styles.primary} onPress={() => router.push("/finance/reconciliation")} testID="pending-event-open-dedupe">
             <Text style={styles.primaryText}>Open deduplication</Text>
-          </Pressable>
+          </Tap>
         )}
       </ScrollView>
 
@@ -168,10 +173,10 @@ export default function PendingEventDetail() {
 }
 
 const styles = StyleSheet.create({
-  value: { color: financeColors.ink, fontSize: 14 },
-  label: { color: financeColors.inkFaint, fontSize: 11, letterSpacing: 1, marginTop: financeSpace.md },
+  value: { ...typography.small, color: financeColors.ink },
+  label: { ...typography.label, color: financeColors.inkFaint,  letterSpacing: 1, marginTop: financeSpace.md },
   input: { borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, borderRadius: 12, padding: financeSpace.md, backgroundColor: financeColors.card },
-  reason: { color: financeColors.ink, fontSize: 14, lineHeight: 20 },
+  reason: { ...typography.small, color: financeColors.ink },
   primary: { backgroundColor: financeColors.ink, borderRadius: 12, paddingVertical: financeSpace.md, alignItems: "center", marginTop: financeSpace.lg },
-  primaryText: { color: financeColors.card, fontSize: 14, fontWeight: "600" },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.card },
 });

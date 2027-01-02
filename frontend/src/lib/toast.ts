@@ -1,10 +1,13 @@
 /** Tiny app-wide toast bus. `ToastHost` (mounted in the root layout) listens. */
-type Listener = (message: string) => void;
+export type ToastAction = { label: string; onPress: () => void };
+export type ToastMessage = { message: string; action?: ToastAction };
+type Listener = (t: ToastMessage) => void;
 
 const listeners = new Set<Listener>();
 
-export function showToast(message: string): void {
-  listeners.forEach((l) => l(message));
+/** Show a short message; pass `action` for e.g. "Undo". */
+export function showToast(message: string, action?: ToastAction): void {
+  listeners.forEach((l) => l({ message, action }));
 }
 
 export function subscribeToast(listener: Listener): () => void {

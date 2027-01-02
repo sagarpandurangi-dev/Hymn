@@ -1,11 +1,14 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { statusWords } from "@/src/lib/format";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import HeaderAvatar from "@/src/components/HeaderAvatar";
+import Tap from "@/src/components/ui/Tap";
 type Goal = {
   id: string;
   title: string;
@@ -120,7 +123,7 @@ export default function KnowledgeScreen() {
         <View style={styles.headerActions}>
           {selectMode ? (
             <>
-              <Pressable
+              <Tap
                 onPress={startMerge}
                 disabled={selected.size < 2}
                 style={[styles.mergeBtn, selected.size < 2 && { opacity: 0.5 }]}
@@ -129,21 +132,21 @@ export default function KnowledgeScreen() {
               >
                 <Ionicons name="git-merge-outline" size={16} color={colors.onBrandPrimary} />
                 <Text style={styles.mergeBtnText}>Merge</Text>
-              </Pressable>
-              <Pressable onPress={exitSelect} testID="knowledge-exit-select" hitSlop={12}>
+              </Tap>
+              <Tap onPress={exitSelect} testID="knowledge-exit-select" hitSlop={12}>
                 <Ionicons name="close" size={22} color={colors.onSurface} />
-              </Pressable>
+              </Tap>
             </>
           ) : (
             <>
-              <Pressable
+              <Tap
                 onPress={() => router.push("/goals/add?domain=Knowledge")}
                 testID="knowledge-add-button"
                 hitSlop={12}
                 style={styles.addBtn}
               >
                 <Ionicons name="add" size={22} color={colors.onSurface} />
-              </Pressable>
+              </Tap>
               <HeaderAvatar />
             </>
           )}
@@ -151,36 +154,36 @@ export default function KnowledgeScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={styles.center}><SkeletonScreen kind="cards" header={false} /></View>
       ) : error ? (
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
-          <Pressable onPress={load} style={styles.retry} testID="knowledge-retry">
+          <Tap onPress={load} style={styles.retry} testID="knowledge-retry">
             <Text style={styles.retryText}>Retry</Text>
-          </Pressable>
+          </Tap>
         </View>
       ) : goals.length === 0 ? (
         <View style={styles.emptyWrap}>
           <Ionicons name="school-outline" size={44} color={colors.onSurfaceTertiary} />
           <Text style={styles.emptyTitle}>No journeys yet.</Text>
           <Text style={styles.emptyText}>What do you want to learn?</Text>
-          <Pressable
+          <Tap
             onPress={() => router.push("/goals/add?domain=Knowledge")}
             style={styles.emptyCta}
             testID="knowledge-empty-add-button"
           >
             <Text style={styles.emptyCtaText}>Start a journey</Text>
-          </Pressable>
+          </Tap>
         </View>
       ) : (
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brandPrimary} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={onRefresh} />}
         >
           {goals.map((g) => {
             const isSelected = selected.has(g.id);
             return (
-              <Pressable
+              <Tap
                 key={g.id}
                 onPress={() => (selectMode ? toggleSelect(g.id) : router.push(`/goals/${g.id}`))}
                 onLongPress={() => enterSelect(g.id)}
@@ -203,7 +206,7 @@ export default function KnowledgeScreen() {
                   </Text>
                   <View style={styles.statusPill}>
                     <View style={[styles.statusDot, { backgroundColor: STATUS_COLORS[g.status] || colors.brandPrimary }]} />
-                    <Text style={styles.statusText}>{g.status}</Text>
+                    <Text style={styles.statusText}>{statusWords(g.status)}</Text>
                   </View>
                 </View>
                 <Text style={styles.cardTitle} numberOfLines={2}>{g.title}</Text>
@@ -228,7 +231,7 @@ export default function KnowledgeScreen() {
                     </>
                   ) : null}
                 </View>
-              </Pressable>
+              </Tap>
             );
           })}
         </ScrollView>
@@ -244,8 +247,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.md,
   },
   headerLeft: { flex: 1 },
-  title: { fontFamily: fonts.displayBold, fontSize: 32, color: colors.onSurface, fontWeight: "700" },
-  subtitle: { fontSize: 13, color: colors.onSurfaceSecondary, marginTop: 2 },
+  title: { ...typography.display, fontFamily: fonts.displayBold, color: colors.onSurface },
+  subtitle: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
   headerActions: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   addBtn: {
     width: 34, height: 34, borderRadius: 17, backgroundColor: colors.surfaceSecondary,
@@ -257,30 +260,30 @@ const styles = StyleSheet.create({
   retry: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.surfaceSecondary, borderRadius: radius.pill },
   retryText: { color: colors.onSurface },
   emptyWrap: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: spacing.xl, gap: spacing.sm },
-  emptyTitle: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.onSurface, marginTop: spacing.lg, fontWeight: "600", textAlign: "center" },
-  emptyText: { fontSize: 14, color: colors.onSurfaceSecondary, textAlign: "center" },
+  emptyTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface, marginTop: spacing.lg,  textAlign: "center" },
+  emptyText: { ...typography.small, color: colors.onSurfaceSecondary, textAlign: "center" },
   emptyCta: { marginTop: spacing.lg, backgroundColor: colors.onSurface, paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: radius.pill },
   emptyCtaText: { color: colors.onSurfaceInverse, fontWeight: "600" },
   card: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg },
   cardSelected: { borderWidth: 2, borderColor: colors.brandPrimary },
   checkboxRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: spacing.sm },
-  checkboxLabel: { fontSize: 11, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
+  checkboxLabel: { ...typography.small, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
   mergeBtn: {
     flexDirection: "row", alignItems: "center", gap: 6,
     backgroundColor: colors.brandPrimary,
     paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.pill,
   },
-  mergeBtnText: { color: colors.onBrandPrimary, fontWeight: "600", fontSize: 13 },
+  mergeBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: spacing.sm },
-  tag: { fontSize: 10, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
+  tag: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.5 },
   statusPill: { flexDirection: "row", alignItems: "center", gap: 6 },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
-  statusText: { fontSize: 11, color: colors.onSurfaceSecondary, textTransform: "capitalize" },
-  cardTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "600", lineHeight: 24 },
-  cardDesc: { fontSize: 13, color: colors.onSurfaceSecondary, marginTop: spacing.xs, lineHeight: 18 },
+  statusText: { ...typography.small, color: colors.onSurfaceSecondary, textTransform: "capitalize" },
+  cardTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
+  cardDesc: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.xs },
   progressBarTrack: { height: 4, backgroundColor: colors.surfaceTertiary, borderRadius: 2, marginTop: spacing.md, overflow: "hidden" },
   progressBarFill: { height: 4, backgroundColor: colors.brandPrimary },
   metaRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: spacing.sm, flexWrap: "wrap" },
   metaDot: { color: colors.onSurfaceTertiary, marginHorizontal: 2 },
-  metaText: { fontSize: 12, color: colors.onSurfaceSecondary },
+  metaText: { ...typography.small, color: colors.onSurfaceSecondary },
 });

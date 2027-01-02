@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { FoldCard, FoldPill } from "@/src/components/finance/foldUi";
 import { reportMoney } from "@/src/components/finance/ReportBits";
 import { dateLabel } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 // Preview fields are read defensively; the server shape may use slightly different names.
 export const lineKey = (l: any, i: number): string => String(l?.key ?? l?.id ?? `${l?.folio ?? ""}:${l?.name ?? i}`);
@@ -46,7 +48,7 @@ function LineRow({ line, currency, testID }: { line: any; currency: string; test
 
   return (
     <View style={styles.line} testID={testID}>
-      <Pressable onPress={expandable ? () => setOpen(!open) : undefined} disabled={!expandable} style={styles.lineTop}>
+      <Tap onPress={expandable ? () => setOpen(!open) : undefined} disabled={!expandable} style={styles.lineTop}>
         <View style={{ flex: 1, gap: 2 }}>
           <View style={styles.titleRow}>
             {expandable ? <Ionicons name={open ? "chevron-down" : "chevron-forward"} size={12} color={financeColors.inkMuted} /> : null}
@@ -59,7 +61,7 @@ function LineRow({ line, currency, testID }: { line: any; currency: string; test
           </View>
         </View>
         <Text style={styles.value}>{reportMoney(currency, line?.value)}</Text>
-      </Pressable>
+      </Tap>
       {check ? (
         <View style={styles.warn} testID={`${testID}-check`}>
           <Ionicons name="alert-circle-outline" size={14} color={financeColors.pillWarnInk} />
@@ -95,18 +97,18 @@ export default function CasPreviewCard({ preview }: { preview: any }) {
 
 const styles = StyleSheet.create({
   head: { padding: financeSpace.lg, gap: 4 },
-  source: { fontSize: 13, color: financeColors.inkMuted, fontWeight: "600" },
-  investor: { fontSize: 16, fontWeight: "700", color: financeColors.ink },
-  total: { fontSize: 24, fontWeight: "700", color: financeColors.ink },
+  source: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.inkMuted },
+  investor: { ...typography.body, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  total: { ...typography.title, fontFamily: fonts.displayBold, color: financeColors.ink },
   line: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: financeColors.divider, paddingHorizontal: financeSpace.lg, paddingVertical: financeSpace.md },
   lineTop: { flexDirection: "row", gap: financeSpace.md, alignItems: "flex-start" },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" },
-  name: { fontSize: 14, fontWeight: "600", color: financeColors.ink, flexShrink: 1 },
-  meta: { fontSize: 12, color: financeColors.inkMuted },
-  value: { fontSize: 14, fontWeight: "700", color: financeColors.ink },
+  name: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink, flexShrink: 1 },
+  meta: { ...typography.small, color: financeColors.inkMuted },
+  value: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   warn: { flexDirection: "row", gap: 6, alignItems: "flex-start", marginTop: financeSpace.sm },
-  warnText: { flex: 1, fontSize: 12, color: financeColors.ink },
+  warnText: { ...typography.small, flex: 1,  color: financeColors.ink },
   item: { flexDirection: "row", justifyContent: "space-between", paddingLeft: financeSpace.lg, paddingTop: 6, gap: financeSpace.md },
-  itemName: { flex: 1, fontSize: 12, color: financeColors.inkMuted },
-  itemVal: { fontSize: 12, color: financeColors.ink },
+  itemName: { ...typography.small, flex: 1,  color: financeColors.inkMuted },
+  itemVal: { ...typography.small, color: financeColors.ink },
 });

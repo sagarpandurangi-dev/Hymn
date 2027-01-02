@@ -1,18 +1,11 @@
 import { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Entry = {
   id: string;
@@ -87,16 +80,16 @@ export default function SpendingScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="spending-back">
+        <Tap onPress={() => router.back()} hitSlop={12} testID="spending-back">
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         <Text style={styles.headerTitle}>Today&apos;s Spending</Text>
         <View style={{ width: 22 }} />
       </View>
 
       <ScrollView
         contentContainerStyle={styles.scroll}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brandPrimary} />}
+        refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={onRefresh} />}
         testID="spending-screen"
       >
         <Text style={styles.dateHead}>{formatHeader()}</Text>
@@ -148,17 +141,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
   },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "700" },
+  headerTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl, gap: spacing.md },
-  dateHead: { fontSize: 12, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
+  dateHead: { ...typography.small, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
   center: { paddingVertical: spacing.xxxl, alignItems: "center" },
   emptyWrap: { alignItems: "center", justifyContent: "center", gap: spacing.sm, paddingVertical: spacing.xxxl },
-  emptyTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "700", marginTop: spacing.sm },
-  emptyBody: { fontSize: 13, color: colors.onSurfaceSecondary, textAlign: "center", paddingHorizontal: spacing.xl },
+  emptyTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface,  marginTop: spacing.sm },
+  emptyBody: { ...typography.small, color: colors.onSurfaceSecondary, textAlign: "center", paddingHorizontal: spacing.xl },
   card: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
   cardHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  currency: { fontSize: 14, color: colors.onSurfaceSecondary, letterSpacing: 1, fontWeight: "700" },
-  total: { fontSize: 20, color: colors.onSurface, fontWeight: "700" },
+  currency: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurfaceSecondary, letterSpacing: 1 },
+  total: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   entries: { gap: spacing.xs },
   entry: {
     flexDirection: "row",
@@ -170,7 +163,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.sm,
   },
-  entryTitle: { fontSize: 14, color: colors.onSurface },
-  entryMeta: { fontSize: 11, color: colors.onSurfaceSecondary, marginTop: 2 },
-  entryAmount: { fontSize: 14, color: colors.onSurface, fontWeight: "600" },
+  entryTitle: { ...typography.small, color: colors.onSurface },
+  entryMeta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
+  entryAmount: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
 });

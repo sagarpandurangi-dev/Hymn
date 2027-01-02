@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 
@@ -7,7 +7,8 @@ import { api, ApiError } from "@/src/lib/api";
 import { useAuth } from "@/src/lib/AuthContext";
 import { showToast } from "@/src/lib/toast";
 import { formStyles as s } from "@/src/lib/formStyles";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const GONE = [
   "Everything you've put into Hymn: check-ins, plans, money, notes and documents.",
@@ -42,7 +43,7 @@ export default function DeleteAccountScreen() {
   return (
     <SafeAreaView style={s.safe} edges={["top"]}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="delete-account-back"><Text style={s.cancel}>Back</Text></Pressable>
+        <Tap onPress={() => router.back()} hitSlop={12} testID="delete-account-back"><Text style={s.cancel}>Back</Text></Tap>
         <Text style={s.headerTitle}>Delete account</Text>
         <View style={{ width: 56 }} />
       </View>
@@ -83,15 +84,15 @@ export default function DeleteAccountScreen() {
             testID="delete-account-confirm"
           />
           {error ? <Text style={s.errorText} testID="delete-account-error">{error}</Text> : null}
-          <Pressable
+          <Tap
             style={[styles.danger, (!ready || busy) && { opacity: 0.45 }]}
             onPress={remove}
             disabled={!ready || busy}
             accessibilityState={{ disabled: !ready || busy }}
             testID="delete-account-submit"
           >
-            {busy ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={styles.dangerText}>Delete my account</Text>}
-          </Pressable>
+            {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onSurfaceInverse} /><Text style={styles.dangerText}>Deleting…</Text></View> : <Text style={styles.dangerText}>Delete my account</Text>}
+          </Tap>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -99,11 +100,11 @@ export default function DeleteAccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  lead: { fontSize: 16, lineHeight: 23, fontWeight: "600", color: colors.onSurface },
+  lead: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
   bulletRow: { flexDirection: "row", gap: spacing.sm },
-  bullet: { fontSize: 15, color: colors.onSurfaceSecondary, lineHeight: 22 },
-  bulletText: { flex: 1, fontSize: 15, lineHeight: 22, color: colors.onSurfaceSecondary },
-  tip: { fontSize: 13, color: colors.onSurfaceSecondary, marginTop: spacing.lg },
+  bullet: { ...typography.small, color: colors.onSurfaceSecondary },
+  bulletText: { ...typography.small, flex: 1,   color: colors.onSurfaceSecondary },
+  tip: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.lg },
   danger: { backgroundColor: colors.error, minHeight: 52, borderRadius: 999, alignItems: "center", justifyContent: "center", marginTop: spacing.xl },
-  dangerText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  dangerText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
 });

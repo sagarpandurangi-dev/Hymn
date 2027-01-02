@@ -1,13 +1,19 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { showToast } from "@/src/lib/toast";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { formatMoney as fmtMoney } from "@/src/lib/format";
+import { formatDay } from "@/src/lib/format";
+import { Alert, Modal, ScrollView, StyleSheet, Text, View, RefreshControl } from "react-native";
+import useRefresh from "@/src/components/ui/useRefresh";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
-import { colors, fonts, spacing } from "@/src/lib/theme";
+import { colors, fonts, spacing, typography } from "@/src/lib/theme";
 import ConfirmModal from "@/src/components/ConfirmModal";
 import { formatMoney, stateLabel } from "@/src/lib/finance/format";
 import RecurrenceSheet, { recurrenceLabel } from "@/src/components/RecurrenceSheet";
+import Tap from "@/src/components/ui/Tap";
 
 export default function TaskDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -29,6 +35,7 @@ export default function TaskDetailScreen() {
     if (!id) return;
     try { setT(await api.getTask(id)); } finally { setLoading(false); }
   }, [id]);
+  const refresh = useRefresh(load);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -36,9 +43,21 @@ export default function TaskDetailScreen() {
     if (!id) return;
     setDeleteError(null); setDeleting(true);
     try {
+      const old = t;
       await api.deleteTask(id);
       setConfirmOpen(false);
       router.replace("/tasks");
+      // Undo re-creates the task with the same details.
+      showToast("Task deleted.", old ? {
+        label: "Undo",
+        onPress: () => {
+          api.createTask({
+            title: old.title, due_date: old.due_date || undefined, priority: old.priority, status: old.status,
+            notes: old.notes || undefined, origin: old.origin || "manual", expected_outcome_id: old.expected_outcome_id,
+            project_id: old.project_id, recurrence: old.recurrence,
+          }).then(() => showToast("Task is back.")).catch((e) => showToast(e?.message || "Couldn't bring it back."));
+        },
+      } : undefined);
     } catch (e: any) { setDeleteError(e?.message || "Could not delete"); }
     finally { setDeleting(false); }
   };
@@ -73,28 +92,28 @@ export default function TaskDetailScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <View style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} testID="task-detail-back" hitSlop={12}>
+        <Tap onPress={() => router.back()} testID="task-detail-back" hitSlop={12}>
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-        </Pressable>
+        </Tap>
         {t && (
           <View style={styles.headerActions}>
-            <Pressable onPress={() => router.push(`/tasks/edit/${t.id}`)} testID="task-detail-edit-button" hitSlop={12}>
+            <Tap onPress={() => router.push(`/tasks/edit/${t.id}`)} testID="task-detail-edit-button" hitSlop={12}>
               <Text style={styles.edit}>Edit</Text>
-            </Pressable>
-            <Pressable onPress={() => setConfirmOpen(true)} testID="task-detail-delete-button" hitSlop={12}>
+            </Tap>
+            <Tap onPress={() => setConfirmOpen(true)} testID="task-detail-delete-button" hitSlop={12}>
               <Ionicons name="trash-outline" size={20} color={colors.error} />
-            </Pressable>
+            </Tap>
           </View>
         )}
       </View>
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={styles.center}><SkeletonScreen kind="detail" header={false} /></View>
       ) : t ? (
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollView refreshControl={<RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} />} contentContainerStyle={styles.scroll}>
           <Text style={styles.meta}>{(t.status || "").toUpperCase()} · {(t.priority || "").toUpperCase()} · from {t.origin}</Text>
           <Text style={styles.title} testID="task-detail-title">{t.title}</Text>
-          {t.due_date ? <Text style={styles.due}>due {t.due_date}</Text> : null}
+          {t.due_date ? <Text style={styles.due}>due {formatDay(t.due_date)}</Text> : null}
           {t.assigned_to_type === "external" ? (
             <Text style={styles.due} testID="task-detail-assignee">
               Assigned to {t.assigned_to_name || t.assigned_to_phone}
@@ -116,7 +135,7 @@ export default function TaskDetailScreen() {
                     <Text style={recStyles.title}>{recurrenceLabel(t.recurrence.cadence)}</Text>
                     <Text style={recStyles.meta}>
                       From {t.recurrence.anchor_date}
-                      {t.recurrence.end_type === "until" && t.recurrence.end_date ? ` · ends ${t.recurrence.end_date}` : ""}
+                      {t.recurrence.end_type === "until" && t.recurrence.end_date ? ` · ends ${formatDay(t.recurrence.end_date)}` : ""}
                       {t.recurrence.end_type === "count" && t.recurrence.occurrences_remaining != null ? ` · ${t.recurrence.occurrences_remaining} left` : ""}
                       {t.occurrence_index && t.occurrence_index > 1 ? ` · occurrence #${t.occurrence_index}` : ""}
                     </Text>
@@ -125,13 +144,13 @@ export default function TaskDetailScreen() {
                   <Text style={recStyles.meta}>Not recurring. Tap “Make recurring” to schedule follow-up occurrences.</Text>
                 )}
               </View>
-              <Pressable onPress={() => setRecOpen(true)} style={recStyles.editBtn} testID="task-recurrence-edit">
+              <Tap onPress={() => setRecOpen(true)} style={recStyles.editBtn} testID="task-recurrence-edit">
                 <Ionicons name={t.recurrence?.cadence ? "settings-outline" : "repeat"} size={16} color={colors.brandPrimary} />
                 <Text style={recStyles.editText}>{t.recurrence?.cadence ? "Edit" : "Make recurring"}</Text>
-              </Pressable>
+              </Tap>
             </View>
             {t.recurrence?.cadence ? (
-              <Pressable
+              <Tap
                 onPress={async () => {
                   if (!id) return;
                   setGenBusy(true);
@@ -153,28 +172,28 @@ export default function TaskDetailScreen() {
               >
                 <Ionicons name="add-circle-outline" size={15} color={colors.onSurface} />
                 <Text style={recStyles.genBtnText}>{genBusy ? "Generating…" : "Generate next 4 upcoming"}</Text>
-              </Pressable>
+              </Tap>
             ) : null}
           </View>
 
           <View style={styles.actionsRow}>
             {t.status !== "done" && (
-              <Pressable onPress={onMarkDone} style={[styles.actionBtn, { backgroundColor: colors.success }]} testID="task-detail-done-button">
+              <Tap onPress={onMarkDone} style={[styles.actionBtn, { backgroundColor: colors.success }]} testID="task-detail-done-button">
                 <Ionicons name="checkmark" size={18} color="#fff" />
                 <Text style={styles.actionText}>Done</Text>
-              </Pressable>
+              </Tap>
             )}
             {t.status !== "deferred" && t.status !== "done" && (
-              <Pressable onPress={() => mark({ status: "deferred" })} style={[styles.actionBtn, { backgroundColor: colors.warning }]} testID="task-detail-defer-button">
+              <Tap onPress={() => mark({ status: "deferred" })} style={[styles.actionBtn, { backgroundColor: colors.warning }]} testID="task-detail-defer-button">
                 <Ionicons name="time-outline" size={18} color="#fff" />
                 <Text style={styles.actionText}>Defer</Text>
-              </Pressable>
+              </Tap>
             )}
             {t.status !== "todo" && (
-              <Pressable onPress={() => mark({ status: "todo" })} style={[styles.actionBtn, { backgroundColor: colors.brandPrimary }]} testID="task-detail-reopen-button">
+              <Tap onPress={() => mark({ status: "todo" })} style={[styles.actionBtn, { backgroundColor: colors.brandPrimary }]} testID="task-detail-reopen-button">
                 <Ionicons name="refresh" size={18} color="#fff" />
                 <Text style={styles.actionText}>Reopen</Text>
-              </Pressable>
+              </Tap>
             )}
           </View>
         </ScrollView>
@@ -198,7 +217,7 @@ export default function TaskDetailScreen() {
             {linkedCommitment && (
               <View style={sheetStyles.fcCard}>
                 <Text style={sheetStyles.fcTitle}>{linkedCommitment.title} · {stateLabel(linkedCommitment.state)}</Text>
-                <Text style={sheetStyles.fcMeta}>{linkedCommitment.currency} {formatMoney(linkedCommitment.amount)} · due {linkedCommitment.due_date}</Text>
+                <Text style={sheetStyles.fcMeta}>{fmtMoney(linkedCommitment.amount, linkedCommitment.currency)} · due {formatDay(linkedCommitment.due_date)}</Text>
               </View>
             )}
             <Text style={sheetStyles.warning}>
@@ -206,19 +225,19 @@ export default function TaskDetailScreen() {
               unused reserved money, return the unused amount to the available pool, recalculate your forecasts and
               preserve the full history.
             </Text>
-            <Pressable
+            <Tap
               style={sheetStyles.primary}
               onPress={() => { setPromptOpen(false); router.push(`/finance/commitments/${linkedCommitment.id}`); }}
               testID="task-fc-complete"
             >
               <Text style={sheetStyles.primaryText}>Complete Financial Commitment</Text>
-            </Pressable>
-            <Pressable style={sheetStyles.secondary} onPress={() => setPromptOpen(false)} testID="task-fc-keep">
+            </Tap>
+            <Tap style={sheetStyles.secondary} onPress={() => setPromptOpen(false)} testID="task-fc-keep">
               <Text style={sheetStyles.secondaryText}>Keep Financial Commitment Active</Text>
-            </Pressable>
-            <Pressable style={sheetStyles.secondary} onPress={() => setPromptOpen(false)} testID="task-fc-remind">
+            </Tap>
+            <Tap style={sheetStyles.secondary} onPress={() => setPromptOpen(false)} testID="task-fc-remind">
               <Text style={sheetStyles.secondaryText}>Remind Me Later</Text>
-            </Pressable>
+            </Tap>
           </View>
         </View>
       </Modal>
@@ -256,42 +275,42 @@ const recStyles = StyleSheet.create({
     gap: spacing.sm,
   },
   headRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.md },
-  eyebrow: { fontSize: 10.5, letterSpacing: 1.6, color: colors.onSurfaceSecondary, fontWeight: "700" },
-  title: { fontSize: 16, fontWeight: "700", color: colors.onSurface, marginTop: 4 },
-  meta: { fontSize: 12.5, color: colors.onSurfaceSecondary, marginTop: 4, lineHeight: 17 },
+  eyebrow: { ...typography.label, letterSpacing: 1.6, color: colors.onSurfaceSecondary },
+  title: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface, marginTop: 4 },
+  meta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 4 },
   editBtn: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: spacing.sm, paddingVertical: 6 },
-  editText: { color: colors.brandPrimary, fontSize: 13, fontWeight: "600" },
+  editText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.brandPrimary },
   genBtn: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, marginTop: spacing.xs },
-  genBtnText: { fontSize: 12, color: colors.onSurface, fontWeight: "600" },
+  genBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
 });
 
 const sheetStyles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
   card: { backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: spacing.xl, paddingBottom: spacing.xxxl, gap: spacing.md },
-  title: { fontSize: 18, fontWeight: "700", color: colors.onSurface },
-  body: { fontSize: 14, color: colors.onSurfaceSecondary },
+  title: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
+  body: { ...typography.small, color: colors.onSurfaceSecondary },
   fcCard: { padding: spacing.md, backgroundColor: colors.surfaceSecondary, borderRadius: 12 },
-  fcTitle: { fontSize: 14, color: colors.onSurface, fontWeight: "700" },
-  fcMeta: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
-  warning: { fontSize: 12, color: colors.onSurfaceSecondary, lineHeight: 18, fontStyle: "italic" },
+  fcTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  fcMeta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
+  warning: { ...typography.small, color: colors.onSurfaceSecondary,  fontStyle: "italic" },
   primary: { backgroundColor: colors.onSurface, paddingVertical: spacing.md, borderRadius: 999, alignItems: "center" },
-  primaryText: { color: colors.onSurfaceInverse, fontSize: 15, fontWeight: "700" },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
   secondary: { paddingVertical: spacing.md, borderRadius: 999, borderWidth: 1, borderColor: colors.border, alignItems: "center" },
-  secondaryText: { color: colors.onSurface, fontSize: 14, fontWeight: "600" },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
 });
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.surface },
   headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: spacing.md },
   headerActions: { flexDirection: "row", alignItems: "center", gap: spacing.lg },
-  edit: { color: colors.brandPrimary, fontSize: 15, fontWeight: "600" },
+  edit: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.brandPrimary },
   scroll: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  meta: { fontSize: 11, color: colors.onSurfaceTertiary, letterSpacing: 1.5, marginTop: spacing.md },
-  title: { fontFamily: fonts.displayBold, fontSize: 26, color: colors.onSurface, fontWeight: "700", marginTop: spacing.sm, lineHeight: 34 },
-  due: { color: colors.onSurfaceSecondary, fontSize: 13, marginTop: spacing.sm },
-  notes: { fontSize: 15, color: colors.onSurface, marginTop: spacing.lg, lineHeight: 24 },
+  meta: { ...typography.label, color: colors.onSurfaceTertiary, letterSpacing: 1.5, marginTop: spacing.md },
+  title: { ...typography.title, fontFamily: fonts.displayBold, color: colors.onSurface,  marginTop: spacing.sm },
+  due: { ...typography.small, color: colors.onSurfaceSecondary,  marginTop: spacing.sm },
+  notes: { ...typography.small, color: colors.onSurface, marginTop: spacing.lg },
   actionsRow: { flexDirection: "row", gap: spacing.md, marginTop: spacing.xl, flexWrap: "wrap" },
   actionBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: 999 },
-  actionText: { color: "#fff", fontWeight: "600", fontSize: 14 },
+  actionText: { ...typography.small, fontFamily: fonts.bodyBold, color: "#fff" },
 });

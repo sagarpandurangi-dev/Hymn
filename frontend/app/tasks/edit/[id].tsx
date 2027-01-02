@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -29,7 +30,7 @@ export default function EditTaskScreen() {
   }, [id]);
 
   if (loading || !initial) {
-    return <SafeAreaView style={s.safe}><View style={s.center}><ActivityIndicator color={colors.brandPrimary} /></View></SafeAreaView>;
+    return <SafeAreaView style={s.safe}><View style={s.center}><SkeletonScreen kind="detail" header={false} /></View></SafeAreaView>;
   }
   return (
     <TaskForm

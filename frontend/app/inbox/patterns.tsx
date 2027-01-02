@@ -1,10 +1,12 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api, ApiError, InboxPatternsResponse } from "@/src/lib/api";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
+import Tap from "@/src/components/ui/Tap";
 
 const asText = (v: any): string =>
   typeof v === "string" ? v : v?.text ?? v?.title ?? v?.summary ?? JSON.stringify(v);
@@ -84,16 +86,16 @@ export default function WeeklySummaryScreen() {
   return (
     <SafeAreaView style={s.safe} edges={["top"]}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="patterns-back"><Text style={s.cancel}>Back</Text></Pressable>
+        <Tap onPress={() => router.back()} hitSlop={12} testID="patterns-back"><Text style={s.cancel}>Back</Text></Tap>
         <Text style={s.headerTitle}>Weekly summary</Text>
         <View style={{ width: 56 }} />
       </View>
       {loading ? (
-        <View style={s.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={s.center}><SkeletonScreen kind="list" header={false} /></View>
       ) : (
         <ScrollView
           contentContainerStyle={[s.scroll, { gap: spacing.md }]}
-          refreshControl={<RefreshControl refreshing={pulling} onRefresh={async () => { setPulling(true); await load(); setPulling(false); }} tintColor={colors.brandPrimary} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={pulling} onRefresh={async () => { setPulling(true); await load(); setPulling(false); }} />}
         >
           {notFound ? (
             <Text style={styles.empty} testID="patterns-empty">Your first weekly summary arrives on your chosen day.</Text>
@@ -135,14 +137,14 @@ export default function WeeklySummaryScreen() {
 
           {error ? <Text style={s.errorText} testID="patterns-error">{error}</Text> : null}
 
-          <Pressable
+          <Tap
             style={[s.cta, { marginTop: spacing.md }, refreshingNow && s.ctaDisabled]}
             onPress={refreshNow}
             disabled={refreshingNow}
             testID="patterns-refresh-button"
           >
-            {refreshingNow ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={s.ctaText}>Refresh now</Text>}
-          </Pressable>
+            {refreshingNow ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onSurfaceInverse} /><Text style={s.ctaText}>Refreshing…</Text></View> : <Text style={s.ctaText}>Refresh now</Text>}
+          </Tap>
         </ScrollView>
       )}
     </SafeAreaView>
@@ -150,16 +152,16 @@ export default function WeeklySummaryScreen() {
 }
 
 const styles = StyleSheet.create({
-  empty: { fontSize: 14, color: colors.onSurfaceSecondary },
-  summary: { fontSize: 16, lineHeight: 23, color: colors.onSurface },
+  empty: { ...typography.small, color: colors.onSurfaceSecondary },
+  summary: { ...typography.body, color: colors.onSurface },
   card: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg, gap: spacing.xs },
-  cardTitle: { fontSize: 13, fontWeight: "600", color: colors.onSurface, marginBottom: spacing.xs },
-  bullet: { fontSize: 14, color: colors.onSurface, lineHeight: 20 },
+  cardTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface, marginBottom: spacing.xs },
+  bullet: { ...typography.small, color: colors.onSurface },
   countRow: { flexDirection: "row", gap: spacing.sm },
   countBox: { flex: 1, backgroundColor: colors.brandTertiary, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: "center" },
-  countValue: { fontSize: 20, fontWeight: "700", color: colors.onBrandTertiary },
-  countLabel: { fontSize: 11, color: colors.onBrandTertiary, marginTop: 2 },
+  countValue: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onBrandTertiary },
+  countLabel: { ...typography.small, color: colors.onBrandTertiary, marginTop: 2 },
   avoidedRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.xs },
-  avoidedText: { flex: 1, fontSize: 14, color: colors.onSurface },
-  avoidedMeta: { fontSize: 12, color: colors.onSurfaceSecondary },
+  avoidedText: { ...typography.small, flex: 1,  color: colors.onSurface },
+  avoidedMeta: { ...typography.small, color: colors.onSurfaceSecondary },
 });

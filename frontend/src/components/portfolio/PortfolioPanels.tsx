@@ -4,10 +4,11 @@
  * existing Portfolio APIs — nothing is buffered locally.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Alert, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { Alert, Modal, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 import {
   ACCOUNT_PRESET_BY_CODE,
   DAYS_OF_WEEK,
@@ -25,6 +26,7 @@ import {
 import TimeBlockEditor, { TimeBlockDraft } from "./TimeBlockEditor";
 import AccountEditor, { AccountDraft } from "./AccountEditor";
 import MoneyCommitmentEditor, { MoneyCommitmentDraft } from "./MoneyCommitmentEditor";
+import Tap from "@/src/components/ui/Tap";
 
 // ============================================================================
 // Delete confirmation modal — file-local, reused by every Portfolio delete
@@ -82,15 +84,15 @@ function DeleteConfirmationModal(props: DeleteConfirmationModalProps) {
             </Text>
           ) : null}
           <View style={styles.deleteModalActions}>
-            <Pressable
+            <Tap
               onPress={onCancel}
               disabled={busy}
               style={[styles.deleteModalCancel, busy && { opacity: 0.5 }]}
               testID={`${testIDPrefix}-cancel`}
             >
               <Text style={styles.deleteModalCancelText}>Cancel</Text>
-            </Pressable>
-            <Pressable
+            </Tap>
+            <Tap
               onPress={onConfirm}
               disabled={busy}
               style={[styles.deleteModalConfirm, busy && { opacity: 0.6 }]}
@@ -99,7 +101,7 @@ function DeleteConfirmationModal(props: DeleteConfirmationModalProps) {
               <Text style={styles.deleteModalConfirmText}>
                 {busy ? "Deleting…" : "Delete"}
               </Text>
-            </Pressable>
+            </Tap>
           </View>
         </View>
       </View>
@@ -330,7 +332,7 @@ export function WeeklyTimePortfolio({ onChanged }: { onChanged?: () => void }) {
   const totalAvailable = capacity?.days ? capacity.days.reduce((a: number, d: any) => a + d.available_minutes, 0) : 0;
   const fmtHrs = (min: number) => `${(min / 60).toFixed(1)} h`;
 
-  if (loading) return <ActivityIndicator color={colors.brandPrimary} style={{ marginTop: spacing.lg }} />;
+  if (loading) return <SkeletonScreen kind="cards" header={false} />;
 
   return (
     <View style={{ gap: spacing.md }}>
@@ -361,7 +363,7 @@ export function WeeklyTimePortfolio({ onChanged }: { onChanged?: () => void }) {
                   </Text>
                 )}
                 {hasBlocks && (
-                  <Pressable
+                  <Tap
                     onPress={() => openCopy(day)}
                     hitSlop={12}
                     testID={`day-copy-${dayId}`}
@@ -369,16 +371,16 @@ export function WeeklyTimePortfolio({ onChanged }: { onChanged?: () => void }) {
                   >
                     <Ionicons name="copy-outline" size={14} color={colors.onSurfaceSecondary} />
                     <Text style={styles.copyBtnText}>Copy to…</Text>
-                  </Pressable>
+                  </Tap>
                 )}
-                <Pressable
+                <Tap
                   onPress={() => openAdd(day)}
                   hitSlop={12}
                   testID={`day-add-${dayId}`}
                   style={styles.addBtn}
                 >
                   <Ionicons name="add" size={16} color={colors.onBrandPrimary} />
-                </Pressable>
+                </Tap>
               </View>
             </View>
             {carryInByDay[day].map((b) => (
@@ -392,7 +394,7 @@ export function WeeklyTimePortfolio({ onChanged }: { onChanged?: () => void }) {
               <View style={{ gap: spacing.xs }}>
                 {blocks.map((b) => (
                   <View key={b.id} style={styles.block} testID={`block-${b.id}`}>
-                    <Pressable
+                    <Tap
                       style={styles.blockBody}
                       onPress={() =>
                         openEdit(day, {
@@ -410,15 +412,15 @@ export function WeeklyTimePortfolio({ onChanged }: { onChanged?: () => void }) {
                       <Text style={styles.blockMeta}>
                         {b.start_time}–{b.end_time} · {TIME_CATEGORY_LABEL[b.commitment_type] || b.commitment_type} · {b.flexibility}
                       </Text>
-                    </Pressable>
-                    <Pressable
+                    </Tap>
+                    <Tap
                       onPress={() => deleteBlock(b.id, b.title)}
                       hitSlop={12}
                       style={styles.rowIconBtn}
                       testID={`block-delete-${b.id}`}
                     >
                       <Ionicons name="trash-outline" size={16} color={colors.error} />
-                    </Pressable>
+                    </Tap>
                   </View>
                 ))}
               </View>
@@ -454,9 +456,9 @@ export function WeeklyTimePortfolio({ onChanged }: { onChanged?: () => void }) {
               <Text style={styles.copyModalTitle}>
                 Copy {copySource ? DAY_LABELS[copySource] : ""} to…
               </Text>
-              <Pressable onPress={() => setCopyOpen(false)} hitSlop={12} testID="copy-close">
+              <Tap onPress={() => setCopyOpen(false)} hitSlop={12} testID="copy-close">
                 <Ionicons name="close" size={22} color={colors.onSurface} />
-              </Pressable>
+              </Tap>
             </View>
             <Text style={styles.copyModalBody}>
               Clones every block on {copySource ? DAY_LABELS[copySource] : "the source day"} onto the days you pick.
@@ -465,7 +467,7 @@ export function WeeklyTimePortfolio({ onChanged }: { onChanged?: () => void }) {
               {DAYS_OF_WEEK.filter((d) => d !== copySource).map((d) => {
                 const sel = copyTargets.includes(d);
                 return (
-                  <Pressable
+                  <Tap
                     key={d}
                     onPress={() =>
                       setCopyTargets((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]))
@@ -474,11 +476,11 @@ export function WeeklyTimePortfolio({ onChanged }: { onChanged?: () => void }) {
                     testID={`copy-day-${d}`}
                   >
                     <Text style={[styles.chipText, sel && styles.chipTextSel]}>{DAY_LABELS[d].slice(0, 3)}</Text>
-                  </Pressable>
+                  </Tap>
                 );
               })}
             </View>
-            <Pressable
+            <Tap
               onPress={runCopy}
               disabled={copyBusy || copyTargets.length === 0}
               style={[styles.copyCta, (copyBusy || copyTargets.length === 0) && { opacity: 0.5 }]}
@@ -487,7 +489,7 @@ export function WeeklyTimePortfolio({ onChanged }: { onChanged?: () => void }) {
               <Text style={styles.copyCtaText}>
                 {copyBusy ? "Copying…" : `Copy to ${copyTargets.length || "0"} day${copyTargets.length === 1 ? "" : "s"}`}
               </Text>
-            </Pressable>
+            </Tap>
           </View>
         </View>
       </Modal>
@@ -574,7 +576,7 @@ export function FinancialPositionPanel({ defaultCurrency, onChanged }: { default
 
   const multiCurrency = Object.keys(grouped).length > 1;
 
-  if (loading) return <ActivityIndicator color={colors.brandPrimary} style={{ marginTop: spacing.lg }} />;
+  if (loading) return <SkeletonScreen kind="cards" header={false} />;
 
   const isAsset = (t: string) => ACCOUNT_PRESET_BY_CODE[t]?.kind === "asset";
   const sumAssets = (rows: any[]) => rows.filter((a) => isAsset(a.account_type)).reduce((s, a) => s + Number(a.current_value || 0), 0);
@@ -582,14 +584,14 @@ export function FinancialPositionPanel({ defaultCurrency, onChanged }: { default
 
   return (
     <View style={{ gap: spacing.md }}>
-      <Pressable
+      <Tap
         style={styles.primaryBtn}
         onPress={() => { setEditorInitial(undefined); setEditorOpen(true); }}
         testID="account-add"
       >
         <Ionicons name="add" size={16} color={colors.onBrandPrimary} />
         <Text style={styles.primaryBtnText}>Add account</Text>
-      </Pressable>
+      </Tap>
 
       {items.length === 0 ? (
         <Text style={styles.empty}>Add at least one asset or liability.</Text>
@@ -615,7 +617,7 @@ export function FinancialPositionPanel({ defaultCurrency, onChanged }: { default
             <View style={{ gap: spacing.xs }}>
               {rows.map((a) => (
                 <View key={a.id} style={styles.acctRow} testID={`account-${a.id}`}>
-                  <Pressable
+                  <Tap
                     style={styles.rowBody}
                     onPress={() => { setEditorInitial({ id: a.id, account_type: a.account_type, name: a.name, currency: a.currency, current_value: a.current_value }); setEditorOpen(true); }}
                     testID={`account-edit-${a.id}`}
@@ -625,16 +627,16 @@ export function FinancialPositionPanel({ defaultCurrency, onChanged }: { default
                       {ACCOUNT_PRESET_BY_CODE[a.account_type]?.label || a.account_type}
                       {isAsset(a.account_type) ? " · Asset" : " · Liability"}
                     </Text>
-                  </Pressable>
+                  </Tap>
                   <Text style={styles.acctValue}>{formatMoney(a.current_value)}</Text>
-                  <Pressable
+                  <Tap
                     onPress={() => remove(a.id, a.name)}
                     hitSlop={12}
                     style={styles.rowIconBtn}
                     testID={`account-delete-${a.id}`}
                   >
                     <Ionicons name="trash-outline" size={16} color={colors.error} />
-                  </Pressable>
+                  </Tap>
                 </View>
               ))}
             </View>
@@ -755,7 +757,7 @@ export function MonthlyMoneyPanel({ defaultCurrency, onChanged }: { defaultCurre
 
   const multiCurrency = Object.keys(grouped).length > 1;
 
-  if (loading) return <ActivityIndicator color={colors.brandPrimary} style={{ marginTop: spacing.lg }} />;
+  if (loading) return <SkeletonScreen kind="cards" header={false} />;
 
   const groupLabel = (t: string) => {
     const p = MONEY_COMMITMENT_PRESETS.find((x) => x.commitment_type === t);
@@ -764,14 +766,14 @@ export function MonthlyMoneyPanel({ defaultCurrency, onChanged }: { defaultCurre
 
   return (
     <View style={{ gap: spacing.md }}>
-      <Pressable
+      <Tap
         style={styles.primaryBtn}
         onPress={() => { setEditorInitial(undefined); setEditorOpen(true); }}
         testID="money-add"
       >
         <Ionicons name="add" size={16} color={colors.onBrandPrimary} />
         <Text style={styles.primaryBtnText}>Add commitment</Text>
-      </Pressable>
+      </Tap>
 
       {items.length === 0 && <Text style={styles.empty}>Add at least one monthly commitment.</Text>}
 
@@ -798,7 +800,7 @@ export function MonthlyMoneyPanel({ defaultCurrency, onChanged }: { defaultCurre
             <View style={{ gap: spacing.xs, marginTop: spacing.sm }}>
               {rows.map((c) => (
                 <View key={c.id} style={styles.acctRow} testID={`money-${c.id}`}>
-                  <Pressable
+                  <Tap
                     style={styles.rowBody}
                     onPress={() => { setEditorInitial({
                       id: c.id, title: c.title, amount: c.amount, currency: c.currency,
@@ -809,16 +811,16 @@ export function MonthlyMoneyPanel({ defaultCurrency, onChanged }: { defaultCurre
                   >
                     <Text style={styles.acctName}>{c.title}</Text>
                     <Text style={styles.acctMeta}>{groupLabel(c.commitment_type)} · from {c.start_month}{c.end_month ? ` → ${c.end_month}` : ""}</Text>
-                  </Pressable>
+                  </Tap>
                   <Text style={styles.acctValue}>{formatMoney(c.amount)}</Text>
-                  <Pressable
+                  <Tap
                     onPress={() => remove(c.id, c.title)}
                     hitSlop={12}
                     style={styles.rowIconBtn}
                     testID={`money-delete-${c.id}`}
                   >
                     <Ionicons name="trash-outline" size={16} color={colors.error} />
-                  </Pressable>
+                  </Tap>
                 </View>
               ))}
             </View>
@@ -857,8 +859,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   weekTotalCell: { flex: 1 },
-  weekTotalLabel: { fontSize: 11, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
-  weekTotalValue: { fontSize: 20, color: colors.onSurface, fontWeight: "700", marginTop: 2 },
+  weekTotalLabel: { ...typography.small, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
+  weekTotalValue: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface,  marginTop: 2 },
   dayCard: {
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.md,
@@ -866,14 +868,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   dayHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  dayName: { fontSize: 15, color: colors.onSurface, fontWeight: "600" },
+  dayName: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
   dayHeaderRight: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  dayCapacity: { fontSize: 12, color: colors.onSurfaceSecondary },
+  dayCapacity: { ...typography.small, color: colors.onSurfaceSecondary },
   addBtn: {
     width: 26, height: 26, borderRadius: 13,
     backgroundColor: colors.brandPrimary, alignItems: "center", justifyContent: "center",
   },
-  empty: { fontSize: 13, color: colors.onSurfaceSecondary, fontStyle: "italic" },
+  empty: { ...typography.small, color: colors.onSurfaceSecondary, fontStyle: "italic" },
   block: {
     flexDirection: "row",
     alignItems: "center",
@@ -895,8 +897,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: colors.brandTertiary,
   },
-  blockTitle: { fontSize: 14, color: colors.onSurface, fontWeight: "500" },
-  blockMeta: { fontSize: 11, color: colors.onSurfaceSecondary, marginTop: 2 },
+  blockTitle: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  blockMeta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
   copyBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -906,7 +908,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.brandTertiary,
   },
-  copyBtnText: { fontSize: 11, color: colors.onBrandTertiary, fontWeight: "500" },
+  copyBtnText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onBrandTertiary },
   copyModalWrap: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.4)",
@@ -926,14 +928,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   copyModalTitle: {
-    fontSize: 16,
-    fontWeight: "700",
+    ...typography.body,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
   },
   copyModalBody: {
-    fontSize: 13,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
-    lineHeight: 18,
   },
   wrapRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   chip: {
@@ -943,7 +944,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandTertiary,
   },
   chipSel: { backgroundColor: colors.brandPrimary },
-  chipText: { fontSize: 13, color: colors.onBrandTertiary },
+  chipText: { ...typography.small, color: colors.onBrandTertiary },
   chipTextSel: { color: colors.onBrandPrimary, fontWeight: "600" },
   copyCta: {
     backgroundColor: colors.onSurface,
@@ -953,9 +954,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   copyCtaText: {
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurfaceInverse,
-    fontSize: 15,
-    fontWeight: "600",
   },
   primaryBtn: {
     flexDirection: "row",
@@ -967,9 +968,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignSelf: "flex-start",
   },
-  primaryBtnText: { color: colors.onBrandPrimary, fontSize: 14, fontWeight: "600" },
+  primaryBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
   notice: {
-    fontSize: 12,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
     backgroundColor: colors.brandTertiary,
     padding: spacing.md,
@@ -981,11 +982,11 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.sm,
   },
-  curTitle: { fontSize: 15, color: colors.onSurface, fontWeight: "700", letterSpacing: 0.5 },
+  curTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface,  letterSpacing: 0.5 },
   curTotals: { flexDirection: "row", gap: spacing.md, marginTop: spacing.xs },
   curTotalCell: { flex: 1 },
-  curTotalLabel: { fontSize: 11, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
-  curTotalValue: { fontSize: 16, color: colors.onSurface, fontWeight: "600", marginTop: 2 },
+  curTotalLabel: { ...typography.small, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
+  curTotalValue: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface,  marginTop: 2 },
   acctRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -995,18 +996,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.sm,
   },
-  acctName: { fontSize: 14, color: colors.onSurface, fontWeight: "500" },
-  acctMeta: { fontSize: 11, color: colors.onSurfaceSecondary, marginTop: 2 },
-  acctValue: { fontSize: 14, color: colors.onSurface, fontWeight: "600" },
+  acctName: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  acctMeta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
+  acctValue: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
   posGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.xs },
   posCell: { flexBasis: "48%" },
-  posLabel: { fontSize: 11, color: colors.onSurfaceSecondary },
-  posValue: { fontSize: 14, color: colors.onSurface, fontWeight: "600", marginTop: 2 },
-  posValueStrong: { fontSize: 16, color: colors.brandPrimary, fontWeight: "700", marginTop: 2 },
+  posLabel: { ...typography.small, color: colors.onSurfaceSecondary },
+  posValue: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface,  marginTop: 2 },
+  posValueStrong: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.brandPrimary,  marginTop: 2 },
   deleteModalError: {
-    fontSize: 13,
+    ...typography.small,
     color: colors.error,
-    lineHeight: 18,
   },
   deleteModalActions: {
     flexDirection: "row",
@@ -1021,9 +1021,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandTertiary,
   },
   deleteModalCancelText: {
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onBrandTertiary,
-    fontSize: 14,
-    fontWeight: "600",
   },
   deleteModalConfirm: {
     paddingVertical: spacing.sm,
@@ -1032,8 +1032,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.error,
   },
   deleteModalConfirmText: {
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onError,
-    fontSize: 14,
-    fontWeight: "700",
   },
 });

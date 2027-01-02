@@ -1,5 +1,6 @@
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { ActivityIndicator, Modal, StyleSheet, Text, View } from "react-native";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type Props = {
   visible: boolean;
@@ -27,10 +28,10 @@ export default function ConfirmModal({
           {message ? <Text style={styles.body}>{message}</Text> : null}
           {error ? <Text style={styles.err} testID={`${testID}-error`}>{error}</Text> : null}
           <View style={styles.row}>
-            <Pressable style={[styles.btn, styles.btnSecondary]} onPress={onCancel} disabled={busy} testID={`${testID}-cancel`}>
+            <Tap style={[styles.btn, styles.btnSecondary]} onPress={onCancel} disabled={busy} testID={`${testID}-cancel`}>
               <Text style={styles.btnSecondaryText}>{cancelLabel}</Text>
-            </Pressable>
-            <Pressable
+            </Tap>
+            <Tap
               style={[styles.btn, danger ? styles.btnDanger : styles.btnPrimary, busy && styles.btnDisabled]}
               onPress={onConfirm}
               disabled={busy}
@@ -41,7 +42,7 @@ export default function ConfirmModal({
               ) : (
                 <Text style={danger ? styles.btnDangerText : styles.btnPrimaryText}>{confirmLabel}</Text>
               )}
-            </Pressable>
+            </Tap>
           </View>
         </View>
       </View>
@@ -52,16 +53,16 @@ export default function ConfirmModal({
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(30,30,28,0.55)", alignItems: "center", justifyContent: "center", padding: spacing.xl },
   card: { width: "100%", maxWidth: 360, backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.xl },
-  title: { fontFamily: fonts.displayBold, fontSize: 20, color: colors.onSurface, fontWeight: "700", marginBottom: spacing.sm },
-  body: { fontSize: 14, color: colors.onSurfaceSecondary, lineHeight: 20 },
-  err: { color: colors.error, fontSize: 13, marginTop: spacing.md },
+  title: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface,  marginBottom: spacing.sm },
+  body: { ...typography.small, color: colors.onSurfaceSecondary },
+  err: { ...typography.small, color: colors.error,  marginTop: spacing.md },
   row: { flexDirection: "row", gap: spacing.md, marginTop: spacing.xl },
   btn: { flex: 1, paddingVertical: spacing.md + 2, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   btnSecondary: { backgroundColor: colors.surfaceSecondary },
-  btnSecondaryText: { color: colors.onSurface, fontSize: 15, fontWeight: "500" },
+  btnSecondaryText: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
   btnPrimary: { backgroundColor: colors.onSurface },
-  btnPrimaryText: { color: colors.onSurfaceInverse, fontSize: 15, fontWeight: "600" },
+  btnPrimaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
   btnDanger: { backgroundColor: colors.error },
-  btnDangerText: { color: colors.onError, fontSize: 15, fontWeight: "600" },
+  btnDangerText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onError },
   btnDisabled: { opacity: 0.7 },
 });

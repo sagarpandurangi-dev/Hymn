@@ -1,13 +1,8 @@
 import React from "react";
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Modal, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, spacing, radius, fonts } from "@/src/lib/theme";
+import { colors, spacing, radius, fonts, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export type DecompositionChoice = "decompose" | "skip";
 
@@ -54,7 +49,7 @@ export function PostCreationDecompositionModal({
             Would you like Hymn to break this into outcomes, tasks, dependencies and resource requirements now?
           </Text>
 
-          <Pressable
+          <Tap
             onPress={() => {
               if (disabled) return;
               onRememberChange(!remember);
@@ -70,25 +65,25 @@ export function PostCreationDecompositionModal({
               color={remember ? colors.brandPrimary : colors.onSurfaceSecondary}
             />
             <Text style={styles.rememberText}>Remember this choice</Text>
-          </Pressable>
+          </Tap>
 
           <View style={styles.actionsRow}>
-            <Pressable
+            <Tap
               onPress={() => onChoose("skip")}
               disabled={disabled}
               style={[styles.secondaryBtn, disabled && styles.btnDisabled]}
               testID="pcdm-skip"
             >
               <Text style={styles.secondaryBtnText}>Skip for now</Text>
-            </Pressable>
-            <Pressable
+            </Tap>
+            <Tap
               onPress={() => onChoose("decompose")}
               disabled={disabled}
               style={[styles.primaryBtn, disabled && styles.btnDisabled]}
               testID="pcdm-decompose"
             >
               <Text style={styles.primaryBtnText}>Break it down now</Text>
-            </Pressable>
+            </Tap>
           </View>
 
           {errorMessage ? (
@@ -118,10 +113,10 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.md,
   },
-  title: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface },
-  body: { fontFamily: fonts.body, fontSize: 14, color: colors.onSurfaceSecondary, lineHeight: 20 },
+  title: { ...typography.heading, color: colors.onSurface },
+  body: { ...typography.small, color: colors.onSurfaceSecondary },
   rememberRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xs },
-  rememberText: { fontFamily: fonts.body, fontSize: 13, color: colors.onSurface },
+  rememberText: { ...typography.small, color: colors.onSurface },
   actionsRow: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.sm },
   primaryBtn: {
     flex: 1,
@@ -130,7 +125,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: "center",
   },
-  primaryBtnText: { color: colors.onBrandPrimary, fontFamily: fonts.displayBold, fontSize: 14 },
+  primaryBtnText: { ...typography.small, color: colors.onBrandPrimary },
   secondaryBtn: {
     flex: 1,
     paddingVertical: spacing.md,
@@ -139,11 +134,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderStrong,
   },
-  secondaryBtnText: { color: colors.onSurface, fontFamily: fonts.body, fontSize: 14 },
+  secondaryBtnText: { ...typography.small, color: colors.onSurface },
   btnDisabled: { opacity: 0.5 },
   errorText: {
-    fontFamily: fonts.body,
-    fontSize: 12,
+    ...typography.small,
     color: colors.error,
     marginTop: spacing.xs,
     textAlign: "center",

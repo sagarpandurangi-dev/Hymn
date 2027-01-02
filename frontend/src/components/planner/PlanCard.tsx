@@ -4,12 +4,14 @@
  * refreshed plan via onChanged.
  */
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { statusWords } from "@/src/lib/format";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
 import { api, ApiError } from "@/src/lib/api";
 import { formatINR } from "@/src/lib/finance/format";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export const VERDICTS: Record<string, { label: string; bg: string; fg: string }> = {
   fits_now: { label: "Fits now", bg: colors.brandTertiary, fg: colors.success },
@@ -101,9 +103,9 @@ function Requirement({ plan, r, onChanged }: { plan: any; r: any; onChanged: (p:
             <View key={i} style={styles.slot} testID={`plan-slot-${r.id}-${i}`}>
               <Text style={styles.slotText}>{niceDate(s.date)} · {s.start}{s.end ? `–${s.end}` : ""} · {mins(minutes)}</Text>
               {s.booked ? <Text style={styles.sub}>Booked</Text> : (
-                <Pressable style={styles.smallBtn} disabled={!!busy} onPress={() => act(tag, () => api.bookLifePlanSlot(plan.id, { requirement_id: r.id, date: s.date, start: s.start, minutes }))} testID={`plan-book-${r.id}-${i}`}>
+                <Tap style={styles.smallBtn} disabled={!!busy} onPress={() => act(tag, () => api.bookLifePlanSlot(plan.id, { requirement_id: r.id, date: s.date, start: s.start, minutes }))} testID={`plan-book-${r.id}-${i}`}>
                   {busy === tag ? <ActivityIndicator size="small" color={colors.onBrandPrimary} /> : <Text style={styles.smallBtnText}>Book</Text>}
-                </Pressable>
+                </Tap>
               )}
             </View>
           );
@@ -117,9 +119,9 @@ function Requirement({ plan, r, onChanged }: { plan: any; r: any; onChanged: (p:
         {opts.map((o) => {
           const on = r.answer === o.code;
           return (
-            <Pressable key={o.code} style={[styles.answer, on && styles.answerOn]} disabled={!!busy} onPress={() => act(o.code, () => api.answerLifePlanRequirement(plan.id, r.id, o.code))} testID={`plan-answer-${o.code}-${r.id}`}>
+            <Tap key={o.code} style={[styles.answer, on && styles.answerOn]} disabled={!!busy} onPress={() => act(o.code, () => api.answerLifePlanRequirement(plan.id, r.id, o.code))} testID={`plan-answer-${o.code}-${r.id}`}>
               {busy === o.code ? <ActivityIndicator size="small" color={colors.onSurface} /> : <Text style={[styles.answerText, on && styles.answerTextOn]}>{o.label}</Text>}
-            </Pressable>
+            </Tap>
           );
         })}
       </View>
@@ -159,7 +161,7 @@ export default function PlanCard({ plan, onChanged, footer }: { plan: any; onCha
       <View style={styles.metaRow}>
         {plan.target_date ? <Text style={styles.sub}>By {niceDate(plan.target_date)}</Text> : null}
         <VerdictBadge verdict={plan.verdict} />
-        {plan.status && plan.status !== "draft" ? <Text style={styles.sub}>· {plan.status}</Text> : null}
+        {plan.status && plan.status !== "draft" ? <Text style={styles.sub}>· {statusWords(plan.status)}</Text> : null}
       </View>
 
       <Text style={styles.section}>What must go right</Text>
@@ -187,32 +189,32 @@ export default function PlanCard({ plan, onChanged, footer }: { plan: any; onCha
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
-  title: { fontSize: 18, fontWeight: "700", color: colors.onSurface },
+  title: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   metaRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
-  badgeText: { fontSize: 12, fontWeight: "700" },
-  section: { fontSize: 13, fontWeight: "700", color: colors.onSurfaceSecondary, marginTop: spacing.md, letterSpacing: 0.4 },
+  badgeText: { ...typography.small, fontFamily: fonts.bodyBold },
+  section: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurfaceSecondary, marginTop: spacing.md, letterSpacing: 0.4 },
   req: { backgroundColor: colors.surface, borderRadius: radius.sm, padding: spacing.md, gap: spacing.sm },
   reqHead: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm },
-  area: { fontSize: 11, fontWeight: "700", color: colors.onSurfaceTertiary, letterSpacing: 0.6 },
-  what: { fontSize: 15, fontWeight: "600", color: colors.onSurface },
+  area: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurfaceTertiary, letterSpacing: 0.6 },
+  what: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
   tick: { flexDirection: "row", alignItems: "center", gap: 4 },
-  tickText: { fontSize: 12, color: colors.success },
+  tickText: { ...typography.small, color: colors.success },
   facts: { flexDirection: "row", flexWrap: "wrap", rowGap: spacing.sm },
   fact: { width: "50%" },
-  factK: { fontSize: 12, color: colors.onSurfaceTertiary },
-  factV: { fontSize: 14, fontWeight: "600", color: colors.onSurface },
-  sub: { fontSize: 13, color: colors.onSurfaceSecondary, lineHeight: 18 },
+  factK: { ...typography.small, color: colors.onSurfaceTertiary },
+  factV: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  sub: { ...typography.small, color: colors.onSurfaceSecondary },
   label: { fontWeight: "700", color: colors.onSurfaceSecondary },
-  likely: { fontSize: 12, fontWeight: "700", color: colors.warning, textTransform: "capitalize" },
+  likely: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.warning, textTransform: "capitalize" },
   slot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
-  slotText: { flex: 1, fontSize: 14, color: colors.onSurface },
+  slotText: { ...typography.small, flex: 1,  color: colors.onSurface },
   smallBtn: { minHeight: 36, minWidth: 64, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.brandPrimary, alignItems: "center", justifyContent: "center" },
-  smallBtnText: { color: colors.onBrandPrimary, fontWeight: "700", fontSize: 13 },
+  smallBtnText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary },
   answerRow: { flexDirection: "row", gap: spacing.sm },
   answer: { flex: 1, minHeight: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.borderStrong, alignItems: "center", justifyContent: "center" },
   answerOn: { backgroundColor: colors.onSurface, borderColor: colors.onSurface },
-  answerText: { fontSize: 14, fontWeight: "600", color: colors.onSurface },
+  answerText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
   answerTextOn: { color: colors.surface },
-  error: { fontSize: 13, color: colors.error },
+  error: { ...typography.small, color: colors.error },
 });

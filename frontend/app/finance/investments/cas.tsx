@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -13,6 +13,8 @@ import { FoldCard, FoldRow, FoldSectionHeader, foldPageStyle } from "@/src/compo
 import { reportMoney } from "@/src/components/finance/ReportBits";
 import { dateLabel } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const HOW_TO = [
   "Mutual funds: request a Consolidated Account Statement on the CAMS or KFintech website (detailed, with transactions); the password is the one you set.",
@@ -137,10 +139,10 @@ export default function CasImportScreen() {
                   </FoldCard>
                   <FoldCard style={{ marginTop: financeSpace.lg }}>
                     <View style={styles.pad}>
-                      <Pressable style={styles.secondary} onPress={choose} disabled={!!busy} testID="cas-pick-pdf">
+                      <Tap style={styles.secondary} onPress={choose} disabled={!!busy} testID="cas-pick-pdf">
                         <Ionicons name="document-attach-outline" size={18} color={financeColors.ink} />
                         <Text style={styles.secondaryText}>{file ? "PDF chosen — change" : "Choose PDF"}</Text>
-                      </Pressable>
+                      </Tap>
                       <TextInput
                         style={styles.input}
                         value={password}
@@ -152,9 +154,9 @@ export default function CasImportScreen() {
                         autoCorrect={false}
                         testID="cas-password"
                       />
-                      <Pressable style={[styles.primary, (!file || !password || !!busy) && { opacity: 0.45 }]} onPress={read} disabled={!file || !password || !!busy} testID="cas-read">
+                      <Tap style={[styles.primary, (!file || !password || !!busy) && { opacity: 0.45 }]} onPress={read} disabled={!file || !password || !!busy} testID="cas-read">
                         {busy === "reading" ? <ActivityIndicator color={financeColors.card} /> : <Text style={styles.primaryText}>Read statement</Text>}
-                      </Pressable>
+                      </Tap>
                       {busy === "reading" ? <Text style={styles.body} testID="cas-reading">Reading your statement… this can take a few seconds.</Text> : null}
                     </View>
                   </FoldCard>
@@ -176,12 +178,12 @@ export default function CasImportScreen() {
                       onChange={(id, c) => setChoices({ ...choices, [id]: c })}
                     />
                   ) : null}
-                  <Pressable style={[styles.primary, (!!busy || preview.already_applied) && { opacity: 0.45 }]} onPress={apply} disabled={!!busy || !!preview.already_applied} testID="cas-apply">
+                  <Tap style={[styles.primary, (!!busy || preview.already_applied) && { opacity: 0.45 }]} onPress={apply} disabled={!!busy || !!preview.already_applied} testID="cas-apply">
                     {busy === "applying" ? <ActivityIndicator color={financeColors.card} /> : <Text style={styles.primaryText}>Add to my money book</Text>}
-                  </Pressable>
-                  <Pressable style={styles.link} onPress={() => setPreview(null)} disabled={!!busy} testID="cas-back">
+                  </Tap>
+                  <Tap style={styles.link} onPress={() => setPreview(null)} disabled={!!busy} testID="cas-back">
                     <Text style={styles.linkText}>Choose a different statement</Text>
-                  </Pressable>
+                  </Tap>
                 </View>
               )}
               {error ? <Text style={styles.error} testID="cas-error">{error}</Text> : null}
@@ -217,18 +219,18 @@ export default function CasImportScreen() {
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.lg, paddingBottom: financeSpace.xxxl * 2 },
   pad: { padding: financeSpace.lg, gap: financeSpace.sm },
-  h: { fontSize: 16, fontWeight: "700", color: financeColors.ink },
-  body: { fontSize: 14, lineHeight: 20, color: financeColors.inkMuted },
-  bullet: { fontSize: 14, color: financeColors.ink },
-  input: { minHeight: 48, borderWidth: 1, borderColor: financeColors.divider, borderRadius: 10, paddingHorizontal: financeSpace.md, fontSize: 15, color: financeColors.ink },
+  h: { ...typography.body, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  body: { ...typography.small, color: financeColors.inkMuted },
+  bullet: { ...typography.small, color: financeColors.ink },
+  input: { ...typography.small, minHeight: 48, borderWidth: 1, borderColor: financeColors.divider, borderRadius: 10, paddingHorizontal: financeSpace.md,  color: financeColors.ink },
   primary: { minHeight: 50, borderRadius: 999, backgroundColor: financeColors.ink, alignItems: "center", justifyContent: "center" },
-  primaryText: { color: financeColors.card, fontSize: 15, fontWeight: "700" },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.card },
   secondary: { minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: financeColors.divider, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  secondaryText: { fontSize: 15, fontWeight: "600", color: financeColors.ink },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   notice: { flexDirection: "row", gap: 8, alignItems: "center", padding: financeSpace.md, borderRadius: 10, backgroundColor: financeColors.card, borderWidth: 1, borderColor: financeColors.divider },
-  noticeText: { flex: 1, fontSize: 14, color: financeColors.ink },
+  noticeText: { ...typography.small, flex: 1,  color: financeColors.ink },
   link: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  linkText: { fontSize: 14, fontWeight: "600", color: financeColors.inkMuted },
-  error: { fontSize: 13, color: financeColors.negative, marginTop: financeSpace.md },
-  pastTotal: { fontSize: 14, fontWeight: "700", color: financeColors.ink },
+  linkText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.inkMuted },
+  error: { ...typography.small, color: financeColors.negative, marginTop: financeSpace.md },
+  pastTotal: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
 });

@@ -1,13 +1,16 @@
 import { Stack, useNavigationContainerRef, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import { useFonts } from "expo-font";
 import { useEffect } from "react";
 import { LogBox, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { useIconFonts } from "@/src/hooks/use-icon-fonts";
+import { colors } from "@/src/lib/theme";
 import { AuthProvider, useAuth } from "@/src/lib/AuthContext";
 import { useNotificationTapNavigation } from "@/src/lib/push";
 import ToastHost from "@/src/components/ToastHost";
+import PremiumHost from "@/src/components/PremiumHost";
 import AppBottomNavigation, {
   type MainTabName,
 } from "@/src/components/AppBottomNavigation";
@@ -111,45 +114,52 @@ function AuthenticatedAppShell() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#FBFBF9" }}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#FBFBF9" } }}>
+    <View style={{ flex: 1, backgroundColor: colors.surface }}>
+      <Stack screenOptions={{ headerShown: false, animation: "slide_from_right", contentStyle: { backgroundColor: colors.surface } }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="checkin/goal" options={{ presentation: "modal" }} />
-        <Stack.Screen name="checkin/project" options={{ presentation: "modal" }} />
-        <Stack.Screen name="checkin/life" options={{ presentation: "modal" }} />
+        <Stack.Screen name="checkin/goal" options={SHEET} />
+        <Stack.Screen name="checkin/project" options={SHEET} />
+        <Stack.Screen name="checkin/life" options={SHEET} />
         <Stack.Screen name="checkin/[id]" />
         <Stack.Screen name="checkin/edit/[id]" />
         <Stack.Screen name="domains/index" />
-        <Stack.Screen name="domains/add" options={{ presentation: "modal" }} />
-        <Stack.Screen name="domains/edit/[id]" options={{ presentation: "modal" }} />
+        <Stack.Screen name="domains/add" options={SHEET} />
+        <Stack.Screen name="domains/edit/[id]" options={SHEET} />
         <Stack.Screen name="goals/index" />
-        <Stack.Screen name="goals/add" options={{ presentation: "modal" }} />
+        <Stack.Screen name="goals/add" options={SHEET} />
         <Stack.Screen name="goals/[id]" />
         <Stack.Screen name="goals/edit/[id]" />
         <Stack.Screen name="projects/index" />
-        <Stack.Screen name="projects/add" options={{ presentation: "modal" }} />
+        <Stack.Screen name="projects/add" options={SHEET} />
         <Stack.Screen name="projects/[id]" />
         <Stack.Screen name="projects/edit/[id]" />
         <Stack.Screen name="tasks/index" />
-        <Stack.Screen name="tasks/add" options={{ presentation: "modal" }} />
+        <Stack.Screen name="tasks/add" options={SHEET} />
         <Stack.Screen name="tasks/[id]" />
         <Stack.Screen name="tasks/edit/[id]" />
-        <Stack.Screen name="expected-outcomes/add" options={{ presentation: "modal" }} />
-        <Stack.Screen name="expected-outcomes/edit/[id]" options={{ presentation: "modal" }} />
+        <Stack.Screen name="expected-outcomes/add" options={SHEET} />
+        <Stack.Screen name="expected-outcomes/edit/[id]" options={SHEET} />
         <Stack.Screen name="settings/overlay" />
         <Stack.Screen name="settings/decomposition" />
         <Stack.Screen name="me" />
         <Stack.Screen name="portfolio/setup" options={{ gestureEnabled: false }} />
         <Stack.Screen name="portfolio/index" />
+        <Stack.Screen name="life/family/edit" options={SHEET} />
+        <Stack.Screen name="life/family/moment" options={SHEET} />
+        <Stack.Screen name="life/health/food/add" options={SHEET} />
+        <Stack.Screen name="life/health/habits/new" options={SHEET} />
+        <Stack.Screen name="finance/things/new" options={SHEET} />
+        <Stack.Screen name="finance/family/add-item" options={SHEET} />
         <Stack.Screen name="goals/merge" options={{ presentation: "modal", gestureEnabled: false }} />
       </Stack>
       <ToastHost />
+      <PremiumHost />
 
       {showRootBottomNavigation ? (
         <AppBottomNavigation
-          activeRouteName={seg0 === "life" ? "life" : null}
+          activeRouteName={seg0 === "life" ? "life" : seg0 === "my-week" ? "week" : null}
           onSelectTab={selectRootTab}
         />
       ) : null}
@@ -157,14 +167,26 @@ function AuthenticatedAppShell() {
   );
 }
 
+const SHEET = { presentation: "formSheet" as const, sheetAllowedDetents: [0.92], sheetCornerRadius: 18, sheetGrabberVisible: true, contentStyle: { backgroundColor: colors.surface } };
+
 export default function RootLayout() {
-  const [loaded, error] = useIconFonts();
+  const [iconsLoaded, iconsError] = useIconFonts();
+  const [textLoaded, textError] = useFonts({
+    Outfit_400Regular: require("../assets/fonts/Outfit_400Regular.ttf"),
+    Outfit_500Medium: require("../assets/fonts/Outfit_500Medium.ttf"),
+    Outfit_600SemiBold: require("../assets/fonts/Outfit_600SemiBold.ttf"),
+    Figtree_400Regular: require("../assets/fonts/Figtree_400Regular.ttf"),
+    Figtree_500Medium: require("../assets/fonts/Figtree_500Medium.ttf"),
+    Figtree_600SemiBold: require("../assets/fonts/Figtree_600SemiBold.ttf"),
+  });
+  const ready = (iconsLoaded || iconsError) && (textLoaded || textError);
 
+  // Keep the splash screen until the fonts are in.
   useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync();
-  }, [loaded, error]);
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
 
-  if (!loaded && !error) return null;
+  if (!ready) return null;
 
   return (
     <SafeAreaProvider>

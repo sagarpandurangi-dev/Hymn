@@ -1,17 +1,7 @@
 import { useMemo, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import CurrencyPickerModal from "./CurrencyPickerModal";
 import DateTimeField from "@/src/components/DateTimeField";
 import {
@@ -19,6 +9,7 @@ import {
   MoneyCommitmentPreset,
   localMonthISO,
 } from "@/src/lib/portfolio/constants";
+import Tap from "@/src/components/ui/Tap";
 
 export type MoneyCommitmentDraft = {
   id?: string;
@@ -125,9 +116,9 @@ export default function MoneyCommitmentEditor({ visible, initial, defaultCurrenc
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={styles.wrap}>
         <View style={styles.header}>
-          <Pressable onPress={onClose} hitSlop={12} testID="money-editor-close">
+          <Tap onPress={onClose} hitSlop={12} testID="money-editor-close">
             <Ionicons name="close" size={22} color={colors.onSurface} />
-          </Pressable>
+          </Tap>
           <Text style={styles.title}>{initial ? "Edit commitment" : "Add commitment"}</Text>
           <View style={{ width: 22 }} />
         </View>
@@ -140,14 +131,14 @@ export default function MoneyCommitmentEditor({ visible, initial, defaultCurrenc
                   {grouped[groupName].map((p) => {
                     const sel = presetLabel === p.label;
                     return (
-                      <Pressable
+                      <Tap
                         key={p.label}
                         onPress={() => setPresetLabel(p.label)}
                         style={[styles.chip, sel && styles.chipSel]}
                         testID={`money-preset-${p.commitment_type}-${p.label.replace(/\W+/g, "-").toLowerCase()}`}
                       >
                         <Text style={[styles.chipText, sel && styles.chipTextSel]}>{p.label}</Text>
-                      </Pressable>
+                      </Tap>
                     );
                   })}
                 </View>
@@ -179,13 +170,13 @@ export default function MoneyCommitmentEditor({ visible, initial, defaultCurrenc
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.label}>Currency</Text>
-                <Pressable
+                <Tap
                   onPress={() => setPickerOpen(true)}
                   style={styles.input}
                   testID="money-editor-currency"
                 >
-                  <Text style={{ fontSize: 15, color: colors.onSurface }}>{currency}</Text>
-                </Pressable>
+                  <Text style={{ ...typography.small, color: colors.onSurface }}>{currency}</Text>
+                </Tap>
               </View>
             </View>
 
@@ -203,14 +194,14 @@ export default function MoneyCommitmentEditor({ visible, initial, defaultCurrenc
             {error && <Text style={styles.error} testID="money-editor-error">{error}</Text>}
           </ScrollView>
           <View style={styles.footer}>
-            <Pressable
+            <Tap
               style={[styles.cta, saving && { opacity: 0.5 }]}
               onPress={submit}
               disabled={saving}
               testID="money-editor-save"
             >
               <Text style={styles.ctaText}>{saving ? "Saving…" : "Save commitment"}</Text>
-            </Pressable>
+            </Tap>
           </View>
         </KeyboardAvoidingView>
 
@@ -231,13 +222,14 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingHorizontal: spacing.xl, paddingTop: spacing.xxxl, paddingBottom: spacing.md,
   },
-  title: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.onSurface, fontWeight: "700" },
+  title: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
   scroll: { padding: spacing.xl, gap: spacing.sm, paddingBottom: spacing.xxxl },
-  section: { marginTop: spacing.md, fontSize: 12, color: colors.onSurfaceSecondary, letterSpacing: 1, fontWeight: "600", marginBottom: spacing.xs },
-  label: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
+  section: { ...typography.label, marginTop: spacing.md,  color: colors.onSurfaceSecondary, letterSpacing: 1,  marginBottom: spacing.xs },
+  label: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
   input: {
+    ...typography.small,
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.sm,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, fontSize: 15, color: colors.onSurface,
+    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,  color: colors.onSurface,
     justifyContent: "center",
   },
   wrapRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
@@ -246,13 +238,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandTertiary,
   },
   chipSel: { backgroundColor: colors.brandPrimary },
-  chipText: { fontSize: 13, color: colors.onBrandTertiary },
+  chipText: { ...typography.small, color: colors.onBrandTertiary },
   chipTextSel: { color: colors.onBrandPrimary, fontWeight: "600" },
-  error: { color: colors.error, fontSize: 13, marginTop: spacing.md },
+  error: { ...typography.small, color: colors.error,  marginTop: spacing.md },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xl, paddingTop: spacing.sm },
   cta: {
     backgroundColor: colors.onSurface, paddingVertical: spacing.lg,
     borderRadius: radius.pill, alignItems: "center",
   },
-  ctaText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  ctaText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
 });

@@ -1,18 +1,12 @@
 import { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { api } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type RequiredCheckin = {
   goal_id: string;
@@ -68,23 +62,23 @@ export default function CheckInsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="check-ins-back">
+        <Tap onPress={() => router.back()} hitSlop={12} testID="check-ins-back">
           <Ionicons name="chevron-back" size={22} color={colors.onSurface} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Required Check-ins</Text>
+        </Tap>
+        <Text style={styles.headerTitle}>Check-ins due</Text>
         <View style={{ width: 22 }} />
       </View>
 
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brandPrimary} />
+          <RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={onRefresh} />
         }
         testID="check-ins-screen"
       >
         {loading ? (
           <View style={styles.center} testID="check-ins-loading">
-            <ActivityIndicator color={colors.brandPrimary} />
+            <SkeletonScreen kind="list" header={false} />
           </View>
         ) : items.length === 0 ? (
           <View style={styles.center} testID="check-ins-empty">
@@ -95,7 +89,7 @@ export default function CheckInsScreen() {
         ) : (
           <View style={styles.list}>
             {items.map((r) => (
-              <Pressable
+              <Tap
                 key={r.goal_id}
                 style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
                 onPress={() =>
@@ -112,7 +106,7 @@ export default function CheckInsScreen() {
                   </View>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.onSurfaceTertiary} />
-              </Pressable>
+              </Tap>
             ))}
           </View>
         )}
@@ -130,7 +124,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
   },
-  headerTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: colors.onSurface, fontWeight: "700" },
+  headerTitle: { ...typography.heading, fontFamily: fonts.displayBold, color: colors.onSurface },
   scroll: {
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xxxl,
@@ -143,8 +137,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxxl,
     gap: spacing.sm,
   },
-  emptyTitle: { fontSize: 16, color: colors.onSurface, fontWeight: "600", marginTop: spacing.sm },
-  emptyBody: { fontSize: 13, color: colors.onSurfaceSecondary },
+  emptyTitle: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface,  marginTop: spacing.sm },
+  emptyBody: { ...typography.small, color: colors.onSurfaceSecondary },
   list: { gap: spacing.md },
   card: {
     backgroundColor: colors.surfaceSecondary,
@@ -156,9 +150,9 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   cardBody: { flex: 1, gap: spacing.xs },
-  goalTitle: { fontSize: 15, color: colors.onSurface, fontWeight: "600" },
+  goalTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface },
   metaRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  metaDomain: { fontSize: 12, color: colors.onSurfaceSecondary },
-  metaDot: { fontSize: 12, color: colors.onSurfaceTertiary },
-  metaCadence: { fontSize: 12, color: colors.onSurfaceSecondary, textTransform: "capitalize" },
+  metaDomain: { ...typography.small, color: colors.onSurfaceSecondary },
+  metaDot: { ...typography.small, color: colors.onSurfaceTertiary },
+  metaCadence: { ...typography.small, color: colors.onSurfaceSecondary, textTransform: "capitalize" },
 });

@@ -4,7 +4,7 @@
  */
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography, fonts } from "@/src/lib/theme";
 
 function Inline({ text, style }: { text: string; style?: any }) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
@@ -54,10 +54,10 @@ export default function SimpleMarkdown({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  p: { fontSize: 15, lineHeight: 22, color: colors.onSurface },
+  p: { ...typography.small, color: colors.onSurface },
   bold: { fontWeight: "700" },
-  muted: { color: colors.onSurfaceSecondary, fontSize: 14 },
-  h: { fontSize: 16, fontWeight: "700", marginTop: spacing.xs },
+  muted: { ...typography.small, color: colors.onSurfaceSecondary },
+  h: { ...typography.body, fontFamily: fonts.bodyBold, marginTop: spacing.xs },
   li: { flexDirection: "row", gap: spacing.sm, marginTop: 2 },
   tableRow: { borderLeftWidth: 2, borderLeftColor: colors.brandTertiary, paddingLeft: spacing.md, marginVertical: 4, gap: 2 },
 });

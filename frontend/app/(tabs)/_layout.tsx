@@ -19,6 +19,9 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        // Tab switches cross-fade in 150 ms.
+        animation: "fade",
+        transitionSpec: { animation: "timing", config: { duration: 150 } },
       }}
       tabBar={(props) => (
         <AppBottomNavigation

@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 
@@ -9,6 +10,7 @@ import { FoldCard, foldPageStyle } from "@/src/components/finance/foldUi";
 import { StatementHeading, StatementLine, amountOf, firstBlock, labelOf, linesOf, reportMoney } from "@/src/components/finance/ReportBits";
 import { dateLabel } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 /** Statement of Net Worth — old side-by-side format; stacks (left first) on narrow screens. */
 export default function NetWorthStatement() {
@@ -73,10 +75,10 @@ export default function NetWorthStatement() {
   return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Net worth" subtitle="What you own and what you owe" />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="cards" header={false} /> : (
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
         >
           {error ? <Text style={styles.error} testID="nw-error">{error}</Text> : null}
           {data ? (
@@ -93,9 +95,9 @@ export default function NetWorthStatement() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.lg, paddingBottom: financeSpace.xxxl * 2 },
-  title: { fontSize: 15, fontWeight: "700", color: financeColors.ink, marginBottom: financeSpace.md, textAlign: "center" },
+  title: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink, marginBottom: financeSpace.md, textAlign: "center" },
   row: { flexDirection: "row", gap: financeSpace.lg, alignItems: "stretch" },
   col: { flex: 1, justifyContent: "space-between" },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.lg },
-  error: { fontSize: 13, color: financeColors.negative, marginBottom: financeSpace.md },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.lg },
+  error: { ...typography.small, color: financeColors.negative, marginBottom: financeSpace.md },
 });

@@ -1,9 +1,11 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { FoldCard } from "@/src/components/finance/foldUi";
 import { reportMoney } from "@/src/components/finance/ReportBits";
 import { lineKey } from "@/src/components/finance/CasPreviewCard";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export type AccountChoice = { mode: "same"; lineKey: string | null } | { mode: "replaces" } | { mode: "other" };
 
@@ -23,9 +25,9 @@ export default function CasAccountLinker({ accounts, lines, choices, onChange }:
         const id = String(a.id);
         const c = choices[id] ?? { mode: "other" };
         const chip = (label: string, on: boolean, press: () => void, testID: string) => (
-          <Pressable key={testID} onPress={press} style={[styles.chip, on && styles.chipOn]} testID={testID}>
+          <Tap key={testID} onPress={press} style={[styles.chip, on && styles.chipOn]} testID={testID}>
             <Text style={[styles.chipText, on && styles.chipTextOn]}>{label}</Text>
-          </Pressable>
+          </Tap>
         );
         return (
           <FoldCard key={id} testID={`cas-account-${id}`}>
@@ -65,13 +67,13 @@ export function toApplyPayload(choices: Record<string, AccountChoice>) {
 }
 
 const styles = StyleSheet.create({
-  q: { fontSize: 15, fontWeight: "700", color: financeColors.ink },
+  q: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   card: { padding: financeSpace.lg, gap: financeSpace.sm },
-  name: { fontSize: 14, fontWeight: "700", color: financeColors.ink },
-  meta: { fontSize: 12, color: financeColors.inkMuted },
+  name: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  meta: { ...typography.small, color: financeColors.inkMuted },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: financeSpace.sm },
   chip: { minHeight: 40, paddingHorizontal: financeSpace.md, borderRadius: 999, borderWidth: 1, borderColor: financeColors.divider, justifyContent: "center" },
   chipOn: { backgroundColor: financeColors.ink, borderColor: financeColors.ink },
-  chipText: { fontSize: 13, color: financeColors.ink },
+  chipText: { ...typography.small, color: financeColors.ink },
   chipTextOn: { color: financeColors.card, fontWeight: "700" },
 });

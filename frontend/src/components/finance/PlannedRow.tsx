@@ -1,11 +1,13 @@
 import { useRef } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import ReanimatedSwipeable, { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import { PlannedItem } from "@/src/lib/api";
 import { FoldAmount, FoldPill, FoldRow } from "@/src/components/finance/foldUi";
 import { financeColors, financeType } from "@/src/lib/finance/theme";
 import { plannedMoney, plannedSigned, plannedWhen } from "@/src/components/finance/PlannedItemForm";
+import { typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const num = (v: unknown) => {
   const n = Number(v ?? 0);
@@ -81,21 +83,21 @@ export function SwipeablePlannedRow({ item, first, onPress, onDone, onCancel, on
   const actions = () => (
     <View style={styles.actions}>
       {item.status !== "done" ? (
-        <Pressable style={[styles.action, { backgroundColor: financeColors.positive }]} onPress={act(onDone)} testID={`planned-swipe-done-${item.id}`}>
+        <Tap style={[styles.action, { backgroundColor: financeColors.positive }]} onPress={act(onDone)} testID={`planned-swipe-done-${item.id}`}>
           <Ionicons name="checkmark" size={18} color={financeColors.card} />
           <Text style={styles.actionText}>Done</Text>
-        </Pressable>
+        </Tap>
       ) : null}
       {item.status !== "cancelled" ? (
-        <Pressable style={[styles.action, { backgroundColor: financeColors.inkMuted }]} onPress={act(onCancel)} testID={`planned-swipe-cancel-${item.id}`}>
+        <Tap style={[styles.action, { backgroundColor: financeColors.inkMuted }]} onPress={act(onCancel)} testID={`planned-swipe-cancel-${item.id}`}>
           <Ionicons name="close" size={18} color={financeColors.card} />
           <Text style={styles.actionText}>Cancel</Text>
-        </Pressable>
+        </Tap>
       ) : null}
-      <Pressable style={[styles.action, { backgroundColor: financeColors.negative }]} onPress={act(onDelete)} testID={`planned-swipe-delete-${item.id}`}>
+      <Tap style={[styles.action, { backgroundColor: financeColors.negative }]} onPress={act(onDelete)} testID={`planned-swipe-delete-${item.id}`}>
         <Ionicons name="trash-outline" size={18} color={financeColors.card} />
         <Text style={styles.actionText}>Delete</Text>
-      </Pressable>
+      </Tap>
     </View>
   );
 
@@ -123,5 +125,5 @@ const styles = StyleSheet.create({
   title: { maxWidth: 180 },
   actions: { flexDirection: "row" },
   action: { width: 72, alignItems: "center", justifyContent: "center", gap: 2 },
-  actionText: { color: financeColors.card, fontSize: 12, fontWeight: "700" },
+  actionText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.card },
 });

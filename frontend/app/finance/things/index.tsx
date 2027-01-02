@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 
@@ -9,6 +10,8 @@ import { FoldCard, FoldRow, foldPageStyle } from "@/src/components/finance/foldU
 import { reportMoney } from "@/src/components/finance/ReportBits";
 import { curOf, kindLabel, lifeStyles as s, objectsOf, perUnitText, PremiumCard, typeLabel } from "@/src/components/finance/lifeObjects";
 import { financeColors } from "@/src/lib/finance/theme";
+import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 export default function ThingsScreen() {
   const router = useRouter();
@@ -36,19 +39,19 @@ export default function ThingsScreen() {
         title="Things I own & owe"
         subtitle="What each one really costs you"
         right={premium ? (
-          <Pressable onPress={() => router.push("/finance/things/new" as any)} hitSlop={12} testID="things-add">
-            <Text style={{ color: financeColors.accent, fontWeight: "700", fontSize: 14 }}>+ Add</Text>
-          </Pressable>
+          <Tap onPress={() => router.push("/finance/things/new" as any)} hitSlop={12} testID="things-add">
+            <Text style={{ ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.accent }}>+ Add</Text>
+          </Tap>
         ) : undefined}
       />
       <ScrollView
         contentContainerStyle={s.scroll}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
+        refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
       >
         {!premium ? (
           <PremiumCard text="Seeing the lifetime cost of what you own and owe is part of Premium." />
         ) : items === null ? (
-          <ActivityIndicator color={financeColors.inkMuted} />
+          <SkeletonScreen kind="list" header={false} />
         ) : (
           <>
             {error ? <Text style={s.error}>{error}</Text> : null}
@@ -72,8 +75,8 @@ export default function ThingsScreen() {
                       label={o.name}
                       meta={meta}
                       right={<View style={{ alignItems: "flex-end" }}>
-                        <Text style={{ fontSize: 15, fontWeight: "700", color: financeColors.ink }}>{reportMoney(cur, ltc.to_date ?? 0)}</Text>
-                        <Text style={{ fontSize: 11, color: financeColors.inkMuted }}>so far</Text>
+                        <Text style={{ ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink }}>{reportMoney(cur, ltc.to_date ?? 0)}</Text>
+                        <Text style={{ ...typography.small, color: financeColors.inkMuted }}>so far</Text>
                       </View>}
                       onPress={() => router.push(`/finance/things/${o.id}` as any)}
                       chevron

@@ -1,13 +1,7 @@
 import { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { formatDay, statusWords } from "@/src/lib/format";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -17,7 +11,8 @@ import {
   PlanningSpaceResponse,
   PlanningSpaceTarget,
 } from "@/src/lib/api";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 let planningSpaceCache: PlanningSpaceResponse | null = null;
 
@@ -80,7 +75,7 @@ export default function PlanningSpaceScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={["top"]}>
         <View style={styles.centerFill}>
-          <ActivityIndicator color={colors.brandPrimary} />
+          <SkeletonScreen kind="cards" header={false} />
           <Text style={styles.loadingText}>Bringing your plans together…</Text>
         </View>
       </SafeAreaView>
@@ -94,7 +89,7 @@ export default function PlanningSpaceScreen() {
         <View style={styles.errorFill}>
           <Text style={styles.header}>Planning</Text>
           <Text style={styles.errorText}>{error}</Text>
-          <Pressable
+          <Tap
             style={({ pressed }) => [styles.retryButton, pressed && { opacity: 0.85 }]}
             onPress={() => {
               void load("focus");
@@ -102,7 +97,7 @@ export default function PlanningSpaceScreen() {
             testID="planning-space-retry"
           >
             <Text style={styles.retryButtonText}>Try again</Text>
-          </Pressable>
+          </Tap>
         </View>
       </SafeAreaView>
     );
@@ -113,7 +108,7 @@ export default function PlanningSpaceScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={["top"]}>
         <View style={styles.centerFill}>
-          <ActivityIndicator color={colors.brandPrimary} />
+          <SkeletonScreen kind="cards" header={false} />
           <Text style={styles.loadingText}>Bringing your plans together…</Text>
         </View>
       </SafeAreaView>
@@ -147,24 +142,23 @@ export default function PlanningSpaceScreen() {
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
-          <RefreshControl
+          <RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]}
             refreshing={refreshing}
             onRefresh={() => {
               void load("refresh");
             }}
-            tintColor={colors.brandPrimary}
           />
         }
       >
         {/* Header */}
         <Text style={styles.header}>Planning</Text>
-        <Text style={styles.subheader}>Week of {data.week_start_date}</Text>
+        <Text style={styles.subheader}>Week of {formatDay(data.week_start_date)}</Text>
 
         {/* Non-blocking refresh error */}
         {error !== null && (
           <View style={styles.inlineErrorBanner}>
             <Text style={styles.inlineErrorText}>{error}</Text>
-            <Pressable
+            <Tap
               style={({ pressed }) => [styles.inlineRetryButton, pressed && { opacity: 0.85 }]}
               onPress={() => {
                 void load("focus");
@@ -172,7 +166,7 @@ export default function PlanningSpaceScreen() {
               testID="planning-space-inline-retry"
             >
               <Text style={styles.inlineRetryButtonText}>Retry</Text>
-            </Pressable>
+            </Tap>
           </View>
         )}
 
@@ -311,7 +305,7 @@ export default function PlanningSpaceScreen() {
             {data.targets.map((target) => {
               const kind = target.target_type === "goal" ? "Goal" : "Project";
               return (
-                <Pressable
+                <Tap
                   key={`${target.target_type}-${target.target_id}`}
                   style={({ pressed }) => [styles.targetCard, pressed && { opacity: 0.85 }]}
                   onPress={() => openTarget(target)}
@@ -329,7 +323,7 @@ export default function PlanningSpaceScreen() {
                     {target.title}
                   </Text>
                   <View style={styles.targetMetaRow}>
-                    <Text style={styles.targetMeta}>{target.status}</Text>
+                    <Text style={styles.targetMeta}>{statusWords(target.status)}</Text>
                     {target.deadline ? (
                       <Text style={styles.targetMeta}>{target.deadline}</Text>
                     ) : null}
@@ -354,7 +348,7 @@ export default function PlanningSpaceScreen() {
                       {target.active_plan_required_checkin_count} required check-in(s)
                     </Text>
                   </View>
-                </Pressable>
+                </Tap>
               );
             })}
           </View>
@@ -380,7 +374,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   loadingText: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
   },
 
@@ -391,7 +385,7 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   errorText: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
   },
   retryButton: {
@@ -402,19 +396,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   retryButtonText: {
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.surface,
-    fontSize: 14,
-    fontWeight: "600",
   },
 
   header: {
+    ...typography.display,
     fontFamily: fonts.displayBold,
-    fontSize: 36,
     color: colors.onSurface,
-    fontWeight: "700",
   },
   subheader: {
-    fontSize: 14,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
     marginTop: spacing.xs,
     marginBottom: spacing.xl,
@@ -434,8 +427,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   inlineErrorText: {
+    ...typography.small,
     flex: 1,
-    fontSize: 13,
     color: colors.error,
   },
   inlineRetryButton: {
@@ -446,9 +439,9 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
   },
   inlineRetryButtonText: {
-    fontSize: 13,
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
-    fontWeight: "600",
   },
 
   card: {
@@ -459,26 +452,26 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   cardTitle: {
-    fontSize: 15,
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
-    fontWeight: "600",
     marginBottom: spacing.xs,
   },
   cardPrimary: {
-    fontSize: 16,
+    ...typography.body,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
-    fontWeight: "600",
   },
   cardSecondary: {
-    fontSize: 13,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
   },
   cardEmpty: {
-    fontSize: 13,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
   },
   cardNote: {
-    fontSize: 12,
+    ...typography.small,
     color: colors.onSurfaceTertiary,
     marginTop: spacing.xs,
   },
@@ -495,14 +488,14 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   breakdownLabel: {
+    ...typography.small,
     flex: 1,
-    fontSize: 13,
     color: colors.onSurfaceSecondary,
   },
   breakdownValue: {
-    fontSize: 13,
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
-    fontWeight: "600",
   },
 
   currencyList: {
@@ -514,9 +507,9 @@ const styles = StyleSheet.create({
   },
 
   sectionHeading: {
-    fontSize: 15,
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
-    fontWeight: "600",
     marginBottom: spacing.sm,
   },
 
@@ -535,16 +528,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   targetKind: {
-    fontSize: 11,
+    ...typography.label,
     color: colors.brandPrimary,
-    fontWeight: "700",
     letterSpacing: 0.5,
-    textTransform: "uppercase",
   },
   targetTitle: {
-    fontSize: 15,
+    ...typography.small,
+    fontFamily: fonts.bodyBold,
     color: colors.onSurface,
-    fontWeight: "600",
   },
   targetMetaRow: {
     flexDirection: "row",
@@ -552,7 +543,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   targetMeta: {
-    fontSize: 12,
+    ...typography.small,
     color: colors.onSurfaceSecondary,
   },
 });

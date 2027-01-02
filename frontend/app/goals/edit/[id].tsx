@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { api } from "@/src/lib/api";
@@ -33,7 +34,7 @@ export default function EditGoalScreen() {
 
   if (loading || !initial) {
     return (
-      <SafeAreaView style={styles.safe}><View style={styles.center}><ActivityIndicator color={colors.brandPrimary} /></View></SafeAreaView>
+      <SafeAreaView style={styles.safe}><View style={styles.center}><SkeletonScreen kind="detail" header={false} /></View></SafeAreaView>
     );
   }
 

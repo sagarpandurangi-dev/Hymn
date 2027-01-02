@@ -1,12 +1,15 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import Switch from "@/src/components/ui/Switch";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { api, ApiError, Nudge, NudgeSettingsResponse, NudgeSettingsUpdate } from "@/src/lib/api";
-import { colors, radius, spacing } from "@/src/lib/theme";
+import { colors, radius, spacing, typography, fonts } from "@/src/lib/theme";
 import { formStyles as s } from "@/src/lib/formStyles";
 import DateTimeField from "@/src/components/DateTimeField";
 import { openNudgeScreen } from "@/src/lib/push";
+import Tap from "@/src/components/ui/Tap";
 
 type Timed = { enabled: boolean; time: string };
 type Draft = {
@@ -18,10 +21,11 @@ type Draft = {
   learning: Timed;
   work: Timed;
   quiet_hours: { start: string; end: string };
+  limits: { daily_max: number; morning_brief: boolean; brief_time: string };
 };
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const SECTIONS = ["daily_review", "weekly_patterns", "reminders", "health", "people", "learning", "work", "quiet_hours"] as const;
+const SECTIONS = ["daily_review", "weekly_patterns", "reminders", "health", "people", "learning", "work", "quiet_hours", "limits"] as const;
 
 // Area reminders: one switch + one time each.
 const TIMED: { key: "health" | "people" | "learning" | "work"; label: string; fallback: string }[] = [
@@ -54,6 +58,11 @@ const toDraft = (res: NudgeSettingsResponse): Draft => {
     learning: timed("learning", "07:00"),
     work: timed("work", "18:30"),
     quiet_hours: { start: x.quiet_hours?.start || "", end: x.quiet_hours?.end || "" },
+    limits: {
+      daily_max: Number((x as any).limits?.daily_max ?? 4),
+      morning_brief: !!(x as any).limits?.morning_brief,
+      brief_time: (x as any).limits?.brief_time || "08:30",
+    },
   };
 };
 
@@ -171,17 +180,17 @@ export default function NudgesScreen() {
   return (
     <SafeAreaView style={s.safe} edges={["top"]}>
       <View style={s.headerRow}>
-        <Pressable onPress={() => router.back()} hitSlop={12} testID="nudges-back"><Text style={s.cancel}>Back</Text></Pressable>
+        <Tap onPress={() => router.back()} hitSlop={12} testID="nudges-back"><Text style={s.cancel}>Back</Text></Tap>
         <Text style={s.headerTitle}>Notifications</Text>
         <View style={{ width: 56 }} />
       </View>
       {loading ? (
-        <View style={s.center}><ActivityIndicator color={colors.brandPrimary} /></View>
+        <View style={s.center}><SkeletonScreen kind="list" header={false} /></View>
       ) : (
         <ScrollView
           contentContainerStyle={s.scroll}
           keyboardShouldPersistTaps="handled"
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.brandPrimary} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
         >
           {draft ? (
             <>
@@ -202,14 +211,14 @@ export default function NudgesScreen() {
                   {WEEKDAYS.map((label, i) => {
                     const sel = draft.weekly_patterns.weekday === i;
                     return (
-                      <Pressable
+                      <Tap
                         key={label}
                         onPress={() => update("weekly_patterns", { weekday: i })}
                         style={[styles.weekday, sel && s.chipSelected]}
                         testID={`nudges-weekday-${i}`}
                       >
                         <Text style={[s.chipText, sel && s.chipTextSelected]}>{label}</Text>
-                      </Pressable>
+                      </Tap>
                     );
                   })}
                 </View>
@@ -245,15 +254,32 @@ export default function NudgesScreen() {
                 </View>
               </View>
 
+              <Text style={s.label}>HOW MANY</Text>
+              <View style={[styles.card, { gap: spacing.md }]}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+                  <Text style={[styles.fieldLabel, { flex: 1 }]}>At most {draft.limits.daily_max} notification{draft.limits.daily_max === 1 ? "" : "s"} a day</Text>
+                  <Tap onPress={() => update("limits", { daily_max: Math.max(1, draft.limits.daily_max - 1) })} style={styles.stepper} testID="nudges-max-minus" accessibilityLabel="Fewer">
+                    <Text style={styles.stepperText}>−</Text>
+                  </Tap>
+                  <Tap onPress={() => update("limits", { daily_max: Math.min(20, draft.limits.daily_max + 1) })} style={styles.stepper} testID="nudges-max-plus" accessibilityLabel="More">
+                    <Text style={styles.stepperText}>+</Text>
+                  </Tap>
+                </View>
+                <ToggleRow label="Morning summary" value={draft.limits.morning_brief} onChange={(v) => update("limits", { morning_brief: v })} testID="nudges-morning-brief" />
+                {draft.limits.morning_brief ? (
+                  <DateTimeField mode="time" value={draft.limits.brief_time} onChange={(v) => update("limits", { brief_time: v })} testID="nudges-brief-time" />
+                ) : null}
+              </View>
+
               {notice ? <Text style={styles.notice} testID="nudges-notice">{notice}</Text> : null}
-              <Pressable
+              <Tap
                 style={[s.cta, { marginTop: spacing.lg }, (!dirty || saving) && s.ctaDisabled]}
                 onPress={save}
                 disabled={!dirty || saving}
                 testID="nudges-save-button"
               >
-                {saving ? <ActivityIndicator color={colors.onSurfaceInverse} /> : <Text style={s.ctaText}>Save</Text>}
-              </Pressable>
+                {saving ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onSurfaceInverse} /><Text style={s.ctaText}>Saving…</Text></View> : <Text style={s.ctaText}>Save</Text>}
+              </Tap>
             </>
           ) : null}
 
@@ -263,7 +289,7 @@ export default function NudgesScreen() {
           {nudges.length === 0 ? <Text style={styles.small}>No nudges yet.</Text> : null}
           <View style={{ gap: spacing.sm }}>
             {nudges.map((n) => (
-              <Pressable
+              <Tap
                 key={n.id}
                 style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}
                 onPress={() => openNudge(n)}
@@ -274,7 +300,7 @@ export default function NudgesScreen() {
                   <Text style={styles.small}>{formatWhen(n.sent_at || n.created_at)}</Text>
                 </View>
                 {n.body ? <Text style={styles.nudgeBody}>{n.body}</Text> : null}
-              </Pressable>
+              </Tap>
             ))}
           </View>
         </ScrollView>
@@ -286,16 +312,18 @@ export default function NudgesScreen() {
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surfaceSecondary, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
   toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 },
-  toggleLabel: { fontSize: 15, color: colors.onSurface },
-  fieldLabel: { fontSize: 12, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
-  small: { fontSize: 12, color: colors.onSurfaceSecondary, lineHeight: 17 },
-  notice: { fontSize: 13, color: colors.success, marginTop: spacing.md },
+  toggleLabel: { ...typography.small, color: colors.onSurface },
+  fieldLabel: { ...typography.small, color: colors.onSurfaceSecondary, letterSpacing: 0.5 },
+  small: { ...typography.small, color: colors.onSurfaceSecondary },
+  notice: { ...typography.small, color: colors.success, marginTop: spacing.md },
   weekdayRow: { flexDirection: "row", gap: spacing.xs },
   weekday: {
     flex: 1, height: 40, borderRadius: radius.pill, backgroundColor: colors.brandTertiary,
     alignItems: "center", justifyContent: "center",
   },
   nudgeHead: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: spacing.md },
-  nudgeTitle: { flex: 1, fontSize: 15, fontWeight: "600", color: colors.onSurface },
-  nudgeBody: { fontSize: 14, color: colors.onSurfaceSecondary },
+  nudgeTitle: { ...typography.small, fontFamily: fonts.bodyBold, flex: 1,   color: colors.onSurface },
+  nudgeBody: { ...typography.small, color: colors.onSurfaceSecondary },
+  stepper: { width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderStrong, alignItems: "center", justifyContent: "center" },
+  stepperText: { ...typography.heading, color: colors.onSurface },
 });

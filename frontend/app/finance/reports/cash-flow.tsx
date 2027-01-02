@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -11,6 +12,7 @@ import { FoldCard, foldPageStyle } from "@/src/components/finance/foldUi";
 import { StatementHeading, StatementLine, amountOf, firstBlock, labelOf, linesOf, reportMoney } from "@/src/components/finance/ReportBits";
 import { currentMonthIso, dateLabel } from "@/src/lib/finance/format";
 import { financeColors, financeSpace } from "@/src/lib/finance/theme";
+import { colors, typography, fonts } from "@/src/lib/theme";
 
 const SECTION_LABELS: Record<string, string> = { living: "Living", investing: "Investing", borrowing: "Borrowing", other: "Other" };
 
@@ -45,10 +47,10 @@ export default function CashFlow() {
       <View style={styles.picker}>
         <MonthPickerField value={month} onChange={(v) => { if (v) { setLoading(true); setMonth(v); } }} testID="cf-month" />
       </View>
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(month); setRefreshing(false); }} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(month); setRefreshing(false); }} />}
         >
           {error ? <Text style={styles.error} testID="cf-error">{error}</Text> : null}
           {data ? (
@@ -84,7 +86,7 @@ export default function CashFlow() {
 const styles = StyleSheet.create({
   picker: { paddingHorizontal: financeSpace.lg, paddingBottom: financeSpace.sm },
   scroll: { padding: financeSpace.lg, paddingTop: 0, paddingBottom: financeSpace.xxxl * 2 },
-  error: { fontSize: 13, color: financeColors.negative, marginBottom: financeSpace.md },
+  error: { ...typography.small, color: financeColors.negative, marginBottom: financeSpace.md },
   ok: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: financeSpace.md, alignSelf: "flex-end" },
-  okText: { fontSize: 12, fontWeight: "700", color: financeColors.positive },
+  okText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.positive },
 });

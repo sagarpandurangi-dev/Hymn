@@ -1,8 +1,11 @@
 import { Platform } from "react-native";
+import Constants from "expo-constants";
+import { showPremiumPrompt } from "./premium";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { getToken } from "./tokenStorage";
 import { showToast } from "./toast";
+import { forPerson } from "./healthPerson";
 
 const BASE_URL = "https://hymn-production-4828.up.railway.app";
 
@@ -98,6 +101,9 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
 }
 
+/** Sent on every call so the server knows which app build is talking. */
+const APP_VERSION = Constants.expoConfig?.version ?? "1.0.0";
+
 async function request<T>(
   path: string,
   options: { method?: string; body?: any; auth?: boolean } = {},
@@ -106,6 +112,7 @@ async function request<T>(
   // Multipart bodies (FormData) set their own Content-Type boundary.
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   const headers: Record<string, string> = isForm ? {} : { "Content-Type": "application/json" };
+  headers["X-App-Version"] = APP_VERSION;
   if (auth) {
     const token = await getToken();
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -131,6 +138,8 @@ async function request<T>(
     else if (res.status === 503) message = serverText || "This is temporarily unavailable. Please try again shortly.";
     if (res.status === 413 || res.status === 429 || res.status === 503) showToast(message);
     if (res.status === 401 && auth && unauthorizedHandler) unauthorizedHandler();
+    // A Premium-only answer anywhere: offer the Premium screen.
+    if (res.status === 403 && /premium/i.test(message) && !path.startsWith("/billing")) showPremiumPrompt(message);
     throw { status: res.status, message } as ApiError;
   }
   return data as T;
@@ -337,6 +346,35 @@ export type PlanningSpaceResponse = {
   portfolio_totals: PlanningSpacePortfolioTotals;
 };
 
+export type FinanceHeadline = {
+  net_worth_label?: string | null;
+  left_to_spend_label?: string | null;
+  worth_change?: { label: string; direction?: "up" | "down" | string } | null;
+  free_this_month?: { left_label: string; of_label?: string; share_left?: number; note?: string | null } | null;
+  coming_up?: { title: string; when?: string | null; amount_label?: string | null; direction?: "in" | "out" | string; date?: string | null }[];
+};
+export type NeedsYouItem = {
+  title: string; detail?: string | null; when?: string | null; days?: number | null; area?: string | null;
+  screen?: string | null; params?: Record<string, any> | null;
+  action?: { label: string; method: string; path: string; body?: any } | null;
+};
+export type TodayThing = { task_id: string; title: string; note?: string | null; done?: boolean; status?: string };
+export type TodayScreen = {
+  date_label?: string;
+  greeting?: string;
+  things?: TodayThing[];
+  more_things?: number;
+  highlight?: { kind?: string; when?: string; title: string; detail?: string; screen?: string } | null;
+  free_time?: { when?: string; label?: string } | null;
+  money?: { label?: string; basis?: "month" | "balance" | string; share_left?: number; of_label?: string } | null;
+  needs_you?: NeedsYouItem[];
+  needs_you_more?: number;
+  review?: { open?: number } | null;
+  setup?: { done: number; of: number; next?: { screen?: string; title?: string } | null } | null;
+};
+export type LifeScreenCard = { key: string; title: string; line?: string | null; status?: "ok" | "attention" | "setup" | string; screen?: string };
+export type LifeScreen = { cards?: LifeScreenCard[] } | LifeScreenCard[];
+
 export const api = {
   signup: (payload: {
     name: string;
@@ -344,6 +382,7 @@ export const api = {
     password: string;
     security_question: string;
     security_answer: string;
+    invite_code?: string;
   }) => request<{ access_token: string; user: UserResponse }>("/auth/signup", { method: "POST", body: payload }),
 
   login: (payload: { email: string; password: string }) =>
@@ -583,7 +622,74 @@ export const api = {
   // ============================================================================
   getFinanceDashboard: () => request<any>("/finance/dashboard", { auth: true }),
   getFinanceScreen: () =>
-    request<{ dashboard: any; planned_upcoming: PlannedItem[]; planned_this_month: PlannedMonth[] }>("/screens/finance", { auth: true }),
+    request<{ dashboard: any; planned_upcoming: PlannedItem[]; planned_this_month: PlannedMonth[]; headline?: FinanceHeadline | null }>("/screens/finance", { auth: true }),
+  // Server-described action (e.g. Today "What needs you" buttons). Paths may include the /api prefix.
+  call: (method: string, path: string, body?: any) =>
+    request<any>(path.replace(/^\/api(?=\/)/, ""), { method, body: body ?? undefined, auth: true }),
+  getTodayScreen: () => request<TodayScreen>("/screens/today", { auth: true }),
+  // Purpose.
+  getPurposeProfile: () => request<any>("/purpose/profile", { auth: true }),
+  setPurposeProfile: (body: { causes: string[]; city: string }) => request<any>("/purpose/profile", { method: "PUT", body, auth: true }),
+  purposeCauses: () => request<any>("/purpose/causes", { auth: true }),
+  purposeGroups: (causes?: string[]) =>
+    request<any>(`/purpose/groups${causes && causes.length ? `?${causes.map((c) => `cause=${encodeURIComponent(c)}`).join("&")}` : ""}`, { auth: true }),
+  myPurposeGroups: () => request<any>("/purpose/groups/mine", { auth: true }),
+  addPurposeGroup: (body: Record<string, any>) => request<any>("/purpose/groups", { method: "POST", body, auth: true }),
+  updatePurposeGroup: (id: string, body: Record<string, any>) => request<any>(`/purpose/groups/${encodeURIComponent(id)}`, { method: "PATCH", body, auth: true }),
+  deletePurposeGroup: (id: string) => request<any>(`/purpose/groups/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  purposeGroupTask: (id: string) => request<any>(`/purpose/groups/${encodeURIComponent(id)}/task`, { method: "POST", auth: true }),
+  reportPurposeGroup: (id: string, reason: string) => request<any>(`/purpose/groups/${encodeURIComponent(id)}/report`, { method: "POST", body: { reason }, auth: true }),
+  // Premium.
+  getBilling: () => request<any>("/billing", { auth: true }),
+  getPlans: () => request<any>("/billing/plans"),
+  checkout: (plan: "monthly" | "yearly") => request<any>("/billing/checkout", { method: "POST", body: { plan }, auth: true }),
+  cancelPremium: () => request<any>("/billing/cancel", { method: "POST", auth: true }),
+  redeemCode: (code: string) => request<any>("/billing/redeem", { method: "POST", body: { code }, auth: true }),
+  // Work.
+  listWorkRoles: () => request<any[]>("/work/roles", { auth: true }),
+  getWorkRole: (id: string) => request<any>(`/work/roles/${encodeURIComponent(id)}`, { auth: true }),
+  createWorkRole: (body: Record<string, any>) => request<any>("/work/roles", { method: "POST", body, auth: true }),
+  updateWorkRole: (id: string, body: Record<string, any>) => request<any>(`/work/roles/${encodeURIComponent(id)}`, { method: "PATCH", body, auth: true }),
+  getWorkWeek: () => request<any>("/work/week", { auth: true }),
+  logWorkDay: (body: { role_id: string; date: string; extra_minutes: number }) => request<any>("/work/days", { method: "POST", body, auth: true }),
+  bookLeave: (body: { role_id: string; type: string; from: string; to: string; half_day: boolean; reason: string }) =>
+    request<any>("/work/leave", { method: "POST", body, auth: true }),
+  cancelLeave: (id: string) => request<any>(`/work/leave/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  listLeave: (roleId: string) => request<any[]>(`/work/leave?role_id=${encodeURIComponent(roleId)}`, { auth: true }),
+  listWins: (roleId: string) => request<any[]>(`/work/wins?role_id=${encodeURIComponent(roleId)}`, { auth: true }),
+  addWin: (body: { role_id: string; date: string; text: string }) => request<any>("/work/wins", { method: "POST", body, auth: true }),
+  deleteWin: (id: string) => request<any>(`/work/wins/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  appraisalPack: (id: string) => request<any>(`/work/roles/${encodeURIComponent(id)}/appraisal-pack`, { auth: true }),
+  readPayslip: (body: { file_base64: string; media_type: string; password?: string }) =>
+    request<any>("/work/payslips/read", { method: "POST", body, auth: true }),
+  savePayslip: (body: Record<string, any>) => request<any>("/work/payslips", { method: "POST", body, auth: true }),
+  listPayslips: () => request<any[]>("/work/payslips", { auth: true }),
+  // WhatsApp, invites, demand.
+  getWhatsApp: () => request<any>("/whatsapp", { auth: true }),
+  linkWhatsApp: () => request<any>("/whatsapp/link", { method: "POST", body: { consent: true }, auth: true }),
+  pauseWhatsApp: (paused: boolean) => request<any>("/whatsapp/pause", { method: "POST", body: { paused }, auth: true }),
+  unlinkWhatsApp: () => request<any>("/whatsapp/link", { method: "DELETE", auth: true }),
+  myInvites: () => request<any>("/invites/mine", { auth: true }),
+  demandOptions: () => request<any>("/demand/options", { auth: true }),
+  updatePlanDemand: (planId: string, body: Record<string, any>) => request<any>(`/demand/plans/${encodeURIComponent(planId)}`, { method: "PATCH", body, auth: true }),
+  getDemandConsent: () => request<{ on: boolean; text: string }>("/demand/consent", { auth: true }),
+  setDemandConsent: (on: boolean) => request<any>("/demand/consent", { method: "PUT", body: { on }, auth: true }),
+  // Learning journeys.
+  listLearning: () => request<any[]>("/learning", { auth: true }),
+  startLearning: (goal: string) => request<any>("/learning", { method: "POST", body: { goal }, auth: true }),
+  answerLearning: (id: string, answers: Record<string, string>) =>
+    request<any>(`/learning/${encodeURIComponent(id)}/answers`, { method: "POST", body: { answers }, auth: true }),
+  getLearning: (id: string) => request<any>(`/learning/${encodeURIComponent(id)}`, { auth: true }),
+  patchLearning: (id: string, patch: Record<string, any>) =>
+    request<any>(`/learning/${encodeURIComponent(id)}`, { method: "PATCH", body: patch, auth: true }),
+  acceptLearning: (id: string) => request<any>(`/learning/${encodeURIComponent(id)}/accept`, { method: "POST", auth: true }),
+  deleteLearning: (id: string) => request<any>(`/learning/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  learningToday: (id: string) => request<any>(`/learning/${encodeURIComponent(id)}/today`, { auth: true }),
+  chapterQuestions: (id: string, chapterKey: string) =>
+    request<any>(`/learning/${encodeURIComponent(id)}/chapters/${encodeURIComponent(chapterKey)}/questions`, { auth: true }),
+  logLearningSession: (id: string, body: { kind: string; chapter_key?: string; subject_key?: string; minutes: number; date: string; rating?: string }) =>
+    request<any>(`/learning/${encodeURIComponent(id)}/sessions`, { method: "POST", body, auth: true }),
+  getLifeScreen: () => request<LifeScreen>("/screens/life", { auth: true }),
   getFinancePosition: () => request<any>("/finance/position", { auth: true }),
   getFinanceMonthly: (month: string, currency: string) =>
     request<any>(`/finance/monthly?month=${encodeURIComponent(month)}&currency=${encodeURIComponent(currency)}`, { auth: true }),
@@ -648,10 +754,11 @@ export const api = {
   getCommitmentsDueForReview: () =>
     request<any[]>("/finance/commitments-due-for-review", { auth: true }),
 
-  listFinancialEvents: (params?: { currency?: string; confirmation_status?: string; limit?: number }) => {
+  listFinancialEvents: (params?: { currency?: string; confirmation_status?: string; lifecycle_status?: string; limit?: number }) => {
     const parts: string[] = [];
     if (params?.currency) parts.push(`currency=${encodeURIComponent(params.currency)}`);
     if (params?.confirmation_status) parts.push(`confirmation_status=${encodeURIComponent(params.confirmation_status)}`);
+    if (params?.lifecycle_status) parts.push(`lifecycle_status=${encodeURIComponent(params.lifecycle_status)}`);
     if (params?.limit) parts.push(`limit=${params.limit}`);
     const qs = parts.length ? `?${parts.join("&")}` : "";
     return request<any[]>(`/finance/events${qs}`, { auth: true });
@@ -793,9 +900,6 @@ export const api = {
     request<InboxPatternsResponse>("/inbox/patterns", { method: "POST", auth: true }),
 
   // -- Welcome wizard / setup --
-  createWorkRole: (payload: { type: string; work_days?: string[]; start_time?: string; end_time?: string; commute_minutes?: number }) =>
-    request<any>("/work/roles", { method: "POST", body: payload, auth: true }),
-  listWorkRoles: () => request<any[]>("/work/roles", { auth: true }),
   listPeople: () => request<any[]>("/people", { auth: true }),
   createPerson: (payload: { name: string; relation: string; circle: string; birthday?: string | null }) =>
     request<any>("/people", { method: "POST", body: payload, auth: true }),
@@ -808,16 +912,73 @@ export const api = {
   casApply: (id: string, payload: { links: Record<string, string>; replaces: string[] }) =>
     request<any>(`/investments/cas/${encodeURIComponent(id)}/apply`, { method: "POST", body: payload, auth: true }),
   casList: () => request<any>("/investments/cas", { auth: true }),
+  // -- Habits to change --
+  listHabits: () => request<any[]>("/habits", { auth: true }),
+  getHabitKinds: () => request<Record<string, { label: string; goals: string[]; unit: string }>>("/habits/kinds", { auth: true }),
+  createHabit: (payload: Record<string, any>) => request<any>("/habits", { method: "POST", body: payload, auth: true }),
+  getHabit: (id: string) => request<any>(`/habits/${encodeURIComponent(id)}`, { auth: true }),
+  habitUrge: (id: string, payload: { date: string; trigger?: string }) =>
+    request<any>(`/habits/${encodeURIComponent(id)}/urge`, { method: "POST", body: payload, auth: true }),
+  logHabit: (id: string, payload: { date: string; amount: number; triggers: string[] }) =>
+    request<any>(`/habits/${encodeURIComponent(id)}/log`, { method: "POST", body: payload, auth: true }),
+  habitDreamFund: (id: string) => request<any>(`/habits/${encodeURIComponent(id)}/dream-fund`, { method: "POST", body: {}, auth: true }),
+  deleteHabit: (id: string) => request<any>(`/habits/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  // -- Food --
+  getFoodDay: (date: string) => request<any>(`/food/day?date=${encodeURIComponent(date)}`, { auth: true }),
+  searchFoods: (q: string) => request<any[]>(`/food/search?q=${encodeURIComponent(q)}`, { auth: true }),
+  readFoodPhoto: (image_base64: string, media_type: string) =>
+    request<any>("/food/photo", { method: "POST", body: { image_base64, media_type }, auth: true }),
+  saveMeal: (payload: { date: string; meal: string; outside: boolean; from_photo: boolean; items: ({ food_id: string; amount: number } | { name: string })[] }) =>
+    request<any>("/food/meals", { method: "POST", body: payload, auth: true }),
+  deleteMeal: (id: string) => request<any>(`/food/meals/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  listMyFoods: () => request<any[]>("/food/my-foods", { auth: true }),
+  addMyFood: (payload: Record<string, any>) => request<any>("/food/my-foods", { method: "POST", body: payload, auth: true }),
+  deleteMyFood: (id: string) => request<any>(`/food/my-foods/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  // -- Family & Relationships (people) --
+  getPeopleSummary: () => request<any>("/people/summary", { auth: true }),
+  listPeople: () => request<any[]>("/people", { auth: true }),
+  getPerson: (id: string) => request<any>(`/people/${encodeURIComponent(id)}`, { auth: true }),
+  createPerson: (payload: Record<string, any>) => request<any>("/people", { method: "POST", body: payload, auth: true }),
+  updatePerson: (id: string, payload: Record<string, any>) =>
+    request<any>(`/people/${encodeURIComponent(id)}`, { method: "PATCH", body: payload, auth: true }),
+  deletePerson: (id: string) => request<any>(`/people/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  logMoment: (payload: { person_ids: string[]; date: string; kind: string; minutes?: number; note?: string }) =>
+    request<any>("/people/moments", { method: "POST", body: payload, auth: true }),
+  deleteMoment: (id: string) => request<any>(`/people/moments/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  // -- People I look after (care) + watch sync --
+  listCare: () => request<any[]>("/care", { auth: true }),
+  addCare: (payload: { name: string; relation: string; their_consent: true }) =>
+    request<any>("/care", { method: "POST", body: payload, auth: true }),
+  renameCare: (id: string, name: string) =>
+    request<any>(`/care/${encodeURIComponent(id)}`, { method: "PATCH", body: { name }, auth: true }),
+  deleteCare: (id: string) => request<any>(`/care/${encodeURIComponent(id)}`, { method: "DELETE", auth: true }),
+  getHealthSync: () => request<any>("/health/sync", { auth: true }),
+  disconnectHealthSource: (source_app: string, delete_data: boolean) =>
+    request<any>("/health/sync/disconnect", { method: "POST", body: { source_app, delete_data }, auth: true }),
   // -- Health --
-  getHealthProfile: () => request<any>("/health/profile", { auth: true }),
+  getHealthProfile: () => request<any>(forPerson("/health/profile"), { auth: true }),
   saveHealthProfile: (profile: Record<string, any>) =>
-    request<any>("/health/profile", { method: "PUT", body: profile, auth: true }),
+    request<any>(forPerson("/health/profile"), { method: "PUT", body: profile, auth: true }),
   getHealthOptions: () => request<any>("/health/options", { auth: true }),
   logHealthDaily: (payload: Record<string, any>) =>
-    request<any>("/health/daily", { method: "POST", body: payload, auth: true }),
-  getHealthDashboard: () => request<any>("/health/dashboard", { auth: true }),
-  getHealthSuggestions: () => request<any>("/health/suggestions", { auth: true }),
-  deleteAllHealthData: () => request<any>("/health/all", { method: "DELETE", auth: true }),
+    request<any>(forPerson("/health/daily"), { method: "POST", body: payload, auth: true }),
+  getHealthDashboard: () => request<any>(forPerson("/health/dashboard"), { auth: true }),
+  getHealthSuggestions: () => request<any>(forPerson("/health/suggestions"), { auth: true }),
+  deleteAllHealthData: () => request<any>(forPerson("/health/all"), { method: "DELETE", auth: true }),
+  getCheckups: () => request<any>(forPerson("/health/checkups"), { auth: true }),
+  markCheckupDone: (key: string, date: string) =>
+    request<any>(forPerson(`/health/checkups/${encodeURIComponent(key)}/done`), { method: "POST", body: { date }, auth: true }),
+  readLabReport: (file_base64: string, media_type: string) =>
+    request<any>(forPerson("/health/labs/read"), { method: "POST", body: { file_base64, media_type }, auth: true }),
+  saveLabReport: (payload: { report_date: string; lab?: string | null; results: any[] }) =>
+    request<any>(forPerson("/health/labs"), { method: "POST", body: payload, auth: true }),
+  listLabReports: () => request<any[]>(forPerson("/health/labs"), { auth: true }),
+  deleteLabReport: (id: string) => request<any>(forPerson(`/health/labs/${encodeURIComponent(id)}`), { method: "DELETE", auth: true }),
+  getHealthProgress: () => request<any>(forPerson("/health/progress"), { auth: true }),
+  getDoctorSummary: (includePrivate: boolean) =>
+    request<any>(forPerson(`/health/doctor-summary${includePrivate ? "?include_private=true" : ""}`), { auth: true }),
+  getDoctorSummaryText: (includePrivate: boolean) =>
+    request<string>(forPerson(`/health/doctor-summary?format=text${includePrivate ? "&include_private=true" : ""}`), { auth: true }),
   // -- New planner (plan chat + life plans) --
   planChat: (payload: { message: string; chat_id?: string }) =>
     request<any>("/plan-chat", { method: "POST", body: payload, auth: true }),

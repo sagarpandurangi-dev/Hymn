@@ -8,9 +8,11 @@
 // `pending_account_assignment` and shows up in the Finance dashboard as
 // a warning that the position isn't fully confident.
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { FlatList, Modal, StyleSheet, Text, View } from "react-native";
 import { api } from "@/src/lib/api";
-import { colors, spacing } from "@/src/lib/theme";
+import { colors, spacing, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 type AccountRow = {
   id: string;
@@ -72,12 +74,12 @@ export default function AccountPickerModal({ visible, currency, selectedId, onSe
         <View style={styles.sheet}>
           <View style={styles.header}>
             <Text style={styles.title}>Which account?</Text>
-            <Pressable onPress={onClose} hitSlop={12} testID="account-picker-close">
+            <Tap onPress={onClose} hitSlop={12} testID="account-picker-close">
               <Text style={styles.close}>Done</Text>
-            </Pressable>
+            </Tap>
           </View>
           {loading && !accounts ? (
-            <View style={styles.loading}><ActivityIndicator color={colors.onSurface} /></View>
+            <View style={styles.loading}><SkeletonScreen kind="list" header={false} /></View>
           ) : filtered.length === 0 ? (
             <View style={styles.empty}>
               <Text style={styles.emptyTitle}>No {currency} asset accounts</Text>
@@ -94,7 +96,7 @@ export default function AccountPickerModal({ visible, currency, selectedId, onSe
               renderItem={({ item }) => {
                 const active = item.id === selectedId;
                 return (
-                  <Pressable
+                  <Tap
                     onPress={() => { onSelect(item.id); onClose(); }}
                     style={[styles.row, active && styles.rowActive]}
                     testID={`account-picker-option-${item.id}`}
@@ -104,19 +106,19 @@ export default function AccountPickerModal({ visible, currency, selectedId, onSe
                       <Text style={styles.rowMeta}>{item.account_type} · {item.liquidity_type}</Text>
                     </View>
                     <Text style={styles.rowValue}>{item.currency} {item.current_value}</Text>
-                  </Pressable>
+                  </Tap>
                 );
               }}
               ItemSeparatorComponent={() => <View style={styles.sep} />}
             />
           )}
-          <Pressable
+          <Tap
             onPress={() => { onSelect(null); onClose(); }}
             style={styles.pendingRow}
             testID="account-picker-skip"
           >
             <Text style={styles.pendingText}>Save without an account (assign later)</Text>
-          </Pressable>
+          </Tap>
         </View>
       </View>
     </Modal>
@@ -140,12 +142,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.divider,
   },
-  title: { fontSize: 17, fontWeight: "600", color: colors.onSurface },
-  close: { fontSize: 15, color: colors.brand, fontWeight: "600" },
+  title: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
+  close: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.brand },
   loading: { padding: spacing.xl },
   empty: { padding: spacing.xl },
-  emptyTitle: { fontSize: 15, fontWeight: "600", color: colors.onSurface, marginBottom: spacing.sm },
-  emptyBody: { fontSize: 13, color: colors.onSurfaceSecondary, lineHeight: 18 },
+  emptyTitle: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onSurface, marginBottom: spacing.sm },
+  emptyBody: { ...typography.small, color: colors.onSurfaceSecondary },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -154,14 +156,14 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   rowActive: { backgroundColor: colors.surfaceSecondary },
-  rowName: { fontSize: 15, color: colors.onSurface, fontWeight: "500" },
-  rowMeta: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: 2 },
-  rowValue: { fontSize: 13, color: colors.onSurfaceSecondary },
+  rowName: { ...typography.small, fontFamily: fonts.bodyMedium, color: colors.onSurface },
+  rowMeta: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: 2 },
+  rowValue: { ...typography.small, color: colors.onSurfaceSecondary },
   sep: { height: StyleSheet.hairlineWidth, backgroundColor: colors.divider, marginLeft: spacing.lg },
   pendingRow: {
     padding: spacing.lg,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.divider,
   },
-  pendingText: { fontSize: 14, color: colors.onSurfaceSecondary, textAlign: "center" },
+  pendingText: { ...typography.small, color: colors.onSurfaceSecondary, textAlign: "center" },
 });

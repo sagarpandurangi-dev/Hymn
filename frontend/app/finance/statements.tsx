@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { SkeletonScreen } from "@/src/components/ui/Skeleton";
+import { ActivityIndicator, Modal, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
@@ -10,6 +11,8 @@ import StatementStatusBadge, { periodLabel } from "@/src/components/finance/Stat
 import { financeColors, financeRadius, financeSpace, financeType } from "@/src/lib/finance/theme";
 import { uploadForm, UploadFile } from "@/src/utils/upload";
 import { confirmAction } from "@/src/lib/confirm";
+import { colors, typography, fonts } from "@/src/lib/theme";
+import Tap from "@/src/components/ui/Tap";
 
 const POLL_MS = 5000;
 
@@ -104,14 +107,14 @@ export default function StatementsScreen() {
   return (
     <SafeAreaView style={foldPageStyle} edges={["bottom"]}>
       <FinanceHeader title="Statements" subtitle="Bank statements, checked line by line" />
-      {loading ? <ActivityIndicator style={{ marginTop: financeSpace.xxxl }} color={financeColors.ink} /> : (
+      {loading ? <SkeletonScreen kind="list" header={false} /> : (
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={financeColors.ink} />}
+          refreshControl={<RefreshControl tintColor={colors.brandPrimary} colors={[colors.brandPrimary]} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
         >
-          <Pressable style={styles.primary} onPress={pick} testID="statements-upload-button">
+          <Tap style={styles.primary} onPress={pick} testID="statements-upload-button">
             <Text style={styles.primaryText}>Upload statement</Text>
-          </Pressable>
+          </Tap>
 
           {error ? <Text style={styles.error} testID="statements-error">{error}</Text> : null}
 
@@ -119,7 +122,7 @@ export default function StatementsScreen() {
             <FoldCard><Text style={styles.empty}>No statements yet.</Text></FoldCard>
           ) : null}
           {rows.map((r) => (
-            <Pressable key={r.id} onPress={() => router.push(`/finance/statements/${r.id}`)} testID={`statement-row-${r.id}`}>
+            <Tap key={r.id} onPress={() => router.push(`/finance/statements/${r.id}`)} testID={`statement-row-${r.id}`}>
               <FoldCard style={styles.card}>
                 <View style={styles.head}>
                   <Text style={styles.title} numberOfLines={1}>{r.filename}</Text>
@@ -128,17 +131,17 @@ export default function StatementsScreen() {
                 {r.metadata?.institution ? <Text style={styles.meta}>{r.metadata.institution}</Text> : null}
                 {periodLabel(r.metadata) ? <Text style={styles.meta}>{periodLabel(r.metadata)}</Text> : null}
               </FoldCard>
-            </Pressable>
+            </Tap>
           ))}
 
-          <Pressable
+          <Tap
             style={[styles.danger, (deletingAll || rows.length === 0) && styles.disabled]}
             onPress={deleteAll}
             disabled={deletingAll || rows.length === 0}
             testID="statements-delete-all-button"
           >
-            {deletingAll ? <ActivityIndicator color={financeColors.negative} /> : <Text style={styles.dangerText}>Delete all my documents</Text>}
-          </Pressable>
+            {deletingAll ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={financeColors.negative} /><Text style={styles.dangerText}>Deleting…</Text></View> : <Text style={styles.dangerText}>Delete all my documents</Text>}
+          </Tap>
         </ScrollView>
       )}
 
@@ -160,12 +163,12 @@ export default function StatementsScreen() {
             />
             {uploadError ? <Text style={styles.error} testID="statements-upload-error">{uploadError}</Text> : null}
             <View style={styles.sheetActions}>
-              <Pressable style={styles.secondary} onPress={() => setPicked(null)} disabled={uploading} testID="statements-upload-cancel">
+              <Tap style={styles.secondary} onPress={() => setPicked(null)} disabled={uploading} testID="statements-upload-cancel">
                 <Text style={styles.secondaryText}>Cancel</Text>
-              </Pressable>
-              <Pressable style={[styles.primary, { flex: 1 }, uploading && styles.disabled]} onPress={upload} disabled={uploading} testID="statements-upload-confirm">
-                {uploading ? <ActivityIndicator color="#FBFBF6" /> : <Text style={styles.primaryText}>Upload</Text>}
-              </Pressable>
+              </Tap>
+              <Tap style={[styles.primary, { flex: 1 }, uploading && styles.disabled]} onPress={upload} disabled={uploading} testID="statements-upload-confirm">
+                {uploading ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.onBrandPrimary} /><Text style={styles.primaryText}>Uploading…</Text></View> : <Text style={styles.primaryText}>Upload</Text>}
+              </Tap>
             </View>
           </View>
         </View>
@@ -176,22 +179,22 @@ export default function StatementsScreen() {
 
 const styles = StyleSheet.create({
   scroll: { padding: financeSpace.xl, gap: financeSpace.md, paddingBottom: financeSpace.xxxl },
-  empty: { fontSize: 13, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
+  empty: { ...typography.small, color: financeColors.inkMuted, padding: financeSpace.xl, textAlign: "center", fontStyle: "italic" },
   card: { padding: financeSpace.lg, gap: 2 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: financeSpace.md },
-  title: { ...financeType.rowLabel, fontSize: 15, fontWeight: "700", flex: 1 } as any,
-  meta: { fontSize: 12, color: financeColors.inkMuted },
-  error: { fontSize: 13, color: financeColors.negative },
+  title: { ...financeType.rowLabel, fontFamily: fonts.bodyBold, flex: 1 } as any,
+  meta: { ...typography.small, color: financeColors.inkMuted },
+  error: { ...typography.small, color: financeColors.negative },
   primary: { backgroundColor: financeColors.ink, minHeight: 48, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, alignItems: "center", justifyContent: "center" },
-  primaryText: { color: "#FBFBF6", fontSize: 14, fontWeight: "700", letterSpacing: 0.3 },
+  primaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: colors.onBrandPrimary,   letterSpacing: 0.3 },
   secondary: { minHeight: 48, paddingHorizontal: financeSpace.lg, borderRadius: financeRadius.pill, borderWidth: StyleSheet.hairlineWidth, borderColor: financeColors.cardBorder, alignItems: "center", justifyContent: "center" },
-  secondaryText: { color: financeColors.ink, fontSize: 14, fontWeight: "600" },
+  secondaryText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.ink },
   danger: { marginTop: financeSpace.xl, minHeight: 48, borderRadius: financeRadius.pill, borderWidth: 1, borderColor: financeColors.negative, alignItems: "center", justifyContent: "center" },
-  dangerText: { color: financeColors.negative, fontSize: 14, fontWeight: "700" },
+  dangerText: { ...typography.small, fontFamily: fonts.bodyBold, color: financeColors.negative },
   disabled: { opacity: 0.5 },
   backdrop: { flex: 1, backgroundColor: "rgba(20,20,18,0.4)", justifyContent: "center", padding: financeSpace.xl },
   sheet: { backgroundColor: financeColors.card, borderRadius: financeRadius.lg, padding: financeSpace.xl, gap: financeSpace.md },
-  sheetTitle: { fontSize: 17, fontWeight: "700", color: financeColors.ink },
-  input: { borderWidth: 1, borderColor: financeColors.cardBorder, borderRadius: financeRadius.md, paddingHorizontal: financeSpace.md, minHeight: 48, fontSize: 15, color: financeColors.ink },
+  sheetTitle: { ...typography.body, fontFamily: fonts.bodyBold, color: financeColors.ink },
+  input: { ...typography.small, borderWidth: 1, borderColor: financeColors.cardBorder, borderRadius: financeRadius.md, paddingHorizontal: financeSpace.md, minHeight: 48,  color: financeColors.ink },
   sheetActions: { flexDirection: "row", gap: financeSpace.md },
 });

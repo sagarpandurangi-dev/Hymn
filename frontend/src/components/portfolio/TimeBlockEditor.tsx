@@ -1,17 +1,7 @@
 import { useEffect, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import { colors, fonts, radius, spacing } from "@/src/lib/theme";
+import { colors, fonts, radius, spacing, typography } from "@/src/lib/theme";
 import DateTimeField from "@/src/components/DateTimeField";
 import {
   DAYS_OF_WEEK,
@@ -25,6 +15,7 @@ import {
   splitCrossMidnight,
   validateBlockTimes,
 } from "@/src/lib/portfolio/constants";
+import Tap from "@/src/components/ui/Tap";
 
 export type TimeBlockDraft = {
   id?: string;
@@ -170,9 +161,9 @@ export default function TimeBlockEditor({ visible, day, initial, existingByDay, 
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={styles.wrap}>
         <View style={styles.header}>
-          <Pressable onPress={onClose} hitSlop={12} testID="time-block-close">
+          <Tap onPress={onClose} hitSlop={12} testID="time-block-close">
             <Ionicons name="close" size={22} color={colors.onSurface} />
-          </Pressable>
+          </Tap>
           <Text style={styles.title}>{initial ? "Edit block" : "Add block"}</Text>
           <View style={{ width: 22 }} />
         </View>
@@ -210,7 +201,7 @@ export default function TimeBlockEditor({ visible, day, initial, existingByDay, 
               {DAYS_OF_WEEK.map((d) => {
                 const sel = selectedDays.includes(d);
                 return (
-                  <Pressable
+                  <Tap
                     key={d}
                     onPress={() => toggleDay(d)}
                     style={[styles.chip, sel && styles.chipSel, editing && !sel && { opacity: 0.4 }]}
@@ -218,7 +209,7 @@ export default function TimeBlockEditor({ visible, day, initial, existingByDay, 
                     testID={`time-block-day-${d}`}
                   >
                     <Text style={[styles.chipText, sel && styles.chipTextSel]}>{DAY_LABELS[d].slice(0, 3)}</Text>
-                  </Pressable>
+                  </Tap>
                 );
               })}
             </View>
@@ -231,14 +222,14 @@ export default function TimeBlockEditor({ visible, day, initial, existingByDay, 
               {TIME_CATEGORIES.map((c) => {
                 const sel = category === c.code;
                 return (
-                  <Pressable
+                  <Tap
                     key={c.code}
                     onPress={() => setCategory(c.code)}
                     style={[styles.chip, sel && styles.chipSel]}
                     testID={`time-block-cat-${c.code}`}
                   >
                     <Text style={[styles.chipText, sel && styles.chipTextSel]}>{c.label}</Text>
-                  </Pressable>
+                  </Tap>
                 );
               })}
             </View>
@@ -248,14 +239,14 @@ export default function TimeBlockEditor({ visible, day, initial, existingByDay, 
               {FLEXIBILITY_OPTIONS.map((f) => {
                 const sel = flex === f.code;
                 return (
-                  <Pressable
+                  <Tap
                     key={f.code}
                     onPress={() => setFlex(f.code)}
                     style={[styles.chip, sel && styles.chipSel]}
                     testID={`time-block-flex-${f.code}`}
                   >
                     <Text style={[styles.chipText, sel && styles.chipTextSel]}>{f.label}</Text>
-                  </Pressable>
+                  </Tap>
                 );
               })}
             </View>
@@ -263,14 +254,14 @@ export default function TimeBlockEditor({ visible, day, initial, existingByDay, 
             {error && <Text style={styles.error} testID="time-block-error">{error}</Text>}
           </ScrollView>
           <View style={styles.footer}>
-            <Pressable
+            <Tap
               style={[styles.cta, saving && { opacity: 0.5 }]}
               onPress={submit}
               disabled={saving}
               testID="time-block-save"
             >
               <Text style={styles.ctaText}>{saving ? "Saving…" : "Save block"}</Text>
-            </Pressable>
+            </Tap>
           </View>
         </KeyboardAvoidingView>
       </View>
@@ -284,12 +275,13 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingHorizontal: spacing.xl, paddingTop: spacing.xxxl, paddingBottom: spacing.md,
   },
-  title: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.onSurface, fontWeight: "700" },
+  title: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurface },
   scroll: { padding: spacing.xl, gap: spacing.md, paddingBottom: spacing.xxxl },
-  label: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
+  label: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.md, marginBottom: spacing.xs, letterSpacing: 0.5 },
   input: {
+    ...typography.small,
     backgroundColor: colors.surfaceSecondary, borderRadius: radius.sm,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md, fontSize: 15, color: colors.onSurface,
+    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,  color: colors.onSurface,
   },
   wrapRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   chip: {
@@ -297,14 +289,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandTertiary,
   },
   chipSel: { backgroundColor: colors.brandPrimary },
-  chipText: { fontSize: 13, color: colors.onBrandTertiary },
+  chipText: { ...typography.small, color: colors.onBrandTertiary },
   chipTextSel: { color: colors.onBrandPrimary, fontWeight: "600" },
-  info: { fontSize: 12, color: colors.onSurfaceSecondary, marginTop: spacing.xs, fontStyle: "italic" },
-  error: { color: colors.error, fontSize: 13, marginTop: spacing.md },
+  info: { ...typography.small, color: colors.onSurfaceSecondary, marginTop: spacing.xs, fontStyle: "italic" },
+  error: { ...typography.small, color: colors.error,  marginTop: spacing.md },
   footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xl, paddingTop: spacing.sm },
   cta: {
     backgroundColor: colors.onSurface, paddingVertical: spacing.lg,
     borderRadius: radius.pill, alignItems: "center",
   },
-  ctaText: { color: colors.onSurfaceInverse, fontSize: 16, fontWeight: "600" },
+  ctaText: { ...typography.body, fontFamily: fonts.bodyBold, color: colors.onSurfaceInverse },
 });
